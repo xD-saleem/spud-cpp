@@ -1,23 +1,32 @@
-# Makefile for Hello World Program
+buildRelease:
+		cmake -B build -S . \
+			-DCMAKE_TOOLCHAIN_FILE=/home/slim/vcpkg/scripts/buildsystems/vcpkg.cmake \
+			-DCMAKE_EXPORT_COMPILE_COMMANDS=1
+		make -C build
 
-# Compiler
-CXX = g++
+buildDebug:
+		cmake -B build -S . \
+			-DCMAKE_TOOLCHAIN_FILE=/home/slim/vcpkg/scripts/buildsystems/vcpkg.cmake \
+			-DCMAKE_BUILD_TYPE=Debug \
+			-DCMAKE_EXPORT_COMPILE_COMMANDS=1
+		make -C build
 
-# Compiler flags
-CXXFLAGS = -std=c++23 -Wall
+run:
+	./build/main
 
-# Target executable
-TARGET = json2nd
+test:
+		make buildRelease && ./build/tests
 
-# Source files
-SOURCES = src/main.cpp
+buildrun:
+		make buildRelease && ./build/main
 
-# Build the target
-all: $(TARGET)
+ci-build:
+	 cmake -B build -S . \
+		 -DCMAKE_TOOLCHAIN_FILE=${{ github.workspace }}/vcpkg/scripts/buildsystems/vcpkg.cmake \
+		 -DCMAKE_EXPORT_COMPILE_COMMANDS=1
+	 make -C build
 
-$(TARGET): $(SOURCES)
-	$(CXX) $(CXXFLAGS) -o $(TARGET) $(SOURCES)
+ci-tests:
+	echo "running tests" &&  ./build/tests
 
-# Clean up build files
-clean:
-	rm -f $(TARGET)
+

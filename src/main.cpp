@@ -1,10 +1,9 @@
-#include <iostream>
+#include <fmt/format.h>
+
 #include <string>
 
 int main() {
   std::string input;
 
-  std::getline(std::cin, input);
-
-  return 0;
+  fmt::println("{}", "hello");
 };
