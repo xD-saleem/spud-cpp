@@ -36,10 +36,3 @@ add_custom_target(
   WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
   COMMENT "checking format in src...")
 
-add_custom_target(
-  format
-  COMMAND clang-format -i ${CPP_TEMPLATE_SOURCES} ${CPP_TEMPLATE_TEST_SOURCES}
-  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
-  COMMENT "checking format in tests...")
-
-
