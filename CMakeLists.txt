@@ -12,7 +12,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED TRUE)
 # Dependencies
 find_package(GTest CONFIG REQUIRED)
 find_package(fmt CONFIG REQUIRED)
-find_package(RapidJSON CONFIG REQUIRED)
+find_package(simdjson CONFIG REQUIRED)
 
 # Include directories
 include_directories(src)
@@ -26,7 +26,7 @@ add_executable(
   # Classes
 )
 
-target_link_libraries(main PRIVATE  fmt::fmt RapidJSON rapidjson)
+target_link_libraries(main PRIVATE  fmt::fmt simdjson simdjson)
 
 # Format Checks
 add_custom_target(

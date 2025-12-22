@@ -35,3 +35,4 @@ build
 .cache
 vcpkg_installed
 vcpkg-manifest-install.log
+test.json
