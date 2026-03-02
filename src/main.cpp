@@ -13,83 +13,67 @@
 
 using namespace simdjson;
 
-size_t THREADS = std::thread::hardware_concurrency();
+#include <fstream>
+#include <iostream>
+#include <vector>
 
-struct Chunk {
-  const char *data;
-  size_t size;
-};
+int main() {
+  std::ifstream file("test.json", std::ios::binary);
+  if (!file) {
+    std::cerr << "Cannot open file\n";
+    return 1;
+  }
 
-size_t count_commas_top_level(const Chunk &chunk) {
+  const size_t BUF_SIZE = 8 * 1024 * 1024; // 8MB
+  std::vector<char> buffer(BUF_SIZE);
+
   size_t count = 0;
   int depth = 0;
   bool in_string = false;
   bool escape = false;
+  bool first_element_found = false;
 
-  for (size_t i = 0; i < chunk.size; ++i) {
-    char c = chunk.data[i];
+  while (file.read(buffer.data(), BUF_SIZE) || file.gcount()) {
+    size_t n = file.gcount();
+    for (size_t i = 0; i < n; ++i) {
+      char c = buffer[i];
 
-    if (in_string) {
-      if (escape) {
-        escape = false;
+      // handle strings
+      if (in_string) {
+        if (escape) {
+          escape = false;
+        } else if (c == '\\') {
+          escape = true;
+        } else if (c == '"') {
+          in_string = false;
+        }
         continue;
+      } else {
+        if (c == '"') {
+          in_string = true;
+          continue;
+        }
       }
-      if (c == '\\') {
-        escape = true;
-        continue;
+
+      // track depth
+      if (c == '[' || c == '{')
+        depth++;
+      else if (c == ']' || c == '}')
+        depth--;
+
+      // count commas at top array level
+      if (c == ',' && depth == 1) {
+        count++;
       }
-      if (c == '"')
-        in_string = false;
-      continue;
-    }
 
-    if (c == '"') {
-      in_string = true;
-      continue;
-    }
-
-    if (c == '[')
-      depth++;
-    else if (c == ']')
-      depth--;
-    else if (c == ',' && depth == 1) {
-      count++;
+      // detect first element
+      if (!first_element_found && depth == 1 && c != '[' && c != ' ' &&
+          c != '\n' && c != '\r' && c != '\t') {
+        first_element_found = true;
+        count = 1;
+      }
     }
   }
-  return count;
-}
 
-int main() {
-  int fd = open("test.json", O_RDONLY);
-  size_t size = lseek(fd, 0, SEEK_END);
-
-  void *map = mmap(nullptr, size, PROT_READ, MAP_PRIVATE, fd, 0);
-  close(fd);
-
-  const char *data = static_cast<const char *>(map);
-
-  size_t chunk_size = size / THREADS;
-  std::vector<std::thread> workers;
-  std::atomic<size_t> comma_count{0};
-
-  for (size_t i = 0; i < THREADS; ++i) {
-    size_t start = i * chunk_size;
-    size_t end = (i == THREADS - 1) ? size : (i + 1) * chunk_size;
-
-    workers.emplace_back([&, start, end]() {
-      Chunk c{data + start, end - start};
-      size_t local = count_commas_top_level(c);
-      comma_count.fetch_add(local, std::memory_order_relaxed);
-    });
-  }
-
-  for (auto &t : workers)
-    t.join();
-
-  // +1 for last element
-  size_t total_elements = comma_count + 1;
-
-  std::cout << "Total elements: " << total_elements << "\n";
-
-  munmap(map, size);
+  std::cout << "Top-level array elements: " << count << "\n";
 }
