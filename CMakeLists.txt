@@ -26,6 +26,12 @@ add_executable(
   # Classes
 )
 
+target_compile_options(main PRIVATE
+    -O3
+    -march=native
+    -mavx2
+)
+
 target_link_libraries(main PRIVATE  fmt::fmt simdjson simdjson)
 
 # Format Checks
