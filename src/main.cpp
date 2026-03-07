@@ -2,7 +2,7 @@
 #include <iostream>
 #include <vector>
 
-#include "JsonService.hpp"
+#include "JsonService/JsonService.hpp"
 
 int main() {
   std::ifstream file("test.json", std::ios::binary | std::ios::ate);
