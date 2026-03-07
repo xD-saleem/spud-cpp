@@ -24,6 +24,8 @@ add_executable(
   main
   ${CPP_TEMPLATE_SOURCES}
   # Classes
+  "src/JsonService.cpp"
+  "src/JsonService.hpp"
 )
 
 target_compile_options(main PRIVATE
