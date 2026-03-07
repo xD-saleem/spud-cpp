@@ -1,12 +1,14 @@
 cmake_minimum_required(VERSION 3.31)
+
+set(CMAKE_C_COMPILER gcc)
+set(CMAKE_CXX_COMPILER g++)
+
 project(main)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-# Set C++ standard
+# C++ standard
 set(CMAKE_CXX_STANDARD 23)
-set(CMAKE_C_COMPILER gcc)
-set(CMAKE_CXX_COMPILER g++)
 set(CMAKE_CXX_STANDARD_REQUIRED TRUE)
 
 # Dependencies
@@ -14,33 +16,60 @@ find_package(GTest CONFIG REQUIRED)
 find_package(fmt CONFIG REQUIRED)
 find_package(simdjson CONFIG REQUIRED)
 
+# Enable testing
+enable_testing()
+
 # Include directories
 include_directories(src)
 
-set(CPP_TEMPLATE_SOURCES src/main.cpp)
-
-# Main Executable
-add_executable(
-  main
-  ${CPP_TEMPLATE_SOURCES}
-  # Classes
-  "src/JsonService/JsonService.cpp"
-  "src/JsonService/JsonService.hpp"
+# Main sources
+set(CPP_TEMPLATE_SOURCES
+    src/main.cpp
+    src/JsonService/JsonService.cpp
 )
+
+# Test sources
+set(CPP_TEMPLATE_TEST_SOURCES
+    src/main_test.cpp
+    src/JsonService/JsonService_test.cpp
+)
+
+# Main executable
+add_executable(main ${CPP_TEMPLATE_SOURCES})
 
 target_compile_options(main PRIVATE
     -O3
     -march=native
-    -mavx2
 )
 
-target_link_libraries(main PRIVATE  fmt::fmt simdjson simdjson)
+target_link_libraries(main PRIVATE
+    fmt::fmt
+    simdjson
+)
+
+# Test executable
+add_executable(tests
+    ${CPP_TEMPLATE_TEST_SOURCES}
+    src/JsonService/JsonService.cpp
+)
+
+target_link_libraries(tests PRIVATE
+    fmt::fmt
+    simdjson
+    GTest::gtest
+    GTest::gmock
+    GTest::gtest_main
+)
+
+# Register tests
+add_test(NAME run_tests COMMAND tests)
 
 # Format Checks
 add_custom_target(
-  check-format
-  COMMAND clang-format --dry-run ${CPP_TEMPLATE_SOURCES}
-          ${CPP_TEMPLATE_TEST_SOURCES}
-  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
-  COMMENT "checking format in src...")
-
+    check-format
+    COMMAND clang-format --dry-run
+        ${CPP_TEMPLATE_SOURCES}
+        ${CPP_TEMPLATE_TEST_SOURCES}
+    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+    COMMENT "checking format in src..."
+)

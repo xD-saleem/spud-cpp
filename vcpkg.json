@@ -5,6 +5,7 @@
   "dependencies": [
     "gtest",
     "fmt",
-    "simdjson"
+    "simdjson",
+    "gtest"
   ]
 }
