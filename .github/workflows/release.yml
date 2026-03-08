@@ -39,5 +39,5 @@ jobs:
             -DCMAKE_EXPORT_COMPILE_COMMANDS=1 \
             -DCMAKE_BUILD_TYPE=Release
 
-      # - name: Build
-        # run: make -C build
+      - name: Build
+        run: ls
