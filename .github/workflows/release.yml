@@ -1,0 +1,43 @@
+name: Tests Runner
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    name: Build on ${{ matrix.config.os }}
+    runs-on: ${{ matrix.config.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        config:
+          - os: ubuntu-24.04
+            vcpkg_triplet: x64-linux-release
+            out_name: json2nd-linux-x64
+          - os: macos-15
+            vcpkg_triplet: x64-osx-release
+            out_name: json2nd-macos-x64
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: vcpkg build
+        uses: johnwason/vcpkg-action@v6
+        with:
+          manifest-dir: ${{ github.workspace }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+          triplet: ${{ matrix.config.vcpkg_triplet }}
+          cache-key: ${{ matrix.config.os }}
+          revision: master
+          github-binarycache: true
+
+      - name: Configure Build
+        run: |
+          cmake -B build -S . \
+            -DCMAKE_TOOLCHAIN_FILE=${{ github.workspace }}/vcpkg/scripts/buildsystems/vcpkg.cmake \
+            -DCMAKE_EXPORT_COMPILE_COMMANDS=1 \
+            -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: make -C build
