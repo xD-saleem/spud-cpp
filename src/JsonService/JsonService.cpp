@@ -2,6 +2,7 @@
 
 #include <cctype>
 
+JsonService::JsonService() {}
 size_t JsonService::count_top_level_elements(const char *data, size_t n) {
   size_t element_count = 0;
   int depth = 0;
