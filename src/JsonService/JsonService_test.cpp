@@ -91,11 +91,64 @@ TEST(JsonService, stringsWithComma) {
   EXPECT_EQ(level, 3);
 }
 
-TEST(JsonService, stringsWithComma) {
-  auto buffer = load_file("src/JsonService/testdata/stringsWithComma.json");
-
+TEST(JsonService, emptyObjectSize) {
   JsonService service;
-  auto level = service.count_top_level_elements(buffer.data(), buffer.size());
+  auto level =
+      service.count_total_size("src/JsonService/testdata/emptyObj.json");
 
   EXPECT_EQ(level, 3);
+}
+
+TEST(JsonService, emptyArraySize) {
+  JsonService service;
+  auto level =
+      service.count_total_size("src/JsonService/testdata/emptyArray.json");
+
+  EXPECT_EQ(level, 3);
+}
+
+TEST(JsonService, arraySize) {
+  JsonService service;
+  auto level = service.count_total_size("src/JsonService/testdata/array.json");
+
+  EXPECT_EQ(level, 42);
+}
+
+TEST(JsonService, deepNestSize) {
+  JsonService service;
+  auto level =
+      service.count_total_size("src/JsonService/testdata/deepNest.json");
+
+  EXPECT_EQ(level, 258);
+}
+
+TEST(JsonService, escapedQuotesSize) {
+  JsonService service;
+  auto level =
+      service.count_total_size("src/JsonService/testdata/escapedQuotes.json");
+
+  EXPECT_EQ(level, 94);
+}
+
+TEST(JsonService, largeMixedArraySize) {
+  JsonService service;
+  auto level =
+      service.count_total_size("src/JsonService/testdata/largeMixedArray.json");
+
+  EXPECT_EQ(level, 69);
+}
+
+TEST(JsonService, nestedSize) {
+  JsonService service;
+  auto level = service.count_total_size("src/JsonService/testdata/nested.json");
+
+  EXPECT_EQ(level, 144);
+}
+
+TEST(JsonService, stringsWithCommaSize) {
+  JsonService service;
+  auto level = service.count_total_size(
+      "src/JsonService/testdata/stringsWithComma.json");
+
+  EXPECT_EQ(level, 102);
 }

@@ -23,6 +23,8 @@ int main() {
   auto json_service = JsonService();
   auto jsonSizeTopLevel = json_service.count_top_level_elements(data, filesize);
 
-  // std::cout << "top level" << jsonSizeTopLevel << "\n";
-  // std::cout << "jsonSize" << jsonSize << "\n";
+  auto jsonSize = json_service.count_total_size(filename);
+
+  std::cout << "\n" << "top level" << jsonSizeTopLevel << "\n";
+  std::cout << "jsonSize" << jsonSize << "\n";
 }
