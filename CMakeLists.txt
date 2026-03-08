@@ -42,10 +42,7 @@ target_compile_options(main PRIVATE
     -march=native
 )
 
-target_link_libraries(main PRIVATE
-    fmt::fmt
-    simdjson
-)
+target_link_libraries(main PRIVATE simdjson::simdjson)
 
 # Test executable
 add_executable(tests
