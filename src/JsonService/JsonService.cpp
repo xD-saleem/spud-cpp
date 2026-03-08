@@ -2,7 +2,18 @@
 
 #include <cctype>
 
+#include "simdjson.h"
+using namespace simdjson;
+
 JsonService::JsonService() {}
+
+size_t JsonService::count_total_size(const std::string filename) {
+  ondemand::parser parser;
+  padded_string json = padded_string::load(filename);
+  auto jsonSize = json.size();
+  return jsonSize;
+}
+
 size_t JsonService::count_top_level_elements(const char *data, size_t n) {
   size_t element_count = 0;
   int depth = 0;

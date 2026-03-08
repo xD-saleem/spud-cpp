@@ -90,3 +90,12 @@ TEST(JsonService, stringsWithComma) {
 
   EXPECT_EQ(level, 3);
 }
+
+TEST(JsonService, stringsWithComma) {
+  auto buffer = load_file("src/JsonService/testdata/stringsWithComma.json");
+
+  JsonService service;
+  auto level = service.count_top_level_elements(buffer.data(), buffer.size());
+
+  EXPECT_EQ(level, 3);
+}
