@@ -13,7 +13,6 @@ set(CMAKE_CXX_STANDARD_REQUIRED TRUE)
 
 # Dependencies
 find_package(GTest CONFIG REQUIRED)
-find_package(fmt CONFIG REQUIRED)
 find_package(simdjson CONFIG REQUIRED)
 
 # Enable testing
@@ -51,7 +50,6 @@ add_executable(tests
 )
 
 target_link_libraries(tests PRIVATE
-    fmt::fmt
     simdjson
     GTest::gtest
     GTest::gmock
