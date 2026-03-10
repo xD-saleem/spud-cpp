@@ -1,8 +1,5 @@
 cmake_minimum_required(VERSION 3.31)
 
-set(CMAKE_C_COMPILER gcc)
-set(CMAKE_CXX_COMPILER g++)
-
 project(main)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
@@ -14,12 +11,10 @@ set(CMAKE_CXX_STANDARD_REQUIRED TRUE)
 # Dependencies
 find_package(GTest CONFIG REQUIRED)
 find_package(simdjson CONFIG REQUIRED)
+find_package(Qt6 REQUIRED COMPONENTS Widgets)
 
 # Enable testing
 enable_testing()
-
-# Include directories
-include_directories(src)
 
 # Main sources
 set(CPP_TEMPLATE_SOURCES
@@ -41,7 +36,12 @@ target_compile_options(main PRIVATE
     -march=native
 )
 
-target_link_libraries(main PRIVATE simdjson::simdjson)
+target_include_directories(main PRIVATE src)
+
+target_link_libraries(main PRIVATE
+    simdjson::simdjson
+    Qt6::Widgets
+)
 
 # Test executable
 add_executable(tests
@@ -49,8 +49,11 @@ add_executable(tests
     src/JsonService/JsonService.cpp
 )
 
+target_include_directories(tests PRIVATE src)
+
 target_link_libraries(tests PRIVATE
-    simdjson
+    simdjson::simdjson
+    Qt6::Widgets
     GTest::gtest
     GTest::gmock
     GTest::gtest_main
@@ -62,9 +65,9 @@ add_test(NAME run_tests COMMAND tests)
 # Format Checks
 add_custom_target(
     check-format
-    COMMAND clang-format --dry-run
+    COMMAND clang-format --dry-run --Werror
         ${CPP_TEMPLATE_SOURCES}
         ${CPP_TEMPLATE_TEST_SOURCES}
     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
-    COMMENT "checking format in src..."
+    COMMENT "Checking format in src..."
 )
