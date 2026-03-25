@@ -34,7 +34,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt update
-          sudo apt install -y autoconf autoconf-archive automake libtool ninja-build
+          sudo apt install -y autoconf autoconf-archive automake libtool ninja-build libltdl-dev
 
       # macOS deps
       - name: Install system dependencies (macOS)
