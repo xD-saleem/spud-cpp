@@ -7,10 +7,17 @@ using namespace simdjson;
 
 JsonService::JsonService(const std::string &filename) : filename(filename) {}
 
+void JsonService::find(const std::string &keyword) {}
+
 std::vector<std::string_view> JsonService::create_index_and_parse() {
   ondemand::parser parser;
   auto json = padded_string::load(filename);
   ondemand::document doc = parser.iterate(json);
+  auto result = doc.get_object().find_field("status");
+
+  if (result.error() == SUCCESS) {
+    std::cout << "POTATO" << std::endl;
+  }
 
   std::vector<std::string_view> index;
 
@@ -31,6 +38,7 @@ std::vector<std::string_view> JsonService::create_index_and_parse() {
     break;
   }
   default:
+    // TODO use std::optional
     throw std::runtime_error("Unexpected JSON type at top level");
   }
 

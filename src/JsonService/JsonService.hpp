@@ -17,9 +17,9 @@ public:
    * @return size_t The count of elements within the root container.
    */
   size_t count_top_level_elements(const char *data, size_t n);
-
   size_t count_total_size();
   std::vector<std::string_view> create_index_and_parse();
+  void find(const std::string &keyword);
 
 private:
   std::string filename;
