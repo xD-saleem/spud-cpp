@@ -5,9 +5,39 @@
 #include "simdjson.h"
 using namespace simdjson;
 
-JsonService::JsonService() {}
+JsonService::JsonService(const std::string &filename) : filename(filename) {}
 
-size_t JsonService::count_total_size(const std::string filename) {
+std::vector<std::string_view> JsonService::create_index_and_parse() {
+  ondemand::parser parser;
+  auto json = padded_string::load(filename);
+  ondemand::document doc = parser.iterate(json);
+
+  std::vector<std::string_view> index;
+
+  switch (doc.type()) {
+  case ondemand::json_type::array: {
+    ondemand::array arr = doc.get_array();
+    for (auto value : arr) {
+      std::string raw;
+      value.raw_json().get(raw);
+      index.emplace_back(raw);
+    }
+    break;
+  }
+  case ondemand::json_type::object: {
+    std::string raw;
+    doc.raw_json().get(raw);
+    index.emplace_back(raw);
+    break;
+  }
+  default:
+    throw std::runtime_error("Unexpected JSON type at top level");
+  }
+
+  return index;
+}
+
+size_t JsonService::count_total_size() {
   ondemand::parser parser;
   padded_string json = padded_string::load(filename);
   auto jsonSize = json.size();

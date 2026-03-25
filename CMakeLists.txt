@@ -1,8 +1,11 @@
-cmake_minimum_required(VERSION 3.31)
+cmake_minimum_required(VERSION 3.16)
 
-project(main)
+project(main LANGUAGES CXX)
 
+# Standard setup for Qt 6.5+ (Handles the /qt/qml/ prefix automatically)
+set(QT_STANDARD_PROJECT_SETUP ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+set(CMAKE_AUTOMOC ON)
 
 # C++ standard
 set(CMAKE_CXX_STANDARD 23)
@@ -11,7 +14,10 @@ set(CMAKE_CXX_STANDARD_REQUIRED TRUE)
 # Dependencies
 find_package(GTest CONFIG REQUIRED)
 find_package(simdjson CONFIG REQUIRED)
-find_package(Qt6 REQUIRED COMPONENTS Widgets)
+find_package(Qt6 REQUIRED COMPONENTS Quick Widgets Core Gui Qml)
+
+qt_policy(SET QTP0001 NEW)
+qt_policy(SET QTP0004 NEW)
 
 # Enable testing
 enable_testing()
@@ -19,7 +25,10 @@ enable_testing()
 # Main sources
 set(CPP_TEMPLATE_SOURCES
     src/main.cpp
+    src/JsonService/JsonService.hpp
     src/JsonService/JsonService.cpp
+    src/JsonHandler/JsonHandler.hpp
+    src/JsonHandler/JsonHandler.cpp
 )
 
 # Test sources
@@ -28,8 +37,17 @@ set(CPP_TEMPLATE_TEST_SOURCES
     src/JsonService/JsonService_test.cpp
 )
 
-# Main executable
-add_executable(main ${CPP_TEMPLATE_SOURCES})
+# Use qt_add_executable for the main app
+qt_add_executable(main
+    ${CPP_TEMPLATE_SOURCES}
+)
+
+qt_add_qml_module(main
+    URI MainModule
+    VERSION 1.0
+    QML_FILES
+        src/Main.qml
+)
 
 target_compile_options(main PRIVATE
     -O3
@@ -40,7 +58,10 @@ target_include_directories(main PRIVATE src)
 
 target_link_libraries(main PRIVATE
     simdjson::simdjson
+    Qt6::Quick
     Qt6::Widgets
+    Qt6::Core
+    Qt6::Gui
 )
 
 # Test executable

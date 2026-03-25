@@ -5,6 +5,7 @@
   "dependencies": [
     "simdjson",
     "gtest",
-    "qtbase"
+    "qtbase",
+    "qtdeclarative"
   ]
 }
