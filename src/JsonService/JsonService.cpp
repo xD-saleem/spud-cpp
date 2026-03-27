@@ -44,6 +44,56 @@ std::vector<std::string_view> JsonService::create_index_and_parse() {
 
   return index;
 }
+void count_value(ondemand::value val, std::string keyword, size_t *count) {
+  auto type = val.type().value();
+
+  switch (type) {
+  case ondemand::json_type::string: {
+    std::string_view s = val.get_string().value();
+
+    std::string lower_s;
+    lower_s.reserve(s.size());
+
+    std::transform(s.begin(), s.end(), std::back_inserter(lower_s),
+                   [](unsigned char c) { return std::tolower(c); });
+
+    // TODO: use contains and use lowercase
+    //  if (lower_s.contains(keyword)) {
+    //    (*count)++;
+    //  }
+    if (s.find(keyword) != std::string_view::npos) {
+      (*count)++;
+    }
+    break;
+  }
+
+  case ondemand::json_type::object: {
+    for (auto field : val.get_object()) {
+      // check key
+      std::string_view key = field.unescaped_key().value();
+      if (key.find(keyword) != std::string_view::npos) {
+        (*count)++;
+      }
+
+      ondemand::value child;
+      if (!field.value().get(child)) {
+        count_value(child, keyword, count);
+      }
+    }
+    break;
+  }
+
+  case ondemand::json_type::array: {
+    for (auto element : val.get_array()) {
+      count_value(element.value(), keyword, count);
+    }
+    break;
+  }
+
+  default:
+    break;
+  }
+}
 
 size_t JsonService::count_total_size() {
   ondemand::parser parser;
