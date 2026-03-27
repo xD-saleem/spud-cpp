@@ -39,7 +39,6 @@ void JsonHandler::loadSelectedJson(const QString &numberStr) {
 
   if (ok) {
     value = static_cast<size_t>(value);
-    std::cout << "SIZE OF M " << m_index.size() << "\n";
     auto json = m_index.at(value - 1);
   } else {
     qWarning() << "Invalid number:" << numberStr;
