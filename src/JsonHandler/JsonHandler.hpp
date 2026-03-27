@@ -10,6 +10,7 @@
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QUrl>
+#include <memory>
 
 #include "JsonService/JsonService.hpp"
 
@@ -30,7 +31,7 @@ public:
   Q_INVOKABLE void find(const QString &name);
 
 private:
-  JsonService &m_jsonService;
+  std::unique_ptr<JsonService> m_jsonService;
 
   void init(const std::string &filename);
   std::vector<std::string_view> m_index;

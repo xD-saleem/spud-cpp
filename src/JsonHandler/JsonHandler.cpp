@@ -2,6 +2,7 @@
 
 #include <QDebug>
 #include <future>
+#include <memory>
 #include <string>
 
 #include "JsonService/JsonService.hpp"
@@ -14,9 +15,9 @@ void JsonHandler::find(const QString &key) {}
 void JsonHandler::init(const std::string &filename) {
   // DO we need unique pointer here?
   //  json handler owns this service
-  m_jsonService = JsonService(filename);
+  m_jsonService = std::make_unique<JsonService>(filename);
 
-  auto index = m_jsonService.create_index_and_parse();
+  auto index = m_jsonService->create_index_and_parse();
   std::cout << "\n" << "top level" << index.size() << "\n";
 
   m_index = std::move(index);
