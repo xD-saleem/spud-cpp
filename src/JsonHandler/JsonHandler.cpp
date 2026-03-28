@@ -10,7 +10,9 @@ using namespace simdjson;
 
 JsonHandler::JsonHandler(QObject *parent) : QObject(parent) {}
 
-void JsonHandler::find(const QString &key) {}
+void JsonHandler::find(const QString &key) {
+  m_jsonService->find(key.toStdString());
+}
 
 void JsonHandler::init(const std::string &filename) {
   // DO we need unique pointer here?
