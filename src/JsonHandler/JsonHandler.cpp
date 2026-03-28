@@ -11,18 +11,16 @@ using namespace simdjson;
 JsonHandler::JsonHandler(QObject *parent) : QObject(parent) {}
 
 void JsonHandler::find(const QString &key) {
-  m_jsonService->find(key.toStdString());
+  // m_jsonService->find(key.toStdString());
 }
 
 void JsonHandler::init(const std::string &filename) {
-  // DO we need unique pointer here?
-  //  json handler owns this service
   m_jsonService = std::make_unique<JsonService>(filename);
 
   auto index = m_jsonService->create_index_and_parse();
   std::cout << "\n" << "top level" << index.size() << "\n";
 
-  m_index = std::move(index);
+  // m_index = std::move(index);
 }
 
 void JsonHandler::loadJson(const QUrl &fileUrl) {
