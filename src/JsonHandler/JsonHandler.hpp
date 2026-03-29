@@ -10,6 +10,9 @@
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QUrl>
+#include <memory>
+
+#include "JsonService/JsonService.hpp"
 
 #define JSON_HANDLER_HPP
 
@@ -25,13 +28,16 @@ public:
   // Callable from QML
   Q_INVOKABLE void loadJson(const QUrl &fileUrl);
   Q_INVOKABLE void loadSelectedJson(const QString &name);
+  Q_INVOKABLE void find(const QString &name);
 
 private:
-  static void init(const std::string &filename);
-  static inline std::vector<std::string_view> m_index;
+  std::unique_ptr<JsonService> m_jsonService;
+
+  void init(const std::string &filename);
+  std::vector<std::string_view> m_index;
 
 signals:
-  void addRow(int size);
+  void addRow(int size, std::vector<std::string_view>);
 };
 
 #endif // JSON_HANDLER_HPP

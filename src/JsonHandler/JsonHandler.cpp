@@ -2,6 +2,7 @@
 
 #include <QDebug>
 #include <future>
+#include <memory>
 #include <string>
 
 #include "JsonService/JsonService.hpp"
@@ -9,10 +10,14 @@ using namespace simdjson;
 
 JsonHandler::JsonHandler(QObject *parent) : QObject(parent) {}
 
-void JsonHandler::init(const std::string &filename) {
-  auto jsonService = JsonService(filename);
-  auto index = jsonService.create_index_and_parse();
+void JsonHandler::find(const QString &key) {
+  m_jsonService->find(key.toStdString());
+}
 
+void JsonHandler::init(const std::string &filename) {
+  m_jsonService = std::make_unique<JsonService>(filename);
+
+  auto index = m_jsonService->create_index_and_parse();
   std::cout << "\n" << "top level" << index.size() << "\n";
 
   m_index = std::move(index);
@@ -27,7 +32,7 @@ void JsonHandler::loadJson(const QUrl &fileUrl) {
     JsonHandler::init(filename);
   }).wait();
 
-  emit addRow(m_index.size());
+  emit addRow(m_index.size(), m_index);
 }
 
 void JsonHandler::loadSelectedJson(const QString &numberStr) {

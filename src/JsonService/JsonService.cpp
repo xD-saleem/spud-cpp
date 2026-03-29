@@ -7,17 +7,17 @@ using namespace simdjson;
 
 JsonService::JsonService(const std::string &filename) : filename(filename) {}
 
-void JsonService::find(const std::string &keyword) {}
+void JsonService::find(const std::string &keyword) {
+  std::cout << "@@@ KEYWORD IS " << keyword << "\n";
+  size_t count = 0;
+  doc.rewind();
+  count_value(doc, keyword, &count);
+  std::cout << "COUNT  " << count << "\n";
+}
 
 std::vector<std::string_view> JsonService::create_index_and_parse() {
-  ondemand::parser parser;
-  auto json = padded_string::load(filename);
-  ondemand::document doc = parser.iterate(json);
-  auto result = doc.get_object().find_field("status");
-
-  if (result.error() == SUCCESS) {
-    std::cout << "POTATO" << std::endl;
-  }
+  json_data = simdjson::padded_string::load(filename);
+  doc = parser.iterate(json_data);
 
   std::vector<std::string_view> index;
 
@@ -44,7 +44,9 @@ std::vector<std::string_view> JsonService::create_index_and_parse() {
 
   return index;
 }
-void count_value(ondemand::value val, std::string keyword, size_t *count) {
+
+void JsonService::count_value(ondemand::value val, std::string keyword,
+                              size_t *count) {
   auto type = val.type().value();
 
   switch (type) {

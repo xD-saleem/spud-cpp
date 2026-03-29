@@ -21,6 +21,9 @@ public:
   void find(const std::string &keyword);
 
 private:
+  simdjson::ondemand::parser parser;
+  simdjson::ondemand::document doc;
+  simdjson::padded_string json_data;
   std::string filename;
 };
 

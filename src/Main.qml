@@ -17,8 +17,10 @@ ApplicationWindow {
 
    Connections {
           target: jsonHandler
-          function onAddRow(count) {
+          function onAddRow(count, v) {
               console.log("Rows from C++:", count)
+              //TODO fix
+              console.log("first value of vec ", v[0])
               myModel.clear()
               for (var i = 0; i < count; i++) {
                   myModel.append({ "name": "Row " + (i + 1) })
@@ -86,6 +88,10 @@ ApplicationWindow {
                 placeholderText: "Search JSON..."
                 color: "white"
                 background: Rectangle { radius: 4; color: "#333" }
+                onEditingFinished: {
+                  console.log("User typed:", text)
+                  jsonHandler.find(text)
+                }
             }
 
             Button { text: "↑"; width: 36 }
