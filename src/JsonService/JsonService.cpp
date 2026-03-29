@@ -1,45 +1,48 @@
 #include "JsonService.hpp"
 
+#include <fcntl.h>
+#include <sys/mman.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
 #include <cctype>
 
 #include "simdjson.h"
+
 using namespace simdjson;
 
 JsonService::JsonService(const std::string &filename) : filename(filename) {}
 
 void JsonService::find(const std::string &keyword) {
   std::cout << "@@@ KEYWORD IS " << keyword << "\n";
-  size_t count = 0;
-  doc.rewind();
-  count_value(doc, keyword, &count);
-  std::cout << "COUNT  " << count << "\n";
+  // size_t count = 0;
+  // doc.rewind();
+  // count_value(doc, keyword, &count);
+  // std::cout << "COUNT  " << count << "\n";
 }
 
 std::vector<std::string_view> JsonService::create_index_and_parse() {
-  json_data = simdjson::padded_string::load(filename);
-  doc = parser.iterate(json_data);
+  int fd = open(filename.c_str(), O_RDONLY);
+  struct stat st;
+  fstat(fd, &st);
+  size_t file_size = st.st_size;
 
+  // : simdjson needs padding at the end of the buffer
+  size_t total_size = file_size + simdjson::SIMDJSON_PADDING;
+  void *mapped = mmap(NULL, total_size, PROT_READ, MAP_PRIVATE, fd, 0);
+  close(fd);
+
+  // 2. Create a view to make simpjson parser understands
+  simdjson::padded_string_view json_view((const char *)mapped, file_size,
+                                         total_size);
+
+  // 3. Parse and Index
+  auto doc = parser.iterate(json_view);
   std::vector<std::string_view> index;
 
-  switch (doc.type()) {
-  case ondemand::json_type::array: {
-    ondemand::array arr = doc.get_array();
-    for (auto value : arr) {
-      std::string raw;
-      value.raw_json().get(raw);
-      index.emplace_back(raw);
-    }
-    break;
-  }
-  case ondemand::json_type::object: {
-    std::string raw;
-    doc.raw_json().get(raw);
-    index.emplace_back(raw);
-    break;
-  }
-  default:
-    // TODO use std::optional
-    throw std::runtime_error("Unexpected JSON type at top level");
+  auto arr = doc.get_array();
+  for (auto value : arr) {
+    index.emplace_back(value.raw_json_token());
   }
 
   return index;
