@@ -88,7 +88,7 @@ ApplicationWindow {
                 placeholderText: "Search JSON..."
                 color: "white"
                 background: Rectangle { radius: 4; color: "#333" }
-                onTextChanged: {
+                onEditingFinished: {
                   console.log("User typed:", text)
                   jsonHandler.find(text)
                 }

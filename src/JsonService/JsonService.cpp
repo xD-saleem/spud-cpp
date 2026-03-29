@@ -8,10 +8,9 @@ using namespace simdjson;
 JsonService::JsonService(const std::string &filename) : filename(filename) {}
 
 void JsonService::find(const std::string &keyword) {
-  std::cout << "@@@ KEYWORD IS" << keyword << "\n";
+  std::cout << "@@@ KEYWORD IS " << keyword << "\n";
   size_t count = 0;
   doc.rewind();
-
   count_value(doc, keyword, &count);
   std::cout << "COUNT  " << count << "\n";
 }
