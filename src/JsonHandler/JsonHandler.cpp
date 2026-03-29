@@ -11,7 +11,7 @@ using namespace simdjson;
 JsonHandler::JsonHandler(QObject *parent) : QObject(parent) {}
 
 void JsonHandler::find(const QString &key) {
-  // m_jsonService->find(key.toStdString());
+  m_jsonService->find(key.toStdString());
 }
 
 void JsonHandler::init(const std::string &filename) {
@@ -20,7 +20,7 @@ void JsonHandler::init(const std::string &filename) {
   auto index = m_jsonService->create_index_and_parse();
   std::cout << "\n" << "top level" << index.size() << "\n";
 
-  // m_index = std::move(index);
+  m_index = std::move(index);
 }
 
 void JsonHandler::loadJson(const QUrl &fileUrl) {
