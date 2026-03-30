@@ -27,7 +27,7 @@ std::vector<std::string_view> JsonService::create_index_and_parse() {
   fstat(fd, &st);
   size_t file_size = st.st_size;
 
-  // : simdjson needs padding at the end of the buffer
+  // 1.simdjson needs padding at the end of the buffer
   size_t total_size = file_size + simdjson::SIMDJSON_PADDING;
   void *mapped = mmap(NULL, total_size, PROT_READ, MAP_PRIVATE, fd, 0);
   close(fd);
@@ -40,9 +40,22 @@ std::vector<std::string_view> JsonService::create_index_and_parse() {
   auto doc = parser.iterate(json_view);
   std::vector<std::string_view> index;
 
-  auto arr = doc.get_array();
-  for (auto value : arr) {
-    index.emplace_back(value.raw_json_token());
+  switch (doc.type()) {
+  case ondemand::json_type::array: {
+    ondemand::array arr = doc.get_array();
+    for (auto value : arr) {
+      index.emplace_back(value.raw_json_token());
+    }
+    break;
+  }
+  case ondemand::json_type::object: {
+    ondemand::object obj = doc.get_object();
+    index.emplace_back(obj.raw_json());
+    break;
+  }
+  default:
+    // TODO use std::optional
+    throw std::runtime_error("Unexpected JSON type at top level");
   }
 
   return index;
