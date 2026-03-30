@@ -15,10 +15,10 @@ JsonService::JsonService(const std::string &filename) : filename(filename) {}
 
 void JsonService::find(const std::string &keyword) {
   std::cout << "@@@ KEYWORD IS " << keyword << "\n";
-  // size_t count = 0;
-  // doc.rewind();
-  // count_value(doc, keyword, &count);
-  // std::cout << "COUNT  " << count << "\n";
+  size_t count = 0;
+  doc.rewind();
+  count_value(doc, keyword, &count);
+  std::cout << "COUNT  " << count << "\n";
 }
 
 std::vector<std::string_view> JsonService::create_index_and_parse() {
@@ -37,7 +37,7 @@ std::vector<std::string_view> JsonService::create_index_and_parse() {
                                          total_size);
 
   // 3. Parse and Index
-  auto doc = parser.iterate(json_view);
+  doc = parser.iterate(json_view);
   std::vector<std::string_view> index;
 
   switch (doc.type()) {
