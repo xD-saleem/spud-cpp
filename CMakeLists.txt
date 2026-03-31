@@ -14,7 +14,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED TRUE)
 # Dependencies
 find_package(GTest CONFIG REQUIRED)
 find_package(simdjson CONFIG REQUIRED)
-find_package(Qt6 REQUIRED COMPONENTS Quick Widgets Core Gui Qml)
+find_package(Qt6 REQUIRED COMPONENTS Quick Widgets Core Gui Qml Concurrent)
 
 qt_policy(SET QTP0001 NEW)
 qt_policy(SET QTP0004 NEW)
@@ -62,6 +62,7 @@ target_link_libraries(main PRIVATE
     Qt6::Widgets
     Qt6::Core
     Qt6::Gui
+    Qt6::Concurrent
 )
 
 # Test executable

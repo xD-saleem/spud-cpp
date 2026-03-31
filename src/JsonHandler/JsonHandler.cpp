@@ -1,6 +1,7 @@
 #include "JsonHandler.hpp"
 
 #include <QDebug>
+#include <QtConcurrent>
 #include <future>
 #include <memory>
 #include <string>
@@ -28,11 +29,9 @@ void JsonHandler::loadJson(const QUrl &fileUrl) {
   qDebug() << "Processing file:" << localPath;
   const std::string filename = localPath.toStdString();
 
-  std::async(std::launch::async, [this, filename]() {
-    JsonHandler::init(filename);
-  }).wait();
-
-  emit addRow(m_index.size(), m_index);
+  QtConcurrent::run(&JsonHandler::init, this, filename).then(this, [this]() {
+    emit addRow(m_index.size(), m_index);
+  });
 }
 
 void JsonHandler::loadSelectedJson(const QString &numberStr) {

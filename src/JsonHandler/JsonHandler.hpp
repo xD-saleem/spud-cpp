@@ -5,6 +5,7 @@
 #include <simdjson.h>
 
 #include <QDebug>
+#include <QFutureWatcher>
 #include <QGuiApplication>
 #include <QObject>
 #include <QQmlApplicationEngine>
@@ -13,6 +14,8 @@
 #include <memory>
 
 #include "JsonService/JsonService.hpp"
+
+// Inside your class:
 
 #define JSON_HANDLER_HPP
 
@@ -32,6 +35,8 @@ public:
 
 private:
   std::unique_ptr<JsonService> m_jsonService;
+
+  QFutureWatcher<void> m_watcher;
 
   void init(const std::string &filename);
   std::vector<std::string_view> m_index;
