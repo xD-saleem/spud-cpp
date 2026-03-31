@@ -79,16 +79,14 @@ ApplicationWindow {
         RowLayout {
             anchors.fill: parent
             anchors.margins: 8
-
             Label { text: "🔎"; color: "#cccccc"; font.pixelSize: 18 }
-
             TextField {
                 id: searchField
                 Layout.fillWidth: true
                 placeholderText: "Search JSON..."
                 color: "white"
                 background: Rectangle { radius: 4; color: "#333" }
-                onEditingFinished: {
+                onAccepted: {
                   console.log("User typed:", text)
                   jsonHandler.find(text)
                 }

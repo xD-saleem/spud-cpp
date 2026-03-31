@@ -12,7 +12,11 @@ using namespace simdjson;
 JsonHandler::JsonHandler(QObject *parent) : QObject(parent) {}
 
 void JsonHandler::find(const QString &key) {
-  m_jsonService->find(key.toStdString());
+  std::string stdKey = key.toStdString();
+
+  QtConcurrent::run([this, stdKey]() {
+    return m_jsonService->find(stdKey);
+  }).then(this, [this]() { std::cout << "i am finished " << "\n"; });
 }
 
 void JsonHandler::init(const std::string &filename) {
