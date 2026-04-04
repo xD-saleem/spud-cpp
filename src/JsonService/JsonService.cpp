@@ -44,7 +44,9 @@ std::vector<std::string_view> JsonService::create_index_and_parse() {
   case ondemand::json_type::array: {
     ondemand::array arr = doc.get_array();
     for (auto value : arr) {
-      index.emplace_back(value.raw_json_token());
+      auto v = value.raw_json();
+      std::cout << "[" << v << "]\n";
+      index.emplace_back(value.raw_json());
     }
     break;
   }
