@@ -17,7 +17,9 @@ public:
   void count_value(ondemand::value val, std::string keyword, size_t *count);
 
   size_t count_total_size();
-  std::vector<std::string_view> create_index_and_parse();
+  // std::vector<std::string_view> create_index_and_parse();
+
+  std::vector<simdjson::padded_string_view> create_index_and_parse();
   void find(const std::string &keyword);
 
 private:

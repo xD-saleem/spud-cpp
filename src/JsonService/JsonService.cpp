@@ -6,6 +6,7 @@
 #include <unistd.h>
 
 #include <cctype>
+#include <ostream>
 
 #include "simdjson.h"
 
@@ -21,7 +22,8 @@ void JsonService::find(const std::string &keyword) {
   std::cout << "COUNT  " << count << "\n";
 }
 
-std::vector<std::string_view> JsonService::create_index_and_parse() {
+std::vector<simdjson::padded_string_view>
+JsonService::create_index_and_parse() {
   int fd = open(filename.c_str(), O_RDONLY);
   struct stat st;
   fstat(fd, &st);
@@ -38,21 +40,23 @@ std::vector<std::string_view> JsonService::create_index_and_parse() {
 
   // 3. Parse and Index
   doc = parser.iterate(json_view);
-  std::vector<std::string_view> index;
+  // std::vector<std::string_view> index;
+
+  std::vector<simdjson::padded_string_view> index;
 
   switch (doc.type()) {
   case ondemand::json_type::array: {
     ondemand::array arr = doc.get_array();
     for (auto value : arr) {
-      auto v = value.raw_json();
-      std::cout << "[" << v << "]\n";
-      index.emplace_back(value.raw_json());
+      simdjson::padded_string_view raw;
+      value.raw_json().get(raw);
+      index.emplace_back(raw);
     }
     break;
   }
   case ondemand::json_type::object: {
     ondemand::object obj = doc.get_object();
-    index.emplace_back(obj.raw_json());
+    // index.emplace_back(obj.raw_jso);
     break;
   }
   default:
@@ -60,6 +64,7 @@ std::vector<std::string_view> JsonService::create_index_and_parse() {
     throw std::runtime_error("Unexpected JSON type at top level");
   }
 
+  std::cout << "SALEEM" << index[0] << "\n";
   return index;
 }
 
