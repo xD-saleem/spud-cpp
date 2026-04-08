@@ -22,8 +22,7 @@ void JsonService::find(const std::string &keyword) {
   std::cout << "COUNT  " << count << "\n";
 }
 
-std::vector<simdjson::padded_string_view>
-JsonService::create_index_and_parse() {
+std::vector<JsonSlice> JsonService::create_index_and_parse() {
   int fd = open(filename.c_str(), O_RDONLY);
   struct stat st;
   fstat(fd, &st);
@@ -40,17 +39,18 @@ JsonService::create_index_and_parse() {
 
   // 3. Parse and Index
   doc = parser.iterate(json_view);
-  // std::vector<std::string_view> index;
+  // std::vector<std::strrng_view> index;
 
-  std::vector<simdjson::padded_string_view> index;
+  std::vector<JsonSlice> index;
 
   switch (doc.type()) {
   case ondemand::json_type::array: {
     ondemand::array arr = doc.get_array();
     for (auto value : arr) {
-      simdjson::padded_string_view raw;
-      value.raw_json().get(raw);
-      index.emplace_back(raw);
+      auto raw = value.raw_json(); // still needed, but used differently
+      const char *ptr = raw->data();
+      size_t len = raw->size();
+      index.push_back({ptr, len});
     }
     break;
   }
@@ -64,7 +64,6 @@ JsonService::create_index_and_parse() {
     throw std::runtime_error("Unexpected JSON type at top level");
   }
 
-  std::cout << "SALEEM" << index[0] << "\n";
   return index;
 }
 

@@ -39,10 +39,10 @@ private:
   QFutureWatcher<void> m_watcher;
 
   void init(const std::string &filename);
-  std::vector<simdjson::padded_string_view> m_index;
+  std::vector<JsonSlice> m_index;
 
 signals:
-  void addRow(int size, std::vector<simdjson::padded_string_view> m_index);
+  void addRow(int size, std::vector<JsonSlice> m_index);
 };
 
 #endif // JSON_HANDLER_HPP

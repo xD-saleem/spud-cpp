@@ -9,6 +9,11 @@
 #include "simdjson.h"
 using namespace simdjson;
 
+struct JsonSlice {
+  const char *ptr;
+  size_t len;
+};
+
 class JsonService {
 public:
   JsonService(const std::string &filename);
@@ -19,7 +24,7 @@ public:
   size_t count_total_size();
   // std::vector<std::string_view> create_index_and_parse();
 
-  std::vector<simdjson::padded_string_view> create_index_and_parse();
+  std::vector<JsonSlice> create_index_and_parse();
   void find(const std::string &keyword);
 
 private:
