@@ -65,6 +65,7 @@ target_link_libraries(main PRIVATE
     Qt6::Concurrent
 )
 
+
 # Test executable
 add_executable(tests
     ${CPP_TEMPLATE_TEST_SOURCES}
@@ -93,3 +94,4 @@ add_custom_target(
     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
     COMMENT "Checking format in src..."
 )
+
