@@ -42,7 +42,7 @@ private:
 
   std::string_view get_json_at(uint64_t start);
 signals:
-  void addrow(int size, std::vector<uint64_t>);
+  void addRow(int size);
 };
 
 #endif // JSON_HANDLER_HPP

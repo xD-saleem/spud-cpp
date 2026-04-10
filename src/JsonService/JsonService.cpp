@@ -286,3 +286,10 @@ std::string_view JsonService::get_json_at(uint64_t start) {
 
   return std::string_view(m_data + start, i - start);
 }
+
+bool JsonService::get_offset(size_t index, uint64_t &out) const {
+  if (index >= m_index.size())
+    return false;
+  out = m_index[index];
+  return true;
+}

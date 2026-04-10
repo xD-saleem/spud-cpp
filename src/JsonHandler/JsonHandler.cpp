@@ -35,22 +35,26 @@ void JsonHandler::loadJson(const QUrl &fileUrl) {
   });
 }
 
-// void JsonHandler::loadSelectedJson(const QString &numberStr) {
-//   qDebug() << "Received from QML:" << numberStr;
-//
-//   bool ok;
-//   QString numberPart = numberStr.section(' ', -1);
-//   size_t value = numberPart.toULongLong(&ok);
-//
-//   if (!ok || value == 0 || value > m_index.size()) {
-//     qWarning() << "Invalid number:" << numberStr;
-//     return;
-//   }
-//
-//   uint64_t offset = m_index[value - 1];
-//
-//   auto json_view = get_json_at(offset);
-//   std::cout << json_view << "\n";
-//
-//   // emit jsonLoaded(QString::fromUtf8(json_view.data(), json_view.size()));
-// }
+void JsonHandler::loadSelectedJson(const QString &numberStr) {
+  qDebug() << "Received from QML:" << numberStr;
+
+  bool ok = false;
+  size_t value = numberStr.toULongLong(&ok);
+
+  if (!ok || value == 0) {
+    qWarning() << "Invalid index:" << numberStr;
+    return;
+  }
+
+  uint64_t offset = 0;
+
+  if (!m_jsonService->get_offset(value - 1, offset)) {
+    qWarning() << "Index out of range";
+    return;
+  }
+
+  auto json_view = m_jsonService->get_json_at(offset);
+  std::cout << json_view << "\n";
+
+  // emit jsonLoaded(QString::fromUtf8(json_view.data(), json_view.size()));
+}

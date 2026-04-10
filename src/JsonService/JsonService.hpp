@@ -17,6 +17,8 @@ public:
   JsonService(const std::string &filename);
   size_t count_top_level_elements(const char *data, size_t n);
 
+  bool get_offset(size_t index, uint64_t &out) const;
+
   void count_value(ondemand::value val, std::string keyword, size_t *count);
 
   size_t count_total_size();
