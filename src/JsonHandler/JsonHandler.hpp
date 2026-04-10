@@ -39,10 +39,10 @@ private:
   QFutureWatcher<void> m_watcher;
 
   void init(const std::string &filename);
-  std::vector<std::string_view> m_index;
 
+  std::string_view get_json_at(uint64_t start);
 signals:
-  void addRow(int size, std::vector<std::string_view>);
+  void addrow(int size, std::vector<uint64_t>);
 };
 
 #endif // JSON_HANDLER_HPP

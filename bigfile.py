@@ -46,4 +46,4 @@ def generate_huge_json(filename, target_gb):
     print(f"Done! Final size: {os.path.getsize(filename) / (1024**3):.2f} GB")
 
 # WARNING: Ensure you have 50GB of free disk space before running this.
-generate_huge_json("massive_data.json", 6)
+generate_huge_json("massive_data.json", 5)
