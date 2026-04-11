@@ -31,22 +31,34 @@ void JsonHandler::loadJson(const QUrl &fileUrl) {
 
   QtConcurrent::run(&JsonHandler::init, this, filename).then(this, [this]() {
     auto m = m_jsonService->m_index;
-    emit addRow(m.size());
+
+    QVariantList list;
+    list.reserve(m.size());
+
+    for (uint64_t v : m) {
+      list.append(QVariant::fromValue(v));
+    }
+    emit addRow(list);
   });
 }
 
 void JsonHandler::loadSelectedJson(const QString &numberStr) {
   qDebug() << "Received from QML:" << numberStr;
 
-  bool ok = false;
-  size_t value = numberStr.toULongLong(&ok);
+  // bool ok = false;
+  // size_t value = numberStr.toULongLong(&ok);
 
-  if (!ok || value == 0) {
-    qWarning() << "Invalid index:" << numberStr;
-    return;
-  }
+  // std::cout << value << "\n";
+
+  // if (!ok || value == 0) {
+  // if (value == 0) {
+  //   qWarning() << "Invalid index:" << numberStr;
+  //   return;
+  // }
 
   uint64_t offset = 0;
+
+  auto value = 1004;
 
   if (!m_jsonService->get_offset(value - 1, offset)) {
     qWarning() << "Index out of range";

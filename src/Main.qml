@@ -17,14 +17,17 @@ ApplicationWindow {
 
    Connections {
           target: jsonHandler
-          function onAddRow(count) {
-              console.log("Rows from C++:", count)
-              //TODO fix
-              // console.log("first value of vec ", v[0])
-              myModel.clear()
-              for (var i = 0; i < count; i++) {
-                  myModel.append({ "name": "Row " + (i + 1) })
-              }
+          function onAddRows(offsets) {
+            console.log("Received offsets:", offsets.length)
+
+            myModel.clear()
+
+            for (var i = 0; i < offsets.length; i++) {
+                myModel.append({
+                    "name": "Row " + (i + 1),
+                    "offset": offsets[i]
+                })
+            }
         }
     }
 

@@ -42,7 +42,7 @@ private:
 
   std::string_view get_json_at(uint64_t start);
 signals:
-  void addRow(int size);
+  void addRow(QVariantList list);
 };
 
 #endif // JSON_HANDLER_HPP
