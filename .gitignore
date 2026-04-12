@@ -37,3 +37,4 @@ build
 vcpkg_installed
 vcpkg-manifest-install.log
 test.json
+test2.json
