@@ -57,16 +57,16 @@ int main() {
     }
   }
 
-  result += "]}";
+  result += "]";
 
-  // Save to file
-  std::ofstream out("test2.json");
-  if (!out) {
-    throw std::runtime_error("Failed to open output file");
-  }
-
-  out << result;
-  out.close();
-
-  std::cout << "Saved to test2.json\n";
+  // // Save to file
+  // std::ofstream out("test2.json");
+  // if (!out) {
+  //   throw std::runtime_error("Failed to open output file");
+  // }
+  //
+  // out << result;
+  // out.close();
+  //
+  // std::cout << "Saved to test2.json\n";
 }
