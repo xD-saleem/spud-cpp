@@ -24,24 +24,31 @@ void JsonHandler::init(const std::string &filename) {
   m_jsonService->create_index_and_parse();
 }
 
+void JsonHandler::task2() {
+  auto m = m_jsonService->m_index;
+
+  QStringList list;
+
+  for (size_t i = 0; i < m.size(); i++) {
+    uint64_t offset = m[i];
+
+    auto json_view = m_jsonService->get_json_at(offset);
+
+    list.append(QString::fromStdString(std::string(json_view)));
+  }
+
+  emit addRow(list);
+}
+
 void JsonHandler::loadJson(const QUrl &fileUrl) {
   QString localPath = fileUrl.toLocalFile();
-  qDebug() << "Processing file:" << localPath;
   const std::string filename = localPath.toStdString();
 
-  QtConcurrent::run(&JsonHandler::init, this, filename).then(this, [this]() {
-    auto m = m_jsonService->m_index;
-
-    auto d = m[0];
-    std::cout << d << "\n";
-    // QVariantList list;
-    // list.reserve(m.size());
-    //
-    // for (uint64_t v : m) {
-    //   list.append(QVariant::fromValue(v));
-    // }
-    // emit addRow(list)
-  });
+  QtConcurrent::run(&JsonHandler::init, this, filename)
+      .then([this](auto result) {
+        std::cout << "STARTING TASK2" << "\n";
+        this->task2();
+      });
 }
 
 void JsonHandler::loadSelectedJson(const QString &numberStr) {

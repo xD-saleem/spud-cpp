@@ -1,6 +1,7 @@
 #ifndef JSON_HANDLER_HPP
 #define JSON_HANDLER_HPP
 
+#include <qlist.h>
 #include <qsize.h>
 #include <simdjson.h>
 
@@ -41,8 +42,10 @@ private:
   void init(const std::string &filename);
 
   std::string_view get_json_at(uint64_t start);
+
+  void task2();
 signals:
-  void addRow(QVariantList list);
+  void addRow(QList<QString> list);
 };
 
 #endif // JSON_HANDLER_HPP
