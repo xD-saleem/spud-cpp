@@ -12,6 +12,7 @@
 #include <QTableView>
 #include <QUrl>
 #include <QtQml/QQmlEngine>
+#include <fstream>
 #include <iostream>
 
 // int main(int argc, char *argv[]) {
@@ -42,23 +43,30 @@ int main() {
 
   auto m = m_jsonService->m_index;
 
-  while (true) {
-    uint64_t offset;
-    size_t value;
+  std::string result = R"({"saleem":[)";
 
-    // Check input success
-    if (!(std::cin >> offset >> value)) {
-      std::cout << "Invalid input or EOF. Exiting.\n";
-      break;
-    }
-
-    if (!m_jsonService->get_offset(value, offset)) {
-      std::cout << "Index out of range\n";
-      continue; // skip printing json
-    }
+  for (size_t i = 0; i < m.size(); i++) {
+    uint64_t offset = m[i];
 
     auto json_view = m_jsonService->get_json_at(offset);
-    // auto cheese = m_jsonService->get_uuid_at(offset);
-    std::cout << json_view << "\n";
+
+    result += json_view;
+
+    if (i != m.size() - 1) {
+      result += ",";
+    }
   }
+
+  result += "]}";
+
+  // Save to file
+  std::ofstream out("test2.json");
+  if (!out) {
+    throw std::runtime_error("Failed to open output file");
+  }
+
+  out << result;
+  out.close();
+
+  std::cout << "Saved to test2.json\n";
 }
