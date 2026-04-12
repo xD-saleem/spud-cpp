@@ -32,13 +32,15 @@ void JsonHandler::loadJson(const QUrl &fileUrl) {
   QtConcurrent::run(&JsonHandler::init, this, filename).then(this, [this]() {
     auto m = m_jsonService->m_index;
 
-    QVariantList list;
-    list.reserve(m.size());
-
-    for (uint64_t v : m) {
-      list.append(QVariant::fromValue(v));
-    }
-    emit addRow(list);
+    auto d = m[0];
+    std::cout << d << "\n";
+    // QVariantList list;
+    // list.reserve(m.size());
+    //
+    // for (uint64_t v : m) {
+    //   list.append(QVariant::fromValue(v));
+    // }
+    // emit addRow(list)
   });
 }
 

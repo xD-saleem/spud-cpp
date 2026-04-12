@@ -293,3 +293,17 @@ bool JsonService::get_offset(size_t index, uint64_t &out) const {
   out = m_index[index];
   return true;
 }
+
+std::optional<std::string> JsonService::get_uuid_at(uint64_t offset) {
+  simdjson::ondemand::parser parser;
+
+  auto doc = parser.iterate(m_data + offset, m_file_size - offset);
+  simdjson::ondemand::object obj = doc.get_object();
+
+  auto uuid_field = obj["uuid"];
+  if (uuid_field.error())
+    return std::nullopt;
+
+  std::string_view uuid = uuid_field;
+  return std::string(uuid);
+}

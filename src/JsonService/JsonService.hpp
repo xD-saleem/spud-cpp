@@ -21,6 +21,8 @@ public:
 
   void count_value(ondemand::value val, std::string keyword, size_t *count);
 
+  std::optional<std::string> get_uuid_at(uint64_t offset);
+
   size_t count_total_size();
   void create_index_and_parse();
   void find(const std::string &keyword);
