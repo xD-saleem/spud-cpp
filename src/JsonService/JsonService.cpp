@@ -113,9 +113,7 @@ void JsonService::create_index_and_parse() {
       continue;
     }
 
-    // Track both arrays and objects
     if (c == '[' || c == '{') {
-      // ✅ FIX: detect object inside top-level array
       if (c == '{' && depth == 1) {
         offsets.push_back(i);
       }
