@@ -89,7 +89,7 @@ void JsonService::create_index_and_parse() {
   m_data = data;
 
   std::vector<uint64_t> offsets;
-  offsets.reserve(1 << 20); // adjust based on expected records
+  offsets.reserve(1 << 20);
 
   size_t depth = 0;
   bool in_string = false;
@@ -108,25 +108,24 @@ void JsonService::create_index_and_parse() {
         in_string = false;
       }
       continue;
-    } else {
-      if (c == '"') {
-        in_string = true;
-        continue;
-      }
+    } else if (c == '"') {
+      in_string = true;
+      continue;
     }
 
-    // Structural logic
-    if (c == '{') {
-      if (depth == 1) {
-        offsets.push_back(i); // start of top-level object
+    // Track both arrays and objects
+    if (c == '[' || c == '{') {
+      // ✅ FIX: detect object inside top-level array
+      if (c == '{' && depth == 1) {
+        offsets.push_back(i);
       }
       depth++;
-    } else if (c == '}') {
+    } else if (c == ']' || c == '}') {
       depth--;
     }
   }
 
-  m_index = offsets;
+  m_index = std::move(offsets);
 }
 
 void JsonService::count_value(ondemand::value val, std::string keyword,
