@@ -43,7 +43,7 @@ int main() {
 
   auto m = m_jsonService->m_index;
 
-  std::string result = R"({"saleem":[)";
+  std::string result = R"([)";
 
   for (size_t i = 0; i < m.size(); i++) {
     uint64_t offset = m[i];
