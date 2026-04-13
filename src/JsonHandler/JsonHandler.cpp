@@ -37,6 +37,7 @@ void JsonHandler::task2() {
     list.append(QString::fromStdString(std::string(json_view)));
   }
 
+  std::cout << "EMITING" << "\n";
   emit addRow(list);
 }
 
@@ -65,17 +66,17 @@ void JsonHandler::loadSelectedJson(const QString &numberStr) {
   //   return;
   // }
 
-  uint64_t offset = 0;
-
-  auto value = 1004;
-
-  if (!m_jsonService->get_offset(value - 1, offset)) {
-    qWarning() << "Index out of range";
-    return;
-  }
-
-  auto json_view = m_jsonService->get_json_at(offset);
-  std::cout << json_view << "\n";
+  // uint64_t offset = 0;
+  //
+  // auto value = 1004;
+  //
+  // if (!m_jsonService->get_offset(value - 1, offset)) {
+  //   qWarning() << "Index out of range";
+  //   return;
+  // }
+  //
+  // auto json_view = m_jsonService->get_json_at(offset);
+  // std::cout << json_view << "\n";
 
   // emit jsonLoaded(QString::fromUtf8(json_view.data(), json_view.size()));
 }

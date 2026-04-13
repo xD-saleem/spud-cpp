@@ -17,11 +17,8 @@ ApplicationWindow {
 
    Connections {
           target: jsonHandler
-          function onAddRows(offsets) {
-            console.log("Received offsets:", offsets.length)
-
+          function onAddRow(offsets) {
             myModel.clear()
-
             for (var i = 0; i < offsets.length; i++) {
                 myModel.append({
                     "name": "Row " + (i + 1),
