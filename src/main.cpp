@@ -15,6 +15,7 @@
 #include <cstdint>
 #include <fstream>
 #include <iostream>
+#include <iterator>
 
 // int main(int argc, char *argv[]) {
 //   QGuiApplication app(argc, argv);
@@ -34,7 +35,6 @@
 
 #include <unistd.h>
 
-#include <string_view>
 #include <vector>
 int main() {
   auto fileName = "test.json";
@@ -51,52 +51,9 @@ int main() {
 
   std::string keyword = "DQ625";
 
-  std::vector<uint64_t> vec;
+  auto offsets = m_jsonService->find_keyword_offsets(keyword);
 
-  size_t count = 0;
+  auto res = m_jsonService->get_json_at(offsets[0]);
 
-  for (auto i = 0; i < m.size(); ++i) {
-    uint64_t offset = m[i];
-    std::string_view json_view = m_jsonService->get_json_at(offset);
-
-    if (json_view.contains(keyword)) {
-      count++;
-      vec.push_back(offset);
-    }
-  }
-
-  std::cout << count << "\n";
-
-  for (const auto &offset : vec) {
-    std::cout << offset << "\n";
-    auto json_view = m_jsonService->get_json_at(offset);
-    std::cout << json_view << "\n";
-  }
-
-  // std::string result = R"([)";
-  //
-  // for (size_t i = 0; i < m.size(); i++) {
-  //   uint64_t offset = m[i];
-  //
-  //   auto json_view = m_jsonService->get_json_at(offset);
-  //
-  //   result += json_view;
-  //
-  //   if (i != m.size() - 1) {
-  //     result += ",";
-  //   }
-  // }
-  //
-  // result += "]";
-
-  // // Save to file
-  // std::ofstream out("test2.json");
-  // if (!out) {
-  //   throw std::runtime_error("Failed to open output file");
-  // }
-  //
-  // out << result;
-  // out.close();
-  //
-  // std::cout << "Saved to test2.json\n";
+  std::cout << res << "\n";
 }

@@ -18,7 +18,6 @@ void JsonService::find(const std::string &keyword) {
   std::cout << "@@@ KEYWORD IS " << keyword << "\n";
   size_t count = 0;
   doc.rewind();
-  count_value(doc, keyword, &count);
   std::cout << "COUNT  " << count << "\n";
 }
 
@@ -126,56 +125,19 @@ void JsonService::create_index_and_parse() {
   m_index = std::move(offsets);
 }
 
-void JsonService::count_value(ondemand::value val, std::string keyword,
-                              size_t *count) {
-  auto type = val.type().value();
+std::vector<uint64_t> JsonService::find_keyword_offsets(std::string keyword) {
+  std::vector<uint64_t> vec;
 
-  switch (type) {
-  case ondemand::json_type::string: {
-    std::string_view s = val.get_string().value();
+  auto count = 0;
+  for (auto i = 0; i < m_index.size(); ++i) {
+    uint64_t offset = m_index[i];
+    std::string_view json_view = get_json_at(offset);
 
-    std::string lower_s;
-    lower_s.reserve(s.size());
-
-    std::transform(s.begin(), s.end(), std::back_inserter(lower_s),
-                   [](unsigned char c) { return std::tolower(c); });
-
-    // TODO: use contains and use lowercase
-    //  if (lower_s.contains(keyword)) {
-    //    (*count)++;
-    //  }
-    if (s.find(keyword) != std::string_view::npos) {
-      (*count)++;
+    if (json_view.contains(keyword)) {
+      vec.push_back(offset);
     }
-    break;
   }
-
-  case ondemand::json_type::object: {
-    for (auto field : val.get_object()) {
-      // check key
-      std::string_view key = field.unescaped_key().value();
-      if (key.find(keyword) != std::string_view::npos) {
-        (*count)++;
-      }
-
-      ondemand::value child;
-      if (!field.value().get(child)) {
-        count_value(child, keyword, count);
-      }
-    }
-    break;
-  }
-
-  case ondemand::json_type::array: {
-    for (auto element : val.get_array()) {
-      count_value(element.value(), keyword, count);
-    }
-    break;
-  }
-
-  default:
-    break;
-  }
+  return vec;
 }
 
 size_t JsonService::count_total_size() {
