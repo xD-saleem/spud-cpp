@@ -37,7 +37,7 @@
 
 #include <vector>
 int main() {
-  auto fileName = "test2.json";
+  auto fileName = "test.json";
 
   auto m_jsonService = std::make_unique<JsonService>(fileName);
 
@@ -49,13 +49,12 @@ int main() {
 
   std::cout << m.size() << "\n";
 
-  // std::string keyword = "DQ625";
-  //
-  // auto offsets = m_jsonService->find_keyword_offsets(keyword);
-  //
-  // auto res = m_jsonService->get_json_at(offsets[0]);
-  //
-  // std::cout << res << "\n";
+  std::string keyword = "DQ625";
+  auto offsets = m_jsonService->find_keyword_offsets(keyword);
+
+  auto res = m_jsonService->get_json_at(offsets[0]);
+
+  std::cout << res << "\n";
 }
 
 //@@@@@@@

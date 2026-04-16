@@ -70,7 +70,10 @@ void JsonService::create_index_and_parse() {
   }
 
   struct stat st;
-  fstat(fd, &st);
+  if (fstat(fd, &st) < 0) {
+    close(fd);
+    throw std::runtime_error("fstat failed");
+  }
 
   size_t file_size = st.st_size;
   m_file_size = file_size;
@@ -90,9 +93,10 @@ void JsonService::create_index_and_parse() {
   std::vector<uint64_t> offsets;
   offsets.reserve(1 << 20);
 
-  size_t depth = 0;
+  std::vector<char> stack; // tracks '[' and '{'
   bool in_string = false;
   bool escape = false;
+
   std::cout << "FILE SIZE " << file_size << "\n";
 
   for (size_t i = 0; i < file_size; i++) {
@@ -113,13 +117,17 @@ void JsonService::create_index_and_parse() {
       continue;
     }
 
+    // Structural parsing
     if (c == '[' || c == '{') {
-      if (c == '{' && depth == 1) {
+      // If this is an object inside an array, record it
+      if (c == '{' && !stack.empty() && stack.back() == '[') {
         offsets.push_back(i);
       }
-      depth++;
+      stack.push_back(c);
     } else if (c == ']' || c == '}') {
-      depth--;
+      if (!stack.empty()) {
+        stack.pop_back();
+      }
     }
   }
 
