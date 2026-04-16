@@ -1,6 +1,6 @@
 #include <qtableview.h>
 
-#include <JsonHandler/JsonHandler.hpp>
+#include <JsonService/JsonService.hpp>
 #include <QApplication>
 #include <QDebug>
 #include <QDirIterator>
@@ -12,10 +12,7 @@
 #include <QTableView>
 #include <QUrl>
 #include <QtQml/QQmlEngine>
-#include <cstdint>
-#include <fstream>
 #include <iostream>
-#include <iterator>
 
 // int main(int argc, char *argv[]) {
 //   QGuiApplication app(argc, argv);
@@ -35,15 +32,12 @@
 
 #include <unistd.h>
 
-#include <vector>
 int main() {
   auto fileName = "test.json";
 
   auto m_jsonService = std::make_unique<JsonService>(fileName);
 
   m_jsonService->create_index_and_parse();
-
-  JsonHandler jsonHandler = JsonHandler();
 
   auto m = m_jsonService->m_index;
 
