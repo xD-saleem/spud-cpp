@@ -49,10 +49,10 @@ int main() {
 
   std::cout << m.size() << "\n";
 
-  std::string keyword = "DQ625";
+  std::string keyword = "id";
   auto offsets = m_jsonService->find_keyword_offsets(keyword);
 
-  auto res = m_jsonService->get_json_at(offsets[0]);
+  auto res = m_jsonService->get_json_at(offsets[2]);
 
   std::cout << res << "\n";
 }
