@@ -2,7 +2,6 @@
 
 #include <QDebug>
 #include <QtConcurrent>
-#include <future>
 #include <memory>
 #include <string>
 
