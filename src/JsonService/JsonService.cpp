@@ -93,6 +93,7 @@ void JsonService::create_index_and_parse() {
   size_t depth = 0;
   bool in_string = false;
   bool escape = false;
+  std::cout << "FILE SIZE " << file_size << "\n";
 
   for (size_t i = 0; i < file_size; i++) {
     char c = data[i];
@@ -121,6 +122,8 @@ void JsonService::create_index_and_parse() {
       depth--;
     }
   }
+
+  std::cout << "offset SIZE " << offsets.size() << "\n";
 
   m_index = std::move(offsets);
 }
