@@ -5,7 +5,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-#include <cctype>
+#include <iostream>
 
 #include "simdjson.h"
 
@@ -13,167 +13,138 @@ using namespace simdjson;
 
 JsonService::JsonService(const std::string &filename) : filename(filename) {}
 
-void JsonService::find(const std::string &keyword) {
-  std::cout << "@@@ KEYWORD IS " << keyword << "\n";
-  size_t count = 0;
-  doc.rewind();
-  count_value(doc, keyword, &count);
-  std::cout << "COUNT  " << count << "\n";
-}
-
-std::vector<std::string_view> JsonService::create_index_and_parse() {
+void JsonService::create_index_and_parse() {
   int fd = open(filename.c_str(), O_RDONLY);
-  struct stat st;
-  fstat(fd, &st);
-  size_t file_size = st.st_size;
+  if (fd < 0) {
+    throw std::runtime_error("Failed to open file");
+  }
 
-  // 1.simdjson needs padding at the end of the buffer
+  struct stat st;
+  if (fstat(fd, &st) < 0) {
+    close(fd);
+    throw std::runtime_error("fstat failed");
+  }
+
+  size_t file_size = st.st_size;
+  m_file_size = file_size;
+
   size_t total_size = file_size + simdjson::SIMDJSON_PADDING;
+
   void *mapped = mmap(NULL, total_size, PROT_READ, MAP_PRIVATE, fd, 0);
   close(fd);
 
-  // 2. Create a view to make simpjson parser understands
-  simdjson::padded_string_view json_view((const char *)mapped, file_size,
-                                         total_size);
-
-  // 3. Parse and Index
-  doc = parser.iterate(json_view);
-  std::vector<std::string_view> index;
-
-  switch (doc.type()) {
-  case ondemand::json_type::array: {
-    ondemand::array arr = doc.get_array();
-    for (auto value : arr) {
-      index.emplace_back(value.raw_json());
-    }
-    break;
-  }
-  case ondemand::json_type::object: {
-    ondemand::object obj = doc.get_object();
-    index.emplace_back(obj.raw_json());
-    break;
-  }
-  default:
-    // TODO use std::optional
-    throw std::runtime_error("Unexpected JSON type at top level");
+  if (mapped == MAP_FAILED) {
+    throw std::runtime_error("mmap failed");
   }
 
-  return index;
-}
+  const char *data = static_cast<const char *>(mapped);
+  m_data = data;
 
-void JsonService::count_value(ondemand::value val, std::string keyword,
-                              size_t *count) {
-  auto type = val.type().value();
+  std::vector<uint64_t> offsets;
+  offsets.reserve(1 << 20);
 
-  switch (type) {
-  case ondemand::json_type::string: {
-    std::string_view s = val.get_string().value();
-
-    std::string lower_s;
-    lower_s.reserve(s.size());
-
-    std::transform(s.begin(), s.end(), std::back_inserter(lower_s),
-                   [](unsigned char c) { return std::tolower(c); });
-
-    // TODO: use contains and use lowercase
-    //  if (lower_s.contains(keyword)) {
-    //    (*count)++;
-    //  }
-    if (s.find(keyword) != std::string_view::npos) {
-      (*count)++;
-    }
-    break;
-  }
-
-  case ondemand::json_type::object: {
-    for (auto field : val.get_object()) {
-      // check key
-      std::string_view key = field.unescaped_key().value();
-      if (key.find(keyword) != std::string_view::npos) {
-        (*count)++;
-      }
-
-      ondemand::value child;
-      if (!field.value().get(child)) {
-        count_value(child, keyword, count);
-      }
-    }
-    break;
-  }
-
-  case ondemand::json_type::array: {
-    for (auto element : val.get_array()) {
-      count_value(element.value(), keyword, count);
-    }
-    break;
-  }
-
-  default:
-    break;
-  }
-}
-
-size_t JsonService::count_total_size() {
-  ondemand::parser parser;
-  padded_string json = padded_string::load(filename);
-  auto jsonSize = json.size();
-  return jsonSize;
-}
-
-size_t JsonService::count_top_level_elements(const char *data, size_t n) {
-  size_t element_count = 0;
-  int depth = 0;
+  std::vector<char> stack; // tracks '[' and '{'
   bool in_string = false;
   bool escape = false;
-  bool value_started = false;
 
-  for (size_t i = 0; i < n; ++i) {
+  std::cout << "FILE SIZE " << file_size << "\n";
+
+  for (size_t i = 0; i < file_size; i++) {
     char c = data[i];
 
-    // Handle string literals and escapes
+    // Handle string state
     if (in_string) {
-      if (!escape && c == '\\') {
-        escape = true;
-      } else {
-        if (!escape && c == '"') {
-          in_string = false;
-        }
+      if (escape) {
         escape = false;
+      } else if (c == '\\') {
+        escape = true;
+      } else if (c == '"') {
+        in_string = false;
       }
       continue;
     } else if (c == '"') {
       in_string = true;
-      value_started = true;
       continue;
     }
 
-    // Handle nesting depth
+    // Structural parsing
     if (c == '[' || c == '{') {
-      depth++;
-      if (depth == 2)
-        value_started = false;
-    } else if (c == ']' || c == '}') {
-      // Close an element if we are returning to root level
-      if (depth == 1 && value_started) {
-        element_count++;
-        value_started = false;
+      // If this is an object inside an array, record it
+      if (c == '{' && !stack.empty() && stack.back() == '[') {
+        offsets.push_back(i);
       }
-      depth--;
-    }
-
-    // Logical tracking at the first nesting level
-    if (depth == 1) {
-      if (c == ',') {
-        if (value_started) {
-          element_count++;
-          value_started = false;
-        }
-      } else if (!std::isspace(static_cast<unsigned char>(c)) && c != '[' &&
-                 c != '{') {
-        value_started = true;
+      stack.push_back(c);
+    } else if (c == ']' || c == '}') {
+      if (!stack.empty()) {
+        stack.pop_back();
       }
     }
   }
 
-  return element_count;
+  std::cout << "offset SIZE " << offsets.size() << "\n";
+
+  m_index = std::move(offsets);
+}
+
+std::vector<uint64_t> JsonService::find_keyword_offsets(std::string keyword) {
+  std::vector<uint64_t> vec;
+
+  auto count = 0;
+  for (auto i = 0; i < m_index.size(); ++i) {
+    uint64_t offset = m_index[i];
+    std::string_view json_view = get_json_at(offset);
+
+    if (json_view.contains(keyword)) {
+      vec.push_back(offset);
+    }
+  }
+  return vec;
+}
+
+std::string_view JsonService::get_json_at(uint64_t start) {
+  size_t i = start;
+  size_t depth = 0;
+  bool in_string = false;
+  bool escape = false;
+
+  for (; i < m_file_size; i++) {
+    char c = m_data[i];
+
+    // Handle string state
+    if (in_string) {
+      if (escape) {
+        escape = false;
+      } else if (c == '\\') {
+        escape = true;
+      } else if (c == '"') {
+        in_string = false;
+      }
+      continue;
+    } else {
+      if (c == '"') {
+        in_string = true;
+        continue;
+      }
+    }
+
+    // Track object depth
+    if (c == '{') {
+      depth++;
+    } else if (c == '}') {
+      depth--;
+      if (depth == 0) {
+        i++; // include closing brace
+        break;
+      }
+    }
+  }
+
+  return std::string_view(m_data + start, i - start);
+}
+
+bool JsonService::get_offset(size_t index, uint64_t &out) const {
+  if (index >= m_index.size())
+    return false;
+  out = m_index[index];
+  return true;
 }

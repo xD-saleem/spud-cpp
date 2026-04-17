@@ -1,7 +1,6 @@
 import QtQuick 2.15
 import QtQuick.Controls 2.15
 import QtQuick.Layouts 1.15
-import QtQuick
 import QtQuick.Dialogs
 
 ApplicationWindow {
@@ -12,122 +11,134 @@ ApplicationWindow {
     title: "JSON Studio"
     color: "#1e1e1e"
 
-    property string loadedFile: ""
+    property string selectedJson: ""
 
-
-   Connections {
-          target: jsonHandler
-          function onAddRow(count, v) {
-              console.log("Rows from C++:", count)
-              //TODO fix
-              console.log("first value of vec ", v[0])
-              myModel.clear()
-              for (var i = 0; i < count; i++) {
-                  myModel.append({ "name": "Row " + (i + 1) })
-              }
+    // Populate model
+    Connections {
+        target: jsonHandler
+        function onAddRow(offsets) {
+            myModel.clear()
+            for (var i = 0; i < offsets.length; i++) {
+                myModel.append({
+                    "name": "Row " + (i + 1),
+                    "data": offsets[i]  
+                })
+            }
         }
     }
 
     FileDialog {
-      id: fileDialog
-      title: "Please choose a JSON file"
-      nameFilters: ["JSON files (*.json)", "All files (*)"]
-      onAccepted: {
-          jsonHandler.loadJson(fileDialog.selectedFile)
-      }
+        id: fileDialog
+        title: "Please choose a JSON file"
+        nameFilters: ["JSON files (*.json)", "All files (*)"]
+        onAccepted: {
+            jsonHandler.loadJson(fileDialog.selectedFile)
+        }
     }
 
     menuBar: MenuBar {
-        background: Rectangle { color: "#2d2d2d" }
         Menu {
             title: "File"
-            MenuItem {
-                text: "Open JSON"
-                onTriggered: fileDialog.open()
-            }
+            MenuItem { text: "Open JSON"; onTriggered: fileDialog.open() }
             MenuItem { text: "Exit"; onTriggered: Qt.quit() }
-        }
-
-        Menu {
-            title: "Edit"
-            MenuItem { text: "Find" }
-            MenuItem { text: "Copy" }
-        }
-
-        Menu {
-            title: "View"
-            MenuItem { text: "Expand All" }
-            MenuItem { text: "Collapse All" }
-        }
-
-        Menu {
-            title: "Help"
-            MenuItem { text: "About" }
         }
     }
 
     ColumnLayout {
-    anchors.fill: parent
-    spacing: 0
+        anchors.fill: parent
+        spacing: 6
 
-    // --- SEARCH BAR SECTION ---
-    Rectangle {
-        Layout.fillWidth: true
-        height: 44
-        color: "#252526"
+        // --- SEARCH BAR ---
+        Rectangle {
+            Layout.fillWidth: true
+            height: 44
+            color: "#252526"
 
+            RowLayout {
+                anchors.fill: parent
+                anchors.margins: 8
+
+                Label { text: "🔎"; color: "#ccc" }
+
+                TextField {
+                    Layout.fillWidth: true
+                    placeholderText: "Search JSON..."
+                    color: "white"
+                    background: Rectangle { color: "#333"; radius: 4 }
+                    onAccepted: jsonHandler.find(text)
+                }
+            }
+        }
+
+        // --- MAIN CONTENT ---
         RowLayout {
-            anchors.fill: parent
-            anchors.margins: 8
-            Label { text: "🔎"; color: "#cccccc"; font.pixelSize: 18 }
-            TextField {
-                id: searchField
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+
+            // LEFT: LIST
+            ListView {
+                id: myListView
                 Layout.fillWidth: true
-                placeholderText: "Search JSON..."
-                color: "white"
-                background: Rectangle { radius: 4; color: "#333" }
-                onAccepted: {
-                  console.log("User typed:", text)
-                  jsonHandler.find(text)
+                Layout.preferredWidth: 400
+                Layout.fillHeight: true
+                clip: true
+
+                model: ListModel { id: myModel }
+
+                delegate: Rectangle {
+                    width: myListView.width
+                    height: 40
+                    color: "#2a2a2a"
+
+                    Text {
+                        text: name
+                        color: "white"
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.left: parent.left
+                        anchors.leftMargin: 10
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: {
+                            // show full JSON
+                            selectedJson = JSON.stringify(data, null, 2)
+                        }
+                    }
                 }
             }
 
-            Button { text: "↑"; width: 36 }
-            Button { text: "↓"; width: 36 }
+            // RIGHT: JSON VIEWER
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                color: "#1b1b1b"
+                border.color: "#333"
+
+                ScrollView {
+                    anchors.fill: parent
+
+                    TextArea {
+                        text: selectedJson
+                        readOnly: true
+                        color: "#00ff90"
+                        font.family: "monospace"
+                        wrapMode: TextArea.NoWrap
+                    }
+                }
+            }
+        }
+
+        // --- ADD ROW BUTTON ---
+        Button {
+            text: "Add New Row"
+            Layout.alignment: Qt.AlignHCenter
+            onClicked: {
+                myModel.append({
+                    "name": "New Entry",
+                    "data": { "example": true }
+                })
+            }
         }
     }
-
-    ListView {
-        id: myListView
-        Layout.fillWidth: true
-        Layout.fillHeight: true
-        clip: true
-
-        model: ListModel { id: myModel }
-
-        delegate: RowLayout {
-            width: myListView.width
-            height: 40
-            Text {
-                text: "Item: " + model.name
-                color: "white"
-                leftPadding: 10
-            }
-            MouseArea {
-              anchors.fill: parent
-              onClicked: {
-                console.log("Clicked:", model.name)
-                jsonHandler.loadSelectedJson(model.name);
-              }
-          }
-      }
-    }
-
-    Button {
-        text: "Add New Row"
-        Layout.alignment: Qt.AlignHCenter
-        Layout.bottomMargin: 10
-        onClicked: myModel.append({ "name": "New Entry" })
-    }
-  }
 }

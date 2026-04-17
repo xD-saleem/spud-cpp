@@ -1,5 +1,6 @@
 # Prerequisites
 *.d
+massive_data.json
 
 # Compiled Object files
 *.slo
@@ -36,3 +37,4 @@ build
 vcpkg_installed
 vcpkg-manifest-install.log
 test.json
+test2.json
