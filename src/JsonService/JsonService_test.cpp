@@ -43,7 +43,8 @@ TEST(JsonService, largeMixedArray) {
   service.create_index_and_parse();
 
   // EXPECT_EQ(service.m_index.size(), 6);
-  EXPECT_EQ(service.m_index.size(), 1);
+  EXPECT_EQ(service.m_index.size(), 1); // TODO fix this.
+  std::cout << service.m_index[0] << "\n";
 }
 
 TEST(JsonService, nested) {
@@ -53,9 +54,9 @@ TEST(JsonService, nested) {
   EXPECT_EQ(service.m_index.size(), 2);
 }
 
-// TEST(JsonService, stringsWithComma) {
-//   JsonService service("src/JsonService/testdata/stringsWithComma.json");
-//   service.create_index_and_parse();
-//
-//   EXPECT_EQ(service.m_index.size(), 2);
-// }
+TEST(JsonService, stringsWithComma) {
+  JsonService service("src/JsonService/testdata/stringsWithComma.json");
+  service.create_index_and_parse();
+
+  EXPECT_EQ(service.m_index.size(), 3);
+}
