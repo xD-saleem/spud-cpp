@@ -45,10 +45,9 @@ int main() {
 
   std::string keyword = "DQ625";
   auto offsets = m_jsonService->find_keyword_offsets(keyword);
+  std::cout << "offset size " << offsets.size() << "\n";
 
-  auto res = m_jsonService->get_json_at(offsets[2]);
-
-  std::cout << res << "\n";
+  m_jsonService->export_to_json(offsets, "export.json");
 }
 
 //@@@@@@@

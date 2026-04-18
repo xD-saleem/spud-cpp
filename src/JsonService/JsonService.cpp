@@ -1,9 +1,7 @@
 #include "JsonService.hpp"
 
-#include <fcntl.h>
-#include <sys/mman.h>
-#include <sys/stat.h>
-#include <unistd.h>
+#include <fstream>
+#include <iostream>
 
 #include "simdjson.h"
 
@@ -145,4 +143,34 @@ bool JsonService::get_offset(size_t index, uint64_t &out) const {
     return false;
   out = m_index[index];
   return true;
+}
+
+void JsonService::export_to_json(const std::vector<uint64_t> &input,
+                                 const std::string fileName) {
+  std::string result;
+  result = "[";
+
+  for (size_t i = 0; i < input.size(); ++i) {
+    if (i >= m_index.size()) {
+      throw std::out_of_range("m_index too small");
+    }
+
+    if (i > 0) {
+      result += ",";
+    }
+
+    uint64_t offset = m_index[i];
+    result += get_json_at(offset);
+  }
+
+  result += "]";
+
+  std::cout << result << "\n";
+  std::ofstream out(fileName);
+  if (!out) {
+    throw std::runtime_error("Failed to open output file");
+  }
+
+  out << result;
+  out.close();
 }

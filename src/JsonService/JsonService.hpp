@@ -2,12 +2,7 @@
 #ifndef JSON_SERVICE_HPP
 #define JSON_SERVICE_HPP
 
-#include <fcntl.h>
-#include <sys/mman.h>
-#include <sys/stat.h>
-#include <unistd.h>
-
-#include <iostream>
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -23,6 +18,9 @@ public:
   std::vector<uint64_t> find_keyword_offsets(std::string keyword);
 
   bool get_offset(size_t index, uint64_t &out) const;
+
+  void export_to_json(const std::vector<uint64_t> &input,
+                      const std::string fileName);
 
 private:
   std::string filename;
