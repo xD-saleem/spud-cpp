@@ -5,8 +5,6 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-#include <iostream>
-
 #include "simdjson.h"
 
 using namespace simdjson;

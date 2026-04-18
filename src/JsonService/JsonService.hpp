@@ -2,11 +2,14 @@
 #ifndef JSON_SERVICE_HPP
 #define JSON_SERVICE_HPP
 
+#include <fcntl.h>
+#include <sys/mman.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
+#include <iostream>
 #include <string>
 #include <vector>
-
-#include "simdjson.h"
-using namespace simdjson;
 
 class JsonService {
 public:
