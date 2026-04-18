@@ -12,24 +12,20 @@ class JsonService {
 public:
   JsonService(const std::string &filename);
 
-  const char *m_data = nullptr;
+  void create_index_and_parse();
   std::vector<uint64_t> m_index;
-  size_t m_file_size = 0;
-
-  bool get_offset(size_t index, uint64_t &out) const;
+  std::string_view get_json_at(uint64_t start);
 
   std::vector<uint64_t> find_keyword_offsets(std::string keyword);
 
-  std::optional<std::string> get_uuid_at(uint64_t offset);
-
-  void create_index_and_parse();
-  std::string_view get_json_at(uint64_t start);
+  bool get_offset(size_t index, uint64_t &out) const;
 
 private:
-  simdjson::ondemand::parser parser;
-  simdjson::ondemand::document doc;
-  simdjson::padded_string json_data;
   std::string filename;
+
+  size_t m_file_size = 0;
+
+  const char *m_data = nullptr;
 };
 
 #endif // JSON_SERVICE_HPP
