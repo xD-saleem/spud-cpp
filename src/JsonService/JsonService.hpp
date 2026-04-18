@@ -14,6 +14,7 @@ public:
 
   void create_index_and_parse();
   std::vector<uint64_t> m_index;
+
   std::string_view get_json_at(uint64_t start);
 
   std::vector<uint64_t> find_keyword_offsets(std::string keyword);
