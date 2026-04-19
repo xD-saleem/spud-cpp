@@ -60,3 +60,10 @@ TEST(JsonService, stringsWithComma) {
 
   EXPECT_EQ(service.m_index.size(), 3);
 }
+
+TEST(JsonService, veryNested) {
+  JsonService service("src/JsonService/testdata/veryNested.json");
+  service.create_index_and_parse();
+
+  EXPECT_EQ(service.m_index.size(), 10);
+}
