@@ -18,7 +18,8 @@ ApplicationWindow {
         target: jsonHandler
         function onAddRow(offsets) {
             myModel.clear()
-            for (var i = 0; i < offsets.length; i++) {
+            console.log("@@@@@@@@ ", offsets.length);
+            for (var i = 0; i < 1000; i++) {
                 myModel.append({
                     "name": "Row " + (i + 1),
                     "data": offsets[i]  
@@ -71,64 +72,48 @@ ApplicationWindow {
         }
 
         // --- MAIN CONTENT ---
-        RowLayout {
-            Layout.fillWidth: true
+        
+    RowLayout {
+        anchors.fill: parent
+
+        ListView {
+            id: myListView
+            Layout.preferredWidth: 400
             Layout.fillHeight: true
 
-            // LEFT: LIST
-            ListView {
-                id: myListView
-                Layout.fillWidth: true
-                Layout.preferredWidth: 400
-                Layout.fillHeight: true
-                clip: true
-
-                model: ListModel { id: myModel }
-
-                delegate: Rectangle {
-                    width: myListView.width
-                    height: 40
-                    color: "#2a2a2a"
-
-                    Text {
-                        text: name
-                        color: "white"
-                        anchors.verticalCenter: parent.verticalCenter
-                        anchors.left: parent.left
-                        anchors.leftMargin: 10
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        onClicked: {
-                            // show full JSON
-                            selectedJson = JSON.stringify(data, null, 2)
-                        }
-                    }
-                }
+            model: ListModel {
+                id: myModel
+                ListElement { name: "Item 1"; json: '{"id":1}' }
+                ListElement { name: "Item 2"; json: '{"id":2}' }
             }
 
-            // RIGHT: JSON VIEWER
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                color: "#1b1b1b"
-                border.color: "#333"
+            delegate: Rectangle {
+                width: myListView.width
+                height: 40
+                color: "#2a2a2a"
 
-                ScrollView {
+                Text {
+                    text: name
+                    color: "white"
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.left: parent.left
+                    anchors.leftMargin: 10
+                }
+
+                MouseArea {
                     anchors.fill: parent
-
-                    TextArea {
-                        text: selectedJson
-                        readOnly: true
-                        color: "#00ff90"
-                        font.family: "monospace"
-                        wrapMode: TextArea.NoWrap
-                    }
+                    onClicked: jsonHandler.loadSelectedJson(json)
                 }
             }
         }
 
+        TextArea {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            text: selectedJson
+            readOnly: true
+        }
+    }
         // --- ADD ROW BUTTON ---
         Button {
             text: "Add New Row"

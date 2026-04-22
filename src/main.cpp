@@ -12,45 +12,48 @@
 #include <QTableView>
 #include <QUrl>
 #include <QtQml/QQmlEngine>
-#include <iostream>
 
-// int main(int argc, char *argv[]) {
-//   QGuiApplication app(argc, argv);
-//
-//   QQmlApplicationEngine engine;
-//
-//   JsonHandler jsonHandler;
-//   engine.rootContext()->setContextProperty("jsonHandler", &jsonHandler);
-//
-//   engine.loadFromModule("MainModule", "Main");
-//
-//   if (engine.rootObjects().isEmpty())
-//     return -1;
-//
-//   return app.exec();
-// }
+#include "JsonHandler/JsonHandler.hpp"
 
-#include <unistd.h>
+int main(int argc, char *argv[]) {
+  QGuiApplication app(argc, argv);
 
-int main() {
-  auto fileName = "test.json";
+  QQmlApplicationEngine engine;
 
-  auto m_jsonService = std::make_unique<JsonService>(fileName);
+  JsonHandler jsonHandler;
+  engine.rootContext()->setContextProperty("jsonHandler", &jsonHandler);
 
-  m_jsonService->create_index_and_parse();
+  engine.loadFromModule("MainModule", "Main");
 
-  auto m = m_jsonService->m_index;
+  qRegisterMetaType<std::vector<uint64_t>>("std::vector<uint64_t>");
 
-  std::cout << m.size() << "\n";
+  if (engine.rootObjects().isEmpty())
+    return -1;
 
-  std::string keyword = "DQ625";
-  auto offsets = m_jsonService->find_keyword_offsets(keyword);
-  std::cout << "offset size " << offsets.size() << "\n";
-
-  m_jsonService->export_to_json(offsets, "export.json");
+  return app.exec();
 }
 
-//@@@@@@@
+// @@@@@@@ TESTING @@@@@@@@@@
+// #include <unistd.h>
+//
+// int main() {
+//   auto fileName = "test.json";
+//
+//   auto m_jsonService = std::make_unique<JsonService>(fileName);
+//
+//   m_jsonService->create_index_and_parse();
+//
+//   auto m = m_jsonService->m_index;
+//
+//   std::cout << m.size() << "\n";
+//
+//   std::string keyword = "DQ625";
+//   auto offsets = m_jsonService->find_keyword_offsets(keyword);
+//   std::cout << "offset size " << offsets.size() << "\n";
+//
+//   m_jsonService->export_to_json(offsets, "export.json");
+// }
+
 // int main() {
 //   auto fileName = "test.json";
 //
