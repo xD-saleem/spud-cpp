@@ -34,6 +34,7 @@ public:
   // Callable from QML
   Q_INVOKABLE void loadJson(const QUrl &fileUrl);
   Q_INVOKABLE void loadSelectedJson(const QString &name);
+  Q_INVOKABLE void getJSONbyOffset(const QString &offset);
   Q_INVOKABLE void find(const QString &name);
 
 private:

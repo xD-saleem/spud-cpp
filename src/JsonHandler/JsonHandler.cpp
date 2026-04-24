@@ -26,6 +26,11 @@ void JsonHandler::loadJson(const QUrl &fileUrl) {
       });
 }
 
+void JsonHandler::getJSONbyOffset(const QString &offset) {
+  std::cout << "I AM DEFUNSION  " << offset.toStdString() << "\n";
+  // m_jsonService->get_json_at(uint64_t start)
+}
+
 void JsonHandler::emitResult() { emit addRow(m_jsonService->m_index); }
 
 void JsonHandler::loadSelectedJson(const QString &numberStr) {
