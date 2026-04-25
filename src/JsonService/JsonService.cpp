@@ -69,7 +69,7 @@ void JsonService::create_index_and_parse() {
     } else if (c == ']') {
       depth--;
     } else if (c == '{') {
-      // 🎯 Only capture objects directly inside root array
+      // Only capture objects directly inside root array
       if (depth == 1) {
         offsets.push_back(i);
       }

@@ -24,6 +24,7 @@ TEST(JsonService, array) {
 
   EXPECT_EQ(service.m_index.size(), 3);
 }
+
 TEST(JsonService, deepNest) {
   JsonService service("src/JsonService/testdata/deepNest.json");
   service.create_index_and_parse();
@@ -51,7 +52,7 @@ TEST(JsonService, nested) {
   JsonService service("src/JsonService/testdata/nested.json");
   service.create_index_and_parse();
 
-  EXPECT_EQ(service.m_index.size(), 2);
+  EXPECT_EQ(service.m_index.size(), 1);
 }
 
 TEST(JsonService, stringsWithComma) {
@@ -65,5 +66,5 @@ TEST(JsonService, veryNested) {
   JsonService service("src/JsonService/testdata/veryNested.json");
   service.create_index_and_parse();
 
-  EXPECT_EQ(service.m_index.size(), 10);
+  EXPECT_EQ(service.m_index.size(), 1);
 }
