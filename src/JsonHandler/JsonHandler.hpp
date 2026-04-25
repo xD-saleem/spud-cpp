@@ -35,16 +35,14 @@ public:
   Q_INVOKABLE void loadJson(const QUrl &fileUrl);
   Q_INVOKABLE void loadSelectedJson(const QString &name);
   Q_INVOKABLE void find(const QString &name);
-  Q_INVOKABLE void getOffset(const QString &numberStr);
+  Q_INVOKABLE void validateJson(const QString &numberStr);
 
 private:
   std::unique_ptr<JsonService> m_jsonService;
   QFutureWatcher<void> m_watcher;
-
   void init(const std::string &filename);
-
   std::string_view get_json_at(uint64_t start);
-
+  bool validate_json_string(const std::string_view &input);
   void emitResult();
 signals:
   void addRow(const std::vector<uint64_t> &data);

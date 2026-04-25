@@ -1,10 +1,13 @@
 #include "JsonHandler.hpp"
 
+#include <simdjson.h>
+
 #include <QDebug>
 #include <QtConcurrent>
 #include <cstdint>
 #include <memory>
 #include <string>
+#include <string_view>
 
 #include "JsonService/JsonService.hpp"
 using namespace simdjson;
@@ -29,44 +32,50 @@ void JsonHandler::loadJson(const QUrl &fileUrl) {
 
 void JsonHandler::emitResult() { emit addRow(m_jsonService->m_index); }
 
-void JsonHandler::getOffset(const QString &numberStr) {
+void JsonHandler::validateJson(const QString &numberStr) {
+  qDebug() << "Received offset from QML to validate:" << numberStr;
+
   bool ok = false;
   uint64_t start = numberStr.toULongLong(&ok);
 
   if (!ok) {
-    std::cout << " I AM NOT A STRING";
+    std::cout << "something went wrong whilst loading json";
   }
 
-  auto json = m_jsonService->get_json_at(start);
-  std::cout << json << "\n";
+  std::string_view json = m_jsonService->get_json_at(start);
+  validate_json_string(json);
+}
+
+bool JsonHandler::validate_json_string(const std::string_view &input) {
+  simdjson::ondemand::parser parser;
+
+  try {
+    simdjson::padded_string json(input);
+
+    auto doc = parser.iterate(json);
+
+    for (auto value : doc) {
+      (void)value;
+    }
+
+    return true;
+  } catch (const simdjson::simdjson_error &) {
+    return false;
+  }
 }
 
 void JsonHandler::loadSelectedJson(const QString &numberStr) {
   qDebug() << "Received offset from QML:" << numberStr;
 
-  // bool ok = false;
-  // size_t value = numberStr.toULongLong(&ok);
-  //
-  // std::cout << value << "\n";
-  //
-  // if (!ok || value == 0) {
-  //   if (value == 0) {
-  //     qWarning() << "Invalid index:" << numberStr;
-  //     return;
-  //   }
-  //
-  //   uint64_t offset = 0;
-  //
-  //   auto value = 1004;
-  //
-  //   if (!m_jsonService->get_offset(value - 1, offset)) {
-  //     qWarning() << "Index out of range";
-  //     return;
-  //   }
-  //
-  //   auto json_view = m_jsonService->get_json_at(offset);
-  //   std::cout << json_view << "\n";
-  //
+  bool ok = false;
+  uint64_t start = numberStr.toULongLong(&ok);
+
+  if (!ok) {
+    std::cout << "something went wrong whilst loading json";
+  }
+
+  auto json = m_jsonService->get_json_at(start);
+  std::cout << json << "\n";
   // emit jsonLoaded(QString::fromUtf8(json_view.data(), json_view.size()));
 }
 

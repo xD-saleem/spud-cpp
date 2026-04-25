@@ -16,10 +16,13 @@ ApplicationWindow {
     // Populate model
     Connections {
         target: jsonHandler
+
         function onAddRow(offsets) {
             myModel.clear()
-            console.log("@@@@@@@@ ", offsets.length);
-            for (var i = 0; i < offsets.length; i++) {
+            console.log("@@@@@@@@ ", offsets.length)
+
+            // for (var i = 0; i < offsets.length; i++) {
+            for (var i = 0; i < 1000; i++) {
                 myModel.append({
                     "name": offsets[i]
                 })
@@ -31,6 +34,7 @@ ApplicationWindow {
         id: fileDialog
         title: "Please choose a JSON file"
         nameFilters: ["JSON files (*.json)", "All files (*)"]
+
         onAccepted: {
             jsonHandler.loadJson(fileDialog.selectedFile)
         }
@@ -39,8 +43,16 @@ ApplicationWindow {
     menuBar: MenuBar {
         Menu {
             title: "File"
-            MenuItem { text: "Open JSON"; onTriggered: fileDialog.open() }
-            MenuItem { text: "Exit"; onTriggered: Qt.quit() }
+
+            MenuItem {
+                text: "Open JSON"
+                onTriggered: fileDialog.open()
+            }
+
+            MenuItem {
+                text: "Exit"
+                onTriggered: Qt.quit()
+            }
         }
     }
 
@@ -58,72 +70,68 @@ ApplicationWindow {
                 anchors.fill: parent
                 anchors.margins: 8
 
-                Label { text: "🔎"; color: "#ccc" }
+                Label {
+                    text: "🔎"
+                    color: "#ccc"
+                }
 
                 TextField {
                     Layout.fillWidth: true
                     placeholderText: "Search JSON..."
                     color: "white"
-                    background: Rectangle { color: "#333"; radius: 4 }
+
+                    background: Rectangle {
+                        color: "#333"
+                        radius: 4
+                    }
+
                     onAccepted: jsonHandler.find(text)
                 }
             }
         }
 
         // --- MAIN CONTENT ---
-    RowLayout {
-        anchors.fill: parent
-
-        ListView {
-            id: myListView
-            Layout.preferredWidth: 400
+        RowLayout {
+            Layout.fillWidth: true
             Layout.fillHeight: true
 
-            model: ListModel {
-                id: myModel
-                // ListElement { name: "Item 1"; json: '{"id":1}' }
-                // ListElement { name: "Item 2"; json: '{"id":2}' }
-            }
+            ListView {
+                id: myListView
+                Layout.preferredWidth: 400
+                Layout.fillHeight: true
 
-            delegate: Rectangle {
-                width: myListView.width
-                height: 40
-                color: "#2a2a2a"
-
-                Text {
-                    text: name
-                    color: "white"
-                    anchors.verticalCenter: parent.verticalCenter
-                    anchors.left: parent.left
-                    anchors.leftMargin: 10
+                model: ListModel {
+                    id: myModel
                 }
 
-                MouseArea {
-                    anchors.fill: parent
-                    onClicked: {
-                      jsonHandler.getOffset(name)
-                      jsonHandler.loadSelectedJson(name)
+                delegate: Rectangle {
+                    width: myListView.width
+                    height: 40
+                    color: "#2a2a2a"
+
+                    Text {
+                        text: name
+                        color: "white"
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.left: parent.left
+                        anchors.leftMargin: 10
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+
+                        onClicked: {
+                            jsonHandler.loadSelectedJson(name)
+                        }
                     }
                 }
             }
-        }
 
-        TextArea {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            text: selectedJson
-            readOnly: true
-        }
-    }
-        // --- ADD ROW BUTTON ---
-        Button {
-            text: "Add New Row"
-            Layout.alignment: Qt.AlignHCenter
-            onClicked: {
-                myModel.append({
-                    "name": "New Entry",
-                    "data": { "example": true }
-                })
+            TextArea {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                text: selectedJson
+                readOnly: true
             }
         }
     }
