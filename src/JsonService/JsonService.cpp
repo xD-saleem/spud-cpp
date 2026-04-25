@@ -39,16 +39,16 @@ void JsonService::create_index_and_parse() {
   std::vector<uint64_t> offsets;
   offsets.reserve(1 << 20);
 
-  std::vector<char> stack; // tracks '[' and '{'
   bool in_string = false;
   bool escape = false;
+  int depth = 0;
 
   std::cout << "FILE SIZE " << file_size << "\n";
 
   for (size_t i = 0; i < file_size; i++) {
     char c = data[i];
 
-    // Handle string state
+    // --- Handle string state ---
     if (in_string) {
       if (escape) {
         escape = false;
@@ -63,17 +63,19 @@ void JsonService::create_index_and_parse() {
       continue;
     }
 
-    // Structural parsing
-    if (c == '[' || c == '{') {
-      // If this is an object inside an array, record it
-      if (c == '{' && !stack.empty() && stack.back() == '[') {
+    // --- Structural parsing with depth ---
+    if (c == '[') {
+      depth++;
+    } else if (c == ']') {
+      depth--;
+    } else if (c == '{') {
+      // 🎯 Only capture objects directly inside root array
+      if (depth == 1) {
         offsets.push_back(i);
       }
-      stack.push_back(c);
-    } else if (c == ']' || c == '}') {
-      if (!stack.empty()) {
-        stack.pop_back();
-      }
+      depth++; // IMPORTANT: increment AFTER check
+    } else if (c == '}') {
+      depth--;
     }
   }
 

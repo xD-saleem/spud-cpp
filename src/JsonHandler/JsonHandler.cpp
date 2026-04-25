@@ -2,6 +2,7 @@
 
 #include <QDebug>
 #include <QtConcurrent>
+#include <cstdint>
 #include <memory>
 #include <string>
 
@@ -21,12 +22,24 @@ void JsonHandler::loadJson(const QUrl &fileUrl) {
 
   QtConcurrent::run(&JsonHandler::init, this, filename)
       .then([this](auto result) {
-        std::cout << "STARTING TASK2" << "\n";
+        std::cout << "will emit results into qt" << "\n";
         this->emitResult();
       });
 }
 
 void JsonHandler::emitResult() { emit addRow(m_jsonService->m_index); }
+
+void JsonHandler::getOffset(const QString &numberStr) {
+  bool ok = false;
+  uint64_t start = numberStr.toULongLong(&ok);
+
+  if (!ok) {
+    std::cout << " I AM NOT A STRING";
+  }
+
+  auto json = m_jsonService->get_json_at(start);
+  std::cout << json << "\n";
+}
 
 void JsonHandler::loadSelectedJson(const QString &numberStr) {
   qDebug() << "Received offset from QML:" << numberStr;

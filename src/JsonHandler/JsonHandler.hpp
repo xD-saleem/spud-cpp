@@ -35,6 +35,7 @@ public:
   Q_INVOKABLE void loadJson(const QUrl &fileUrl);
   Q_INVOKABLE void loadSelectedJson(const QString &name);
   Q_INVOKABLE void find(const QString &name);
+  Q_INVOKABLE void getOffset(const QString &numberStr);
 
 private:
   std::unique_ptr<JsonService> m_jsonService;

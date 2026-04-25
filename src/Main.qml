@@ -19,10 +19,9 @@ ApplicationWindow {
         function onAddRow(offsets) {
             myModel.clear()
             console.log("@@@@@@@@ ", offsets.length);
-            for (var i = 0; i < 1000; i++) {
+            for (var i = 0; i < offsets.length; i++) {
                 myModel.append({
-                    "name": "Row " + (i + 1),
-                    "data": offsets[i]  
+                    "name": offsets[i]
                 })
             }
         }
@@ -72,7 +71,6 @@ ApplicationWindow {
         }
 
         // --- MAIN CONTENT ---
-        
     RowLayout {
         anchors.fill: parent
 
@@ -83,8 +81,8 @@ ApplicationWindow {
 
             model: ListModel {
                 id: myModel
-                ListElement { name: "Item 1"; json: '{"id":1}' }
-                ListElement { name: "Item 2"; json: '{"id":2}' }
+                // ListElement { name: "Item 1"; json: '{"id":1}' }
+                // ListElement { name: "Item 2"; json: '{"id":2}' }
             }
 
             delegate: Rectangle {
@@ -102,7 +100,10 @@ ApplicationWindow {
 
                 MouseArea {
                     anchors.fill: parent
-                    onClicked: jsonHandler.loadSelectedJson(json)
+                    onClicked: {
+                      jsonHandler.getOffset(name)
+                      jsonHandler.loadSelectedJson(name)
+                    }
                 }
             }
         }
