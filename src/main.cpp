@@ -14,6 +14,7 @@
 #include <QtQml/QQmlEngine>
 
 #include "JsonHandler/JsonHandler.hpp"
+#include "JsonHandler/JsonModel.hpp"
 
 int main(int argc, char *argv[]) {
   QGuiApplication app(argc, argv);
@@ -21,11 +22,17 @@ int main(int argc, char *argv[]) {
   QQmlApplicationEngine engine;
 
   JsonHandler jsonHandler;
-  engine.rootContext()->setContextProperty("jsonHandler", &jsonHandler);
-
-  engine.loadFromModule("MainModule", "Main");
+  JsonModel *m = new JsonModel();
 
   qRegisterMetaType<std::vector<uint64_t>>("std::vector<uint64_t>");
+
+  QObject::connect(&jsonHandler, &JsonHandler::addRow, m, &JsonModel::onAddRow);
+
+  // 📤 Expose BOTH to QML
+  engine.rootContext()->setContextProperty("jsonHandler", &jsonHandler);
+  engine.rootContext()->setContextProperty("jsonModel", m);
+
+  engine.loadFromModule("MainModule", "Main");
 
   if (engine.rootObjects().isEmpty())
     return -1;

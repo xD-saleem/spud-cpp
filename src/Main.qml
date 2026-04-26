@@ -13,23 +13,6 @@ ApplicationWindow {
 
     property string selectedJson: ""
 
-    // Populate model
-    Connections {
-        target: jsonHandler
-
-        function onAddRow(offsets) {
-            myModel.clear()
-            console.log("@@@@@@@@ ", offsets.length)
-
-            // for (var i = 0; i < offsets.length; i++) {
-            for (var i = 0; i < 1000; i++) {
-                myModel.append({
-                    "name": offsets[i]
-                })
-            }
-        }
-    }
-
     FileDialog {
         id: fileDialog
         title: "Please choose a JSON file"
@@ -100,9 +83,7 @@ ApplicationWindow {
                 Layout.preferredWidth: 400
                 Layout.fillHeight: true
 
-                model: ListModel {
-                    id: myModel
-                }
+                model: jsonModel
 
                 delegate: Rectangle {
                     width: myListView.width
