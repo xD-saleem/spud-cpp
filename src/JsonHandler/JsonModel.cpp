@@ -40,8 +40,7 @@ void JsonModel::onAddRow(const std::vector<uint64_t> &data) {
 
   qDebug() << "@@@@@@@@" << data.size();
 
-  int count = std::min<size_t>(100, data.size());
-  for (int i = 0; i < count; ++i) {
+  for (int i = 0; i < data.size(); ++i) {
     append(QString::number(data[i]));
   }
 }

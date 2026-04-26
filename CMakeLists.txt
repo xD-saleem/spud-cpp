@@ -29,8 +29,8 @@ set(CPP_TEMPLATE_SOURCES
     src/JsonService/JsonService.cpp
     src/JsonHandler/JsonHandler.hpp
     src/JsonHandler/JsonHandler.cpp
-
     src/JsonHandler/JsonModel.cpp
+    src/JsonHandler/JsonModel.hpp
 )
 
 # Test sources
