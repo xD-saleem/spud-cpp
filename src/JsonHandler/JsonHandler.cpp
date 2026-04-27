@@ -76,7 +76,6 @@ void JsonHandler::loadSelectedJson(const QString &numberStr) {
 
   auto json = m_jsonService->get_json_at(start);
   std::cout << json << "\n";
-  // emit jsonLoaded(QString::fromUtf8(json_view.data(), json_view.size()));
 }
 
 void JsonHandler::find(const QString &key) {

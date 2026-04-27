@@ -36,7 +36,7 @@ void JsonModel::clear() {
 }
 
 void JsonModel::onAddRow(const std::vector<uint64_t> &data) {
-  clear(); // optional
+  clear();
 
   qDebug() << "@@@@@@@@" << data.size();
 
