@@ -28,7 +28,6 @@ int main(int argc, char *argv[]) {
 
   QObject::connect(&jsonHandler, &JsonHandler::addRow, m, &JsonModel::onAddRow);
 
-  // 📤 Expose BOTH to QML
   engine.rootContext()->setContextProperty("jsonHandler", &jsonHandler);
   engine.rootContext()->setContextProperty("jsonModel", m);
 
