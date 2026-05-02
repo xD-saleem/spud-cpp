@@ -1,5 +1,6 @@
+#pragma once
+
 #include <QAbstractListModel>
-#include <QStringList>
 #include <vector>
 
 class JsonModel : public QAbstractListModel {
@@ -12,10 +13,11 @@ public:
 
   int rowCount(const QModelIndex &parent = QModelIndex()) const override;
   QVariant data(const QModelIndex &index, int role) const override;
+
   QHash<int, QByteArray> roleNames() const override;
 
-  bool canFetchMore(const QModelIndex &parent) const override;
-  void fetchMore(const QModelIndex &parent) override;
+  Q_INVOKABLE void scrollDown();
+  Q_INVOKABLE void scrollUp();
 
   void setData(const std::vector<uint64_t> &data);
   void clear();
@@ -24,6 +26,8 @@ public slots:
   void onAddRow(const std::vector<uint64_t> &data);
 
 private:
-  QStringList m_data;
-  int m_visibleCount;
+  std::vector<uint64_t> m_fullData;
+  int m_offset = 0;
+
+  static constexpr int WINDOW_SIZE = 3;
 };

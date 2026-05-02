@@ -3,11 +3,6 @@ import QtQuick.Controls 2.15
 import QtQuick.Layouts 1.15
 import QtQuick.Dialogs
 
-import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
-import QtQuick.Dialogs
-
 ApplicationWindow {
     id: window
     visible: true
@@ -29,7 +24,7 @@ ApplicationWindow {
         }
     }
 
-    // ---------------- MENU BAR ----------------
+    // ---------------- MENU ----------------
     menuBar: MenuBar {
         Menu {
             title: "File"
@@ -106,8 +101,30 @@ ApplicationWindow {
 
                     model: jsonModel
                     reuseItems: true
-                    cacheBuffer: 120
                     clip: true
+
+                    // required for scroll simulation
+                    contentHeight: 10000
+
+                    property real lastContentY: 0
+
+                    Timer {
+                        id: scrollTimer
+                        interval: 40
+                        repeat: false
+
+                        onTriggered: {
+                            if (myListView.contentY > myListView.lastContentY) {
+                                jsonModel.scrollDown()
+                            } else if (myListView.contentY < myListView.lastContentY) {
+                                jsonModel.scrollUp()
+                            }
+
+                            myListView.lastContentY = myListView.contentY
+                        }
+                    }
+
+                    onContentYChanged: scrollTimer.restart()
 
                     delegate: Rectangle {
                         width: myListView.width
@@ -148,16 +165,7 @@ ApplicationWindow {
                     }
 
                     ScrollBar.vertical: ScrollBar {
-                        policy: ScrollBar.AsNeeded
-                    }
-
-                    // infinite scroll
-                    onContentYChanged: {
-                        if (!jsonHandler.loading &&
-                            jsonHandler.hasMoreData &&
-                            contentY + height >= contentHeight - 80) {
-                            jsonHandler.loadNextChunk()
-                        }
+                        policy: ScrollBar.AlwaysOn
                     }
                 }
             }
@@ -187,37 +195,11 @@ ApplicationWindow {
             }
         }
 
-        // ---------------- LOADING BAR ----------------
-        Rectangle {
-            Layout.fillWidth: true
-            height: jsonHandler.loading ? 34 : 0
-            visible: jsonHandler.loading
-            color: "#202225"
-
-            Row {
-                anchors.centerIn: parent
-                spacing: 8
-
-                BusyIndicator {
-                    running: true
-                    width: 18
-                    height: 18
-                }
-
-                Text {
-                    text: "Loading data..."
-                    color: "#aaa"
-                    font.pixelSize: 12
-                }
-            }
-        }
-
         // ---------------- FOOTER ----------------
         Text {
             Layout.alignment: Qt.AlignHCenter
             text: "End of dataset"
             color: "#666"
-            visible: !jsonHandler.hasMoreData && jsonModel.count > 0
             font.pixelSize: 11
             padding: 6
         }
