@@ -46,6 +46,7 @@ private:
   void emitResult();
 signals:
   void addRow(const std::vector<uint64_t> &data);
+  void jsonLoaded(QString json);
 };
 
 #endif // JSON_HANDLER_HPP

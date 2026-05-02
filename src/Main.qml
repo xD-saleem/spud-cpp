@@ -13,6 +13,14 @@ ApplicationWindow {
 
     property string selectedJson: ""
 
+   Connections {
+      // target: jsonHandler
+      // function onJsonLoad(json) {
+      //   var obj = JSON.parse(json)
+      //   console.log("@@@@@@", obj);
+      // }
+    }
+
     FileDialog {
         id: fileDialog
         title: "Please choose a JSON file"
