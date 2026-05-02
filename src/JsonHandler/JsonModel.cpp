@@ -9,6 +9,7 @@
 JsonModel::JsonModel(QObject *parent)
     : QAbstractListModel(parent), m_offset(0) {}
 
+// ---------------- DATA ----------------
 int JsonModel::rowCount(const QModelIndex &parent) const {
   if (parent.isValid())
     return 0;
@@ -35,7 +36,6 @@ QHash<int, QByteArray> JsonModel::roleNames() const {
   return {{JsonModel::NameRole, "name"}};
 }
 
-// ---------------- DATA ----------------
 void JsonModel::setData(const std::vector<uint64_t> &data) {
   beginResetModel();
   m_fullData = data;
