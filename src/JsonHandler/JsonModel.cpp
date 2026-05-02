@@ -2,6 +2,8 @@
 
 #include <QDebug>
 
+const int MAX_VISIBLE = 300;
+
 JsonModel::JsonModel(QObject *parent)
     : QAbstractListModel(parent), m_visibleCount(0) {}
 
@@ -38,7 +40,8 @@ void JsonModel::fetchMore(const QModelIndex &parent) {
   if (parent.isValid())
     return;
 
-  const int batchSize = 1;
+  const int batchSize = 100;
+
   int remaining = m_data.size() - m_visibleCount;
   int itemsToFetch = qMin(batchSize, remaining);
 
@@ -51,6 +54,20 @@ void JsonModel::fetchMore(const QModelIndex &parent) {
   beginInsertRows(QModelIndex(), start, end);
   m_visibleCount += itemsToFetch;
   endInsertRows();
+
+  if (m_visibleCount > MAX_VISIBLE) {
+    int removeCount = m_visibleCount - MAX_VISIBLE;
+
+    beginRemoveRows(QModelIndex(), 0, removeCount - 1);
+
+    for (int i = 0; i < removeCount; ++i) {
+      m_data.removeFirst();
+    }
+
+    m_visibleCount -= removeCount;
+
+    endRemoveRows();
+  }
 }
 
 // --- Data loading ---
@@ -65,7 +82,7 @@ void JsonModel::setData(const std::vector<uint64_t> &data) {
   }
 
   // preload first batch
-  m_visibleCount = qMin(1, m_data.size());
+  m_visibleCount = qMin(100, m_data.size());
 
   endResetModel();
 }

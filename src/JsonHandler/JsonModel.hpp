@@ -17,9 +17,6 @@ public:
   bool canFetchMore(const QModelIndex &parent) const override;
   void fetchMore(const QModelIndex &parent) override;
 
-  void append(const QString &value);
-  void append2(const QString &value);
-
   void setData(const std::vector<uint64_t> &data);
   void clear();
 
