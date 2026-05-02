@@ -29,5 +29,5 @@ private:
   std::vector<uint64_t> m_fullData;
   int m_offset = 0;
 
-  static constexpr int WINDOW_SIZE = 3;
+  static constexpr int WINDOW_SIZE = 1000;
 };
