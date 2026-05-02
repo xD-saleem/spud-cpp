@@ -85,87 +85,67 @@ ApplicationWindow {
         RowLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            spacing: 0
 
-            // ---------------- LEFT PANEL ----------------
+            // ---------------- LEFT PANEL (VIRTUAL VIEWPORT) ----------------
             Rectangle {
+                id: viewport
                 Layout.preferredWidth: 380
                 Layout.fillHeight: true
                 color: "#1f1f1f"
                 border.color: "#2a2a2a"
 
-                ListView {
-                    id: myListView
+                Column {
                     anchors.fill: parent
                     anchors.margins: 6
+                    spacing: 6
 
-                    model: jsonModel
-                    reuseItems: true
-                    clip: true
+                    Repeater {
+                        model: jsonModel
 
-                    // required for scroll simulation
-                    contentHeight: 10000
+                        delegate: Rectangle {
+                            width: viewport.width
+                            height: 40
+                            radius: 6
 
-                    property real lastContentY: 0
+                            property bool hovered: false
 
-                    Timer {
-                        id: scrollTimer
-                        interval: 40
-                        repeat: false
+                            color: hovered ? "#2a2d35" : "transparent"
+                            border.color: "transparent"
 
-                        onTriggered: {
-                            if (myListView.contentY > myListView.lastContentY) {
-                                jsonModel.scrollDown()
-                            } else if (myListView.contentY < myListView.lastContentY) {
-                                jsonModel.scrollUp()
+                            Text {
+                                text: name
+                                color: "#e6e6e6"
+                                anchors.verticalCenter: parent.verticalCenter
+                                anchors.left: parent.left
+                                anchors.leftMargin: 12
+                                font.pixelSize: 13
+                                elide: Text.ElideRight
                             }
 
-                            myListView.lastContentY = myListView.contentY
-                        }
-                    }
+                            MouseArea {
+                                anchors.fill: parent
+                                hoverEnabled: true
 
-                    onContentYChanged: scrollTimer.restart()
+                                onEntered: hovered = true
+                                onExited: hovered = false
 
-                    delegate: Rectangle {
-                        width: myListView.width
-                        height: 40
-                        radius: 6
-
-                        property bool hovered: false
-                        property bool active: false
-
-                        color: active ? "#3a3f4b"
-                                     : hovered ? "#2a2d35"
-                                     : "transparent"
-
-                        border.color: active ? "#5a6cff" : "transparent"
-
-                        Text {
-                            text: name
-                            color: "#e6e6e6"
-                            anchors.verticalCenter: parent.verticalCenter
-                            anchors.left: parent.left
-                            anchors.leftMargin: 12
-                            font.pixelSize: 13
-                            elide: Text.ElideRight
-                        }
-
-                        MouseArea {
-                            anchors.fill: parent
-                            hoverEnabled: true
-
-                            onEntered: hovered = true
-                            onExited: hovered = false
-
-                            onClicked: {
-                                myListView.currentIndex = index
-                                jsonHandler.loadSelectedJson(name)
+                                onClicked: {
+                                    selectedJson = name
+                                    jsonHandler.loadSelectedJson(name)
+                                }
                             }
                         }
                     }
+                }
 
-                    ScrollBar.vertical: ScrollBar {
-                        policy: ScrollBar.AlwaysOn
+                // ---------------- SCROLL CONTROL ----------------
+                WheelHandler {
+                    onWheel: function(event) {
+                        if (event.angleDelta.y < 0) {
+                            jsonModel.scrollDown()
+                        } else {
+                            jsonModel.scrollUp()
+                        }
                     }
                 }
             }

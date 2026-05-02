@@ -3,6 +3,7 @@
 #include <QAbstractListModel>
 #include <QDebug>
 #include <QStringList>
+#include <iostream>
 #include <vector>
 
 JsonModel::JsonModel(QObject *parent)
@@ -21,10 +22,10 @@ QVariant JsonModel::data(const QModelIndex &index, int role) const {
 
   int actualIndex = m_offset + index.row();
 
-  if (actualIndex >= m_fullData.size())
+  if (actualIndex < 0 || actualIndex >= (int)m_fullData.size())
     return {};
 
-  if (role == JsonModel::NameRole)
+  if (role == NameRole)
     return QString::number(m_fullData[actualIndex]);
 
   return {};
@@ -51,19 +52,21 @@ void JsonModel::clear() {
 
 // ---------------- SCROLL ----------------
 void JsonModel::scrollDown() {
-  if (m_offset + WINDOW_SIZE >= m_fullData.size())
+  if (m_offset + WINDOW_SIZE >= (int)m_fullData.size())
     return;
 
+  beginResetModel();
   m_offset++;
-  emit dataChanged(index(0), index(rowCount() - 1));
+  endResetModel();
 }
 
 void JsonModel::scrollUp() {
   if (m_offset <= 0)
     return;
 
+  beginResetModel();
   m_offset--;
-  emit dataChanged(index(0), index(rowCount() - 1));
+  endResetModel();
 }
 
 void JsonModel::onAddRow(const std::vector<uint64_t> &data) { setData(data); }
