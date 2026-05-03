@@ -3,7 +3,6 @@
 #include <QAbstractListModel>
 #include <QDebug>
 #include <QStringList>
-#include <iostream>
 #include <vector>
 
 JsonModel::JsonModel(QObject *parent)
@@ -52,6 +51,8 @@ void JsonModel::clear() {
 
 // ---------------- SCROLL ----------------
 void JsonModel::scrollDown() {
+  qDebug() << " Scrolling down...";
+
   if (m_offset + WINDOW_SIZE >= (int)m_fullData.size())
     return;
 
@@ -61,6 +62,7 @@ void JsonModel::scrollDown() {
 }
 
 void JsonModel::scrollUp() {
+  qDebug() << " Scrolling up...";
   if (m_offset <= 0)
     return;
 

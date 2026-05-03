@@ -97,3 +97,5 @@ add_custom_target(
     COMMENT "Checking format in src..."
 )
 
+target_compile_options(main PRIVATE -fsanitize=address -fno-omit-frame-pointer)
+target_link_options(main PRIVATE -fsanitize=address)

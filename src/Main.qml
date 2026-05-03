@@ -13,6 +13,12 @@ ApplicationWindow {
 
     property string selectedJson: ""
 
+     Component.onCompleted: {
+        console.log("Testing: Auto-loading JSON...")
+        let testPath = "file:///home/slim/repos/saleem/cpp/json2nd/test.json"
+        jsonHandler.loadJson(testPath)
+    }
+
     // ---------------- FILE DIALOG ----------------
     FileDialog {
         id: fileDialog
@@ -20,6 +26,7 @@ ApplicationWindow {
         nameFilters: ["JSON files (*.json)", "All files (*)"]
 
         onAccepted: {
+            console.log(selectedFile);
             jsonHandler.loadJson(selectedFile)
         }
     }
