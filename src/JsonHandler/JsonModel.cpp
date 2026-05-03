@@ -1,46 +1,74 @@
 #include "JsonModel.hpp"
 
+#include <QAbstractListModel>
 #include <QDebug>
+#include <QStringList>
+#include <vector>
 
-JsonModel::JsonModel(QObject *parent) : QAbstractListModel(parent) {}
+JsonModel::JsonModel(QObject *parent)
+    : QAbstractListModel(parent), m_offset(0) {}
 
+// ---------------- DATA ----------------
 int JsonModel::rowCount(const QModelIndex &parent) const {
-  Q_UNUSED(parent);
-  return m_data.size();
+  if (parent.isValid())
+    return 0;
+
+  return std::min(WINDOW_SIZE, (int)m_fullData.size());
 }
 
 QVariant JsonModel::data(const QModelIndex &index, int role) const {
-  if (!index.isValid() || index.row() >= m_data.size())
+  if (!index.isValid())
+    return {};
+
+  int actualIndex = m_offset + index.row();
+
+  if (actualIndex < 0 || actualIndex >= (int)m_fullData.size())
     return {};
 
   if (role == NameRole)
-    return m_data[index.row()];
+    return QString::number(m_fullData[actualIndex]);
 
   return {};
 }
 
 QHash<int, QByteArray> JsonModel::roleNames() const {
-  return {{NameRole, "name"}};
+  return {{JsonModel::NameRole, "name"}};
 }
 
-void JsonModel::append(const QString &value) {
-  beginInsertRows(QModelIndex(), m_data.size(), m_data.size());
-  m_data.append(value);
-  endInsertRows();
+void JsonModel::setData(const std::vector<uint64_t> &data) {
+  beginResetModel();
+  m_fullData = data;
+  m_offset = 0;
+  endResetModel();
 }
 
 void JsonModel::clear() {
   beginResetModel();
-  m_data.clear();
+  m_fullData.clear();
+  m_offset = 0;
   endResetModel();
 }
 
-void JsonModel::onAddRow(const std::vector<uint64_t> &data) {
-  clear();
+// ---------------- SCROLL ----------------
+void JsonModel::scrollDown() {
+  qDebug() << " Scrolling down...";
 
-  qDebug() << "@@@@@@@@" << data.size();
+  if (m_offset + WINDOW_SIZE >= (int)m_fullData.size())
+    return;
 
-  for (int i = 0; i < data.size(); ++i) {
-    append(QString::number(data[i]));
-  }
+  beginResetModel();
+  m_offset++;
+  endResetModel();
 }
+
+void JsonModel::scrollUp() {
+  qDebug() << " Scrolling up...";
+  if (m_offset <= 0)
+    return;
+
+  beginResetModel();
+  m_offset--;
+  endResetModel();
+}
+
+void JsonModel::onAddRow(const std::vector<uint64_t> &data) { setData(data); }
