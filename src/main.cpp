@@ -22,14 +22,16 @@ int main(int argc, char *argv[]) {
   QQmlApplicationEngine engine;
 
   JsonHandler jsonHandler;
-  JsonModel *m = new JsonModel();
+
+  auto m = std::make_unique<JsonModel>();
 
   qRegisterMetaType<std::vector<uint64_t>>("std::vector<uint64_t>");
 
-  QObject::connect(&jsonHandler, &JsonHandler::addRow, m, &JsonModel::onAddRow);
+  QObject::connect(&jsonHandler, &JsonHandler::addRow, m.get(),
+                   &JsonModel::onAddRow);
 
   engine.rootContext()->setContextProperty("jsonHandler", &jsonHandler);
-  engine.rootContext()->setContextProperty("jsonModel", m);
+  engine.rootContext()->setContextProperty("jsonModel", m.get());
 
   engine.loadFromModule("MainModule", "Main");
 
