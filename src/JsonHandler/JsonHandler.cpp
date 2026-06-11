@@ -87,7 +87,10 @@ void JsonHandler::find(const QString &key) {
 
   std::cout << stdKey << "\n";
 
-  // QtConcurrent::run([this, stdKey]() {
-  //   // return m_jsonService->find(stdKey);
-  // }).then(this, [this]() { std::cout << "i am finished " << "\n"; });
+  QtConcurrent::run([this, stdKey]() {
+    auto vec = m_jsonService->find_keyword_offsets(stdKey);
+    for (size_t i; i < vec.size(); ++i) {
+      std::cout << "found " << vec[i] << "\n";
+    }
+  }).then(this, [this]() { std::cout << "i am finished " << "\n"; });
 }
