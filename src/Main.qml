@@ -15,7 +15,7 @@ ApplicationWindow {
 
     Component.onCompleted: {
         console.log("Testing: Auto-loading JSON...")
-        let testPath = "file:///home/slim/repos/saleem/cpp/Giga/test.json"
+        let testPath = "file:///home/slim/repos/saleem/cpp/Gigaroid/test.json"
         jsonHandler.loadJson(testPath)
     }
 
