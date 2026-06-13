@@ -13,10 +13,19 @@ ApplicationWindow {
 
     property string selectedJson: ""
 
-     Component.onCompleted: {
+    Component.onCompleted: {
         console.log("Testing: Auto-loading JSON...")
         let testPath = "file:///home/slim/repos/saleem/cpp/Giga/test.json"
         jsonHandler.loadJson(testPath)
+    }
+
+    // ================= Connections =================
+    Connections {
+        target: jsonHandler
+
+        function onJsonLoaded(result) {
+            selectedJson = result;
+        }
     }
 
     // ---------------- FILE DIALOG ----------------
@@ -137,7 +146,6 @@ ApplicationWindow {
                                 onExited: hovered = false
 
                                 onClicked: {
-                                    selectedJson = name
                                     jsonHandler.loadSelectedJson(name)
                                 }
                             }
@@ -157,29 +165,33 @@ ApplicationWindow {
                 }
             }
 
-            // ---------------- RIGHT PANEL ----------------
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                color: "#151515"
+          // ---------------- RIGHT PANEL ----------------
+          Rectangle {
+              Layout.fillWidth: true
+              Layout.fillHeight: true
+              color: "#151515"
 
-                TextArea {
-                    anchors.fill: parent
-                    anchors.margins: 10
+              TextArea {
+                  anchors.fill: parent
+                  anchors.margins: 10
 
-                    text: selectedJson
-                    readOnly: true
-                    wrapMode: Text.NoWrap
+                  text: selectedJson
+                  readOnly: true
 
-                    font.family: "JetBrains Mono"
-                    font.pixelSize: 12
-                    color: "#dcdcdc"
+                  wrapMode: Text.WordWrap 
 
-                    background: Rectangle {
-                        color: "transparent"
-                    }
-                }
-            }
+                  horizontalAlignment: Text.AlignHCenter
+                  verticalAlignment: Text.AlignVCenter
+
+                  font.family: "JetBrains Mono"
+                  font.pixelSize: 12
+                  color: "#dcdcdc"
+
+                  background: Rectangle {
+                      color: "transparent"
+                  }
+              }
+          }
         }
 
         // ---------------- FOOTER ----------------
@@ -192,3 +204,4 @@ ApplicationWindow {
         }
     }
 }
+
