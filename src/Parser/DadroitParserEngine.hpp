@@ -15,12 +15,34 @@ struct JsonSliceBounds {
   uint64_t end_offset; // Ending brace absolute byte position
 };
 
+enum class OnTheFlyType { Object, Array, Value };
+
+struct InitialSlice {
+  uint64_t start_offset;
+  uint64_t end_offset;
+};
+
+struct DiscoveredChild {
+  std::string_view key;
+  std::string_view value_slice;
+  OnTheFlyType type;
+};
+
 class DadroitParserEngine {
 public:
   DadroitParserEngine() = default;
   ~DadroitParserEngine();
 
   std::vector<JsonSliceBounds> m_index;
+  enum class JsonType { Object, Array, Primitive };
+
+  struct IndexNode {
+    uint64_t start_offset;
+    uint64_t end_offset;
+    std::string_view key_name; // Empty if it's an array element
+    JsonType type;
+    std::vector<size_t> child_indices; // References to children in a flat pool
+  };
 
   std::mutex m_engineMutex;
   // Core lifecycle methods
@@ -33,11 +55,10 @@ public:
 
   // Debug helper
   uint64_t getFileSize() const { return m_fileSize; }
+  void createIndexAndParse();
+  std::vector<DiscoveredChild> createIndexAndParse(std::string_view jsonSlice);
 
 private:
-  // This is the ultra-fast indexing pass loop
-  void createIndexAndParse();
-
   std::string m_filePath;
   uint64_t m_fileSize = 0;
   const char *m_data =
