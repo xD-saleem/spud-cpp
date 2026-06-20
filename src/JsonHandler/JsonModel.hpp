@@ -16,6 +16,7 @@ public:
     QString rawSliceText; // The raw string segment block extracted from the
                           // file for this item
     bool hasChildren; // True if it's an Object/Array, false if it's a raw value
+    int depth;
   };
 
   enum Roles { NameRole = Qt::UserRole + 1 };
@@ -31,19 +32,13 @@ public:
 
   int rowCount(const QModelIndex &parent = QModelIndex()) const override;
   QVariant data(const QModelIndex &index, int role) const override;
-
   QHash<int, QByteArray> roleNames() const override;
-
-  // Q_INVOKABLE void scrollDown();
-  // Q_INVOKABLE void scrollUp();
-
   void setData(const std::vector<uint64_t> &data);
   void clear();
 
 public slots:
-  // void onAddRow(const std::vector<uint64_t> &data);
-  void onAddRow(const QString &label, const QString &rawSliceText,
-                bool hasChildren);
+  void onAddRow(int targetVisualRow, const QString &label,
+                const QString &rawSliceText, bool hasChildren, int depth);
   void onFileIndexed(int totalItems);
 
 private:

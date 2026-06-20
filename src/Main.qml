@@ -9,9 +9,13 @@ ApplicationWindow {
     width: 1300
     height: 820
     title: "JSON Studio"
-    color: "#1b1b1b"
+    // Classic Background Canvas Style
+    color: "#f5f5f5" 
 
     property string selectedJson: ""
+    property string activeJsonPath: "$."
+    property string fileSizeString: "Size: 2,809,947,411"
+    property string loadTimeString: "Load: 24925ms"
 
     Component.onCompleted: {
         console.log("Testing: Auto-loading JSON...")
@@ -22,8 +26,6 @@ ApplicationWindow {
     // ================= Connections =================
     Connections {
         target: jsonHandler
-
-        // Triggered if you want to inspect a slice's raw text on the right panel
         function onJsonLoaded(result) {
             selectedJson = result;
         }
@@ -34,30 +36,20 @@ ApplicationWindow {
         id: fileDialog
         title: "Open JSON file"
         nameFilters: ["JSON files (*.json)", "All files (*)"]
-
-        onAccepted: {
-            console.log(selectedFile);
-            jsonHandler.loadJson(selectedFile)
-        }
+        onAccepted: jsonHandler.loadJson(selectedFile)
     }
 
-    // ---------------- MENU ----------------
+    // ---------------- MENU BAR ----------------
     menuBar: MenuBar {
         Menu {
             title: "File"
-
-            MenuItem {
-                text: "Open JSON"
-                onTriggered: fileDialog.open()
-            }
-
+            MenuItem { text: "Open JSON"; onTriggered: fileDialog.open() }
             MenuSeparator {}
-
-            MenuItem {
-                text: "Exit"
-                onTriggered: Qt.quit()
-            }
+            MenuItem { text: "Exit"; onTriggered: Qt.quit() }
         }
+        Menu { title: "Edit" }
+        Menu { title: "View" }
+        Menu { title: "Help" }
     }
 
     // ---------------- MAIN LAYOUT ----------------
@@ -65,147 +57,241 @@ ApplicationWindow {
         anchors.fill: parent
         spacing: 0
 
-        // ================= SEARCH BAR =================
+        // ================= TOOLBAR & SEARCH BAR =================
         Rectangle {
             Layout.fillWidth: true
-            height: 46
-            color: "#202225"
+            height: 38
+            color: "#eeeeee"
+            
+            Rectangle {
+                anchors.bottom: parent.bottom
+                width: parent.width
+                height: 1
+                color: "#cccccc"
+            }
 
             RowLayout {
                 anchors.fill: parent
-                anchors.margins: 10
-                spacing: 8
+                anchors.margins: 4
+                spacing: 6
 
-                Text {
-                    text: "🔎"
-                    color: "#9aa0a6"
-                    font.pixelSize: 14
+                Button {
+                    text: "Aa"
+                    implicitWidth: 32
+                    implicitHeight: 26
+                    flat: true
+                }
+                Button {
+                    text: ".*"
+                    implicitWidth: 32
+                    implicitHeight: 26
+                    flat: true
                 }
 
                 TextField {
+                    id: searchField
                     Layout.fillWidth: true
-                    placeholderText: "Search JSON structure..."
-                    color: "white"
+                    Layout.preferredHeight: 26
+                    placeholderText: "Find"
+                    color: "#000000"
+                    font.pixelSize: 13
+                    selectByMouse: true
 
                     background: Rectangle {
-                        color: "#2b2d31"
-                        radius: 6
-                        border.color: "#3a3d44"
+                        color: "#ffffff"
+                        border.color: "#b0b0b0"
+                        border.width: 1
                     }
-
                     onAccepted: jsonHandler.find(text)
                 }
-            }
-        }
 
-        // ================= CONTENT =================
-        RowLayout {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            spacing: 0
-
-            // ---------------- LEFT PANEL (LAZY VIEWPORT) ----------------
-            Rectangle {
-                id: viewport
-                Layout.preferredWidth: 400
-                Layout.fillHeight: true
-                color: "#1f1f1f"
-                border.color: "#2a2a2a"
-
-                // Using ListView instead of Column+Repeater allows billions of rows 
-                // because it only renders items currently visible on screen.
-                ListView {
-                    id: jsonListView
-                    anchors.fill: parent
-                    anchors.margins: 6
-                    spacing: 4
-                    clip: true
-                    model: jsonModel
-
-                    delegate: Rectangle {
-                        width: jsonListView.width
-                        height: 36
-                        radius: 4
-
-                        property bool hovered: false
-                        color: hovered ? "#2a2d35" : "transparent"
-
-                        Text {
-                            // Map exactly to the C++ DisplayLabelRole string name
-                            text: model.displayLabel 
-                            color: "#e6e6e6"
-                            anchors.verticalCenter: parent.verticalCenter
-                            anchors.left: parent.left
-                            anchors.leftMargin: 12
-                            font.family: "JetBrains Mono"
-                            font.pixelSize: 13
-                            elide: Text.ElideRight
-                        }
-
-                        MouseArea {
-                            anchors.fill: parent
-                            hoverEnabled: true
-
-                            onEntered: parent.hovered = true
-                            onExited: parent.hovered = false
-
-                            onClicked: {
-                                // 1. If it has nested children, run the on-the-fly expansion parser
-                                if (model.hasChildren) {
-                                    jsonHandler.expandJsonNode(model.rootIndex, model.rawSliceText)
-                                }
-                                // 2. Show the raw value on the right panel text screen
-                                selectedJson = model.rawSliceText !== "" ? model.rawSliceText : model.displayLabel
-                            }
-                        }
-                    }
-                    
-                    // Native scrollbar handling
-                    ScrollBar.vertical: ScrollBar {
-                        active: true
-                    }
+                Button {
+                    text: "<"
+                    implicitWidth: 28
+                    implicitHeight: 26
                 }
-            }
-
-            // ---------------- RIGHT PANEL (INSPECTOR) ----------------
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                color: "#151515"
-
-                ScrollView {
-                    anchors.fill: parent
-                    anchors.margins: 12
-
-                    TextArea {
-                        text: selectedJson
-                        readOnly: true
-                        wrapMode: Text.WordWrap 
-                        font.family: "JetBrains Mono"
-                        font.pixelSize: 13
-                        color: "#dcdcdc"
-                        selectByMouse: true
-
-                        background: Rectangle {
-                            color: "transparent"
-                        }
-                    }
+                Button {
+                    text: ">"
+                    implicitWidth: 28
+                    implicitHeight: 26
                 }
             }
         }
 
-        // ---------------- FOOTER ----------------
+        // ================= SYSTEM CENTRAL VIEWPORT =================
         Rectangle {
             Layout.fillWidth: true
-            height: 24
-            color: "#1a1a1a"
-            border.color: "#252525"
+            Layout.fillHeight: true
+            color: "#ffffff" 
+
+            ListView {
+                id: jsonListView
+                anchors.fill: parent
+                clip: true
+                model: jsonModel
+                boundsBehavior: Flickable.StopAtBounds
+                focus: true
+
+                delegate: Rectangle {
+                    id: rowContainer
+                    width: jsonListView.width
+                    height: 24 
+                    
+                    // Alternating background zebra stripes / Selection Highlight
+                    color: model.index === jsonListView.currentIndex ? "#cce4f7" : 
+                           (model.index % 2 === 0 ? "#ffffff" : "#fafdff")
+
+                    RowLayout {
+                        anchors.fill: parent
+                        spacing: 2
+                        
+                        // Dynamic structural depth indentation spacer
+                        Item {
+                            Layout.preferredWidth: 12 + (model.depth * 16) 
+                            Layout.fillHeight: true                        }
+
+                        // ================= TARGET 1: THE ACCORDION TOGGLE =================
+                        Text {
+                            id: toggleIcon
+                            text: model.hasChildren ? (rowContainer.state === "expanded" ? "⊟" : "⊞") : " "
+                            font.pixelSize: 14
+                            color: "#777777"
+                            Layout.preferredWidth: 16
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                            
+                            MouseArea {
+                                anchors.fill: parent
+                                enabled: model.hasChildren
+                                onClicked: {
+                                    if (rowContainer.state === "expanded") {
+                                        rowContainer.state = ""
+                                    } else {
+                                        rowContainer.state = "expanded"
+                                        console.log("Expanding item at index: " + model.rootIndex)
+                                        jsonHandler.expandJsonNode(model.index, model.rootIndex, model.rawSliceText, model.depth)
+                                    }
+                                }
+                            }
+                        }
+
+                        // ================= TARGET 2: TEXT LINE CONTENT =================
+                        Text {
+                            Layout.fillWidth: true
+                            text: model.displayLabel
+                            color: "#000000" 
+                            font.family: "Consolas", "Monospace", "JetBrains Mono"
+                            font.pixelSize: 13
+                            elide: Text.ElideRight
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                    }
+
+                    // ================= GLOBAL ROW SELECTION =================
+                    // Anchored underneath the expansion icon button via z: -1 layer order
+                    MouseArea {
+                        anchors.fill: parent
+                        z: -1 
+                        onClicked: {
+                            console.log("Row index activated: " + model.index)
+                            jsonListView.currentIndex = model.index 
+                            // Dynamically assemble data path string indicators
+                            activeJsonPath = "$." + (model.rootIndex !== -1 ? "[" + model.rootIndex + "]" : "field")
+                            // Map selected string content over to inspector panel target
+                            selectedJson = model.rawSliceText !== "" ? model.rawSliceText : model.displayLabel
+                        }
+                    }
+                }
+
+                ScrollBar.vertical: ScrollBar {
+                    id: verticalScrollBar
+                    active: true
+                    policy: ScrollBar.AlwaysOn
+                }
+            }
+        }
+
+        // ================= PATH TRACKING HEADER =================
+        Rectangle {
+            Layout.fillWidth: true
+            height: 22
+            color: "#f0f0f0"
+            border.color: "#d0d0d0"
+            border.width: 1
 
             Text {
-                anchors.centerIn: parent
-                text: "Virtual Cache Mode: " + jsonListView.count + " rows loaded"
-                color: "#666666"
-                font.pixelSize: 11
+                anchors.left: parent.left
+                anchors.leftMargin: 8
+                anchors.verticalCenter: parent.verticalCenter
+                text: activeJsonPath
+                color: "#000000"
+                font.family: "Consolas", "Monospace"
+                font.pixelSize: 12
+            }
+        }
+
+        // ================= DADROIT CLASSIC METRICS FOOTER =================
+        Rectangle {
+            Layout.fillWidth: true
+            height: 22
+            color: "#f0f0f0"
+
+            RowLayout {
+                anchors.fill: parent
+                spacing: 0
+
+                // Indicator Block 1: Format Mode
+                Rectangle {
+                    Layout.preferredWidth: 60
+                    Layout.fillHeight: true
+                    color: "transparent"
+                    border.color: "#d0d0d0"
+                    Text {
+                        anchors.centerIn: parent
+                        text: "JSON"
+                        font.bold: true
+                        font.pixelSize: 11
+                        color: "#333333"
+                    }
+                }
+
+                // Indicator Block 2: File Size String Monitor
+                Rectangle {
+                    Layout.preferredWidth: 160
+                    Layout.fillHeight: true
+                    color: "transparent"
+                    border.color: "#d0d0d0"
+                    Text {
+                        anchors.left: parent.left
+                        anchors.leftMargin: 6
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: fileSizeString
+                        font.pixelSize: 11
+                        color: "#333333"
+                    }
+                }
+
+                // Middle Spacer Core
+                Item { 
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true 
+                }
+
+                // Indicator Block 3: Benchmark Execution Performance Speed Clock
+                Rectangle {
+                    Layout.preferredWidth: 140
+                    Layout.fillHeight: true
+                    color: "transparent"
+                    border.color: "#d0d0d0"
+                    Text {
+                        anchors.left: parent.left
+                        anchors.leftMargin: 6
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: loadTimeString
+                        font.pixelSize: 11
+                        color: "#333333"
+                    }
+                }
             }
         }
     }

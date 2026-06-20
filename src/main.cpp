@@ -30,7 +30,6 @@ int main(int argc, char *argv[]) {
 
   QObject::connect(&jsonHandler, &JsonHandler::addRow, m.get(),
                    &JsonModel::onAddRow);
-
   QObject::connect(&jsonHandler, &JsonHandler::fileIndexed, m.get(),
                    &JsonModel::onFileIndexed);
 

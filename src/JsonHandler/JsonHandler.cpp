@@ -3,6 +3,7 @@
 #include <QDebug>
 #include <QtConcurrent>
 #include <cstdint>
+#include <iostream>
 #include <memory>
 #include <string>
 
@@ -30,7 +31,7 @@ void JsonHandler::loadJson(const QUrl &fileUrl) {
   QString localPath = fileUrl.toLocalFile();
   const std::string filename = localPath.toStdString();
 
-  qDebug() << "Launching async Dadroit indexer thread for file:" << fileUrl;
+  qDebug() << "Launching async indexer thread for file:" << fileUrl;
 
   // Run the indexer task inside the global thread pool
   QtConcurrent::run([this, filename]() {
@@ -70,7 +71,9 @@ void JsonHandler::find(const QString &key) {
   // }).then(this, [this]() { std::cout << "i am finished " << "\n"; });
 }
 
-void JsonHandler::expandJsonNode(int rootIndex, const QString &cachedSubSlice) {
+void JsonHandler::expandJsonNode(int visualRowIndex, int rootIndex,
+                                 const QString &cachedSubSlice,
+                                 int currentDepth) {
   std::string_view targetSlice;
 
   if (cachedSubSlice.isEmpty()) {
@@ -82,6 +85,10 @@ void JsonHandler::expandJsonNode(int rootIndex, const QString &cachedSubSlice) {
 
   std::vector<DiscoveredChild> elements =
       m_jsonService->createIndexAndParse(targetSlice);
+
+  // Track rows sequentially as we insert them dynamically
+  int currentRowOffset = visualRowIndex;
+  int nextDepth = currentDepth + 1;
 
   for (const auto &element : elements) {
     QString displayLabel = "";
@@ -103,7 +110,11 @@ void JsonHandler::expandJsonNode(int rootIndex, const QString &cachedSubSlice) {
 
     bool hasChildren = (element.type != OnTheFlyType::Value);
 
-    std::cout << "I am sending addRow event" << "\n";
-    emit addRow(displayLabel, rawValueSlice, hasChildren);
+    // Emit to add row under result
+    emit addRow(currentRowOffset, displayLabel, rawValueSlice, hasChildren,
+                nextDepth);
+
+    // Advance the offset tracker so the next child lands cleanly below this one
+    currentRowOffset++;
   }
 }

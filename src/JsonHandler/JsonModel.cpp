@@ -8,15 +8,6 @@
 JsonModel::JsonModel(QObject *parent)
     : QAbstractListModel(parent), m_offset(0) {}
 
-// ---------------- STRUCT REFERENCE ----------------
-// Ensure your header defines ModelRow like this:
-// struct ModelRow {
-//     QString displayLabel;
-//     int rootIndex;
-//     QString rawSliceText;
-//     bool hasChildren;
-// };
-
 // ---------------- DATA ----------------
 int JsonModel::rowCount(const QModelIndex &parent) const {
   // For flat list or dynamic table representations inside TreeView structures
@@ -36,7 +27,6 @@ QVariant JsonModel::data(const QModelIndex &index, int role) const {
 
   const auto &item = m_rows[row];
 
-  // Map your custom model roles directly to your ModelRow structural properties
   if (role == DisplayLabelRole)
     return item.displayLabel;
   if (role == RootIndexRole)
@@ -87,20 +77,22 @@ void JsonModel::onFileIndexed(int totalItems) {
   endResetModel();
 }
 
-// Called on-the-fly when a user clicks/expands a node!
-void JsonModel::onAddRow(const QString &label, const QString &rawSliceText,
-                         bool hasChildren) {
-  // Insert rows seamlessly at the bottom of our current visible view listing
-  beginInsertRows(QModelIndex(), m_rows.size(), m_rows.size());
+void JsonModel::onAddRow(int targetVisualRow, const QString &label,
+                         const QString &rawSliceText, bool hasChildren,
+                         int depth) {
+  // Insert directly below the clicked row (targetVisualRow + 1)
+  int insertionIndex = targetVisualRow + 1;
+
+  beginInsertRows(QModelIndex(), insertionIndex, insertionIndex);
 
   ModelRow childRow;
   childRow.displayLabel = label;
-  childRow.rootIndex =
-      -1; // Flag indicating it's a sub-attribute, not a root element
+  childRow.rootIndex = -1; // -1 indicates an inner node, not a root element
   childRow.rawSliceText = rawSliceText;
   childRow.hasChildren = hasChildren;
+  childRow.depth = depth; // Set the nesting depth level
 
-  m_rows.push_back(childRow);
+  m_rows.insert(m_rows.begin() + insertionIndex, childRow);
 
   endInsertRows();
 }
