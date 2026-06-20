@@ -31,7 +31,7 @@ void JsonHandler::loadJson(const QUrl &fileUrl) {
   QString localPath = fileUrl.toLocalFile();
   const std::string filename = localPath.toStdString();
 
-  qDebug() << "Launching async Dadroit indexer thread for file:" << fileUrl;
+  qDebug() << "Launching async indexer thread for file:" << fileUrl;
 
   // Run the indexer task inside the global thread pool
   QtConcurrent::run([this, filename]() {

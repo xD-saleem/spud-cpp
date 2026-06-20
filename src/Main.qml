@@ -9,7 +9,7 @@ ApplicationWindow {
     width: 1300
     height: 820
     title: "JSON Studio"
-    // Dadroit Classic Background Canvas Style
+    // Classic Background Canvas Style
     color: "#f5f5f5" 
 
     property string selectedJson: ""
