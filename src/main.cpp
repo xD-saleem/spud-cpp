@@ -24,16 +24,13 @@ int main(int argc, char *argv[]) {
   auto jsonService = std::make_shared<DadroitParserEngine>();
   auto m = std::make_unique<JsonModel>();
 
-  // if (jsonService->loadFile("test.json")) {
-  //   jsonService->createIndexAndParse(); // Fast root pass
-  // }
-
   JsonHandler jsonHandler(jsonService);
 
   qRegisterMetaType<std::vector<uint64_t>>("std::vector<uint64_t>");
 
   QObject::connect(&jsonHandler, &JsonHandler::addRow, m.get(),
                    &JsonModel::onAddRow);
+
   QObject::connect(&jsonHandler, &JsonHandler::fileIndexed, m.get(),
                    &JsonModel::onFileIndexed);
 
