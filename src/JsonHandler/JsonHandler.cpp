@@ -1,67 +1,50 @@
 #include "JsonHandler.hpp"
 
-#include <simdjson.h>
-
 #include <QDebug>
 #include <QtConcurrent>
 #include <cstdint>
 #include <memory>
 #include <string>
-#include <string_view>
 
-#include "JsonService/JsonService.hpp"
-using namespace simdjson;
+// notes:
+//  mpv https://www.youtube.com/watch\?v\=IIeifh6U_9o --no-video
+//  Step 1: loadFile("test.json") Maps the file into virtual memory (m_data)
+//  Step 2: createIndexAndParse() Scans m_data to find the boundaries of root
+//  items (m_index).
+//  Step 3: createIndexAndParse(jsonSlice) Triggered by the UI
+//  only when a user expands a row!
 
-JsonHandler::JsonHandler(QObject *parent) : QObject(parent) {}
+JsonHandler::JsonHandler(std::shared_ptr<DadroitParserEngine> service,
+                         QObject *parent)
+    : QObject(parent), m_jsonService(service) {}
 
 void JsonHandler::init(const std::string &filename) {
-  m_jsonService = std::make_unique<JsonService>(filename);
-  m_jsonService->create_index_and_parse();
+  if (!m_jsonService->loadFile(filename)) {
+    std::cerr << "Failed to map or parse the file asynchronously.\n";
+  }
+
+  m_jsonService->createIndexAndParse();
 }
 
 void JsonHandler::loadJson(const QUrl &fileUrl) {
   QString localPath = fileUrl.toLocalFile();
   const std::string filename = localPath.toStdString();
 
-  QtConcurrent::run(&JsonHandler::init, this, filename)
-      .then([this](auto result) {
-        std::cout << "will emit results into qt" << "\n";
-        this->emitResult();
-      });
-}
+  qDebug() << "Launching async Dadroit indexer thread for file:" << fileUrl;
 
-void JsonHandler::emitResult() { emit addRow(m_jsonService->m_index); }
-
-void JsonHandler::validateJson(const QString &numberStr) {
-  qDebug() << "Received offset from QML to validate:" << numberStr;
-
-  bool ok = false;
-  uint64_t start = numberStr.toULongLong(&ok);
-
-  if (!ok) {
-    std::cout << "something went wrong whilst loading json";
-  }
-
-  std::string_view json = m_jsonService->get_json_at(start);
-  validate_json_string(json);
-}
-
-bool JsonHandler::validate_json_string(const std::string_view &input) {
-  simdjson::ondemand::parser parser;
-
-  try {
-    simdjson::padded_string json(input);
-
-    auto doc = parser.iterate(json);
-
-    for (auto value : doc) {
-      (void)value;
+  // Run the indexer task inside the global thread pool
+  QtConcurrent::run([this, filename]() {
+    this->init(filename);
+  }).then([this]() {
+    int totalItems = 0;
+    if (m_jsonService) {
+      totalItems = static_cast<int>(m_jsonService->getObjectCount());
     }
 
-    return true;
-  } catch (const simdjson::simdjson_error &) {
-    return false;
-  }
+    std::cout << totalItems << "\n";
+
+    emit fileIndexed(totalItems);
+  });
 }
 
 void JsonHandler::loadSelectedJson(const QString &numberStr) {
@@ -74,29 +57,53 @@ void JsonHandler::loadSelectedJson(const QString &numberStr) {
     std::cout << "something went wrong whilst loading json";
     return;
   }
-
-  auto json = m_jsonService->get_json_at(start);
-  // std::cout << json << "\n";
-
-  QString result =
-      QString::fromUtf8(json.data(), static_cast<qsizetype>(json.size()));
-  emit jsonLoaded(result);
 }
-
-// void JsonHandler::jsonLoaded(QString json) {
-//   // std::cout << json.toStdString() << "\n";
-//   std::cout << "hello world" << "\n";
-// }
 
 void JsonHandler::find(const QString &key) {
   std::string stdKey = key.toStdString();
-
   std::cout << stdKey << "\n";
+  // QtConcurrent::run([this, stdKey]() {
+  //   auto vec = m_jsonService->find_keyword_offsets(stdKey);
+  //   for (size_t i; i < vec.size(); ++i) {
+  //     std::cout << "found " << vec[i] << "\n";
+  //   }
+  // }).then(this, [this]() { std::cout << "i am finished " << "\n"; });
+}
 
-  QtConcurrent::run([this, stdKey]() {
-    auto vec = m_jsonService->find_keyword_offsets(stdKey);
-    for (size_t i; i < vec.size(); ++i) {
-      std::cout << "found " << vec[i] << "\n";
+void JsonHandler::expandJsonNode(int rootIndex, const QString &cachedSubSlice) {
+  std::string_view targetSlice;
+
+  if (cachedSubSlice.isEmpty()) {
+    targetSlice = m_jsonService->getJsonSlice(rootIndex);
+  } else {
+    m_currentSliceHolder = cachedSubSlice.toStdString();
+    targetSlice = m_currentSliceHolder;
+  }
+
+  std::vector<DiscoveredChild> elements =
+      m_jsonService->createIndexAndParse(targetSlice);
+
+  for (const auto &element : elements) {
+    QString displayLabel = "";
+
+    if (!element.key.empty()) {
+      displayLabel += QString::fromStdString(std::string(element.key)) + " : ";
     }
-  }).then(this, [this]() { std::cout << "i am finished " << "\n"; });
+
+    QString rawValueSlice =
+        QString::fromStdString(std::string(element.value_slice));
+
+    if (element.type == OnTheFlyType::Object) {
+      displayLabel += "{...}";
+    } else if (element.type == OnTheFlyType::Array) {
+      displayLabel += "[...]";
+    } else {
+      displayLabel += rawValueSlice;
+    }
+
+    bool hasChildren = (element.type != OnTheFlyType::Value);
+
+    std::cout << "I am sending addRow event" << "\n";
+    emit addRow(displayLabel, rawValueSlice, hasChildren);
+  }
 }
