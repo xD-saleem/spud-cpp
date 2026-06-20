@@ -6,15 +6,14 @@
 #include <memory>
 #include <string>
 
-// Step 1: loadFile("test.json")
-//   │   └── Maps the file into virtual memory (m_data). No scanning yet.
-//   ▼
-// Step 2: createIndexAndParse() [Variant 1]
-//   │   └── Scans m_data to find the boundaries of root items (m_index).
-//   ▼
-// Step 3: createIndexAndParse(jsonSlice) [Variant 2]
-//       └── Triggered by the UI only when a user expands a row!
-//
+// notes:
+//  mpv https://www.youtube.com/watch\?v\=IIeifh6U_9o --no-video
+//  Step 1: loadFile("test.json") Maps the file into virtual memory (m_data)
+//  Step 2: createIndexAndParse() Scans m_data to find the boundaries of root
+//  items (m_index).
+//  Step 3: createIndexAndParse(jsonSlice) Triggered by the UI
+//  only when a user expands a row!
+
 JsonHandler::JsonHandler(std::shared_ptr<DadroitParserEngine> service,
                          QObject *parent)
     : QObject(parent), m_jsonService(service) {}
@@ -58,24 +57,11 @@ void JsonHandler::loadSelectedJson(const QString &numberStr) {
     std::cout << "something went wrong whilst loading json";
     return;
   }
-
-  // auto json = m_jsonService->get_json_at(start);
-  // std::cout << json << "\n";
-
-  // QString result =
-  // QString::fromUtf8(json.data(), static_cast<qsizetype>(json.size()));
-  // emit jsonLoaded(result);
 }
-
-// void JsonHandler::jsonLoaded(QString json) {
-//   // std::cout << json.toStdString() << "\n";
-//   std::cout << "hello world" << "\n";
-// }
 
 void JsonHandler::find(const QString &key) {
   std::string stdKey = key.toStdString();
   std::cout << stdKey << "\n";
-  //
   // QtConcurrent::run([this, stdKey]() {
   //   auto vec = m_jsonService->find_keyword_offsets(stdKey);
   //   for (size_t i; i < vec.size(); ++i) {
@@ -84,8 +70,6 @@ void JsonHandler::find(const QString &key) {
   // }).then(this, [this]() { std::cout << "i am finished " << "\n"; });
 }
 
-// Correct implementation signature:
-// SAFE CODE
 void JsonHandler::expandJsonNode(int rootIndex, const QString &cachedSubSlice) {
   std::string_view targetSlice;
 
@@ -97,7 +81,6 @@ void JsonHandler::expandJsonNode(int rootIndex, const QString &cachedSubSlice) {
   }
 
   auto elements = m_jsonService->createIndexAndParse(targetSlice);
-  // mpv https://www.youtube.com/watch\?v\=IIeifh6U_9o --no-video
 
   std::cout << "element size " << elements.size() << "\n";
 }
