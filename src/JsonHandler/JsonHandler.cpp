@@ -80,7 +80,30 @@ void JsonHandler::expandJsonNode(int rootIndex, const QString &cachedSubSlice) {
     targetSlice = m_currentSliceHolder;
   }
 
-  auto elements = m_jsonService->createIndexAndParse(targetSlice);
+  std::vector<DiscoveredChild> elements =
+      m_jsonService->createIndexAndParse(targetSlice);
 
-  std::cout << "element size " << elements.size() << "\n";
+  for (const auto &element : elements) {
+    QString displayLabel = "";
+
+    if (!element.key.empty()) {
+      displayLabel += QString::fromStdString(std::string(element.key)) + " : ";
+    }
+
+    QString rawValueSlice =
+        QString::fromStdString(std::string(element.value_slice));
+
+    if (element.type == OnTheFlyType::Object) {
+      displayLabel += "{...}";
+    } else if (element.type == OnTheFlyType::Array) {
+      displayLabel += "[...]";
+    } else {
+      displayLabel += rawValueSlice;
+    }
+
+    bool hasChildren = (element.type != OnTheFlyType::Value);
+
+    std::cout << "I am sending addRow event" << "\n";
+    emit addRow(displayLabel, rawValueSlice, hasChildren);
+  }
 }
