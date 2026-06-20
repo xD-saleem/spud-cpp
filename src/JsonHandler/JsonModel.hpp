@@ -8,22 +8,43 @@ class JsonModel : public QAbstractListModel {
 
 public:
   explicit JsonModel(QObject *parent = nullptr);
+  struct ModelRow {
+    QString displayLabel; // The string seen in QML (e.g., "metadata : {...}"
+                          // or "id : Z8515")
+    int rootIndex; // The index if it's a top-level object (0, 1, 2...), or -1
+                   // if nested
+    QString rawSliceText; // The raw string segment block extracted from the
+                          // file for this item
+    bool hasChildren; // True if it's an Object/Array, false if it's a raw value
+  };
 
   enum Roles { NameRole = Qt::UserRole + 1 };
+  std::vector<ModelRow> m_rows;
+
+  enum JsonRoles {
+    DisplayLabelRole =
+        Qt::UserRole + 1, // For the text string, e.g., "metadata : {...}"
+    RootIndexRole,        // Holds the raw index integer (0, 1, 2...)
+    RawSliceTextRole,     // Holds sub-slice text chunks
+    HasChildrenRole       // Boolean: does this item show an expansion arrow?
+  };
 
   int rowCount(const QModelIndex &parent = QModelIndex()) const override;
   QVariant data(const QModelIndex &index, int role) const override;
 
   QHash<int, QByteArray> roleNames() const override;
 
-  Q_INVOKABLE void scrollDown();
-  Q_INVOKABLE void scrollUp();
+  // Q_INVOKABLE void scrollDown();
+  // Q_INVOKABLE void scrollUp();
 
   void setData(const std::vector<uint64_t> &data);
   void clear();
 
 public slots:
-  void onAddRow(const std::vector<uint64_t> &data);
+  // void onAddRow(const std::vector<uint64_t> &data);
+  void onAddRow(const QString &label, const QString &rawSliceText,
+                bool hasChildren);
+  void onFileIndexed(int totalItems);
 
 private:
   std::vector<uint64_t> m_fullData;

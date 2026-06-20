@@ -8,67 +8,99 @@
 JsonModel::JsonModel(QObject *parent)
     : QAbstractListModel(parent), m_offset(0) {}
 
+// ---------------- STRUCT REFERENCE ----------------
+// Ensure your header defines ModelRow like this:
+// struct ModelRow {
+//     QString displayLabel;
+//     int rootIndex;
+//     QString rawSliceText;
+//     bool hasChildren;
+// };
+
 // ---------------- DATA ----------------
 int JsonModel::rowCount(const QModelIndex &parent) const {
+  // For flat list or dynamic table representations inside TreeView structures
   if (parent.isValid())
     return 0;
 
-  return std::min(WINDOW_SIZE, (int)m_fullData.size());
+  return static_cast<int>(m_rows.size());
 }
 
 QVariant JsonModel::data(const QModelIndex &index, int role) const {
   if (!index.isValid())
     return {};
 
-  int actualIndex = m_offset + index.row();
-
-  if (actualIndex < 0 || actualIndex >= (int)m_fullData.size())
+  int row = index.row();
+  if (row < 0 || row >= static_cast<int>(m_rows.size()))
     return {};
 
-  if (role == NameRole)
-    return QString::number(m_fullData[actualIndex]);
+  const auto &item = m_rows[row];
+
+  // Map your custom model roles directly to your ModelRow structural properties
+  if (role == DisplayLabelRole)
+    return item.displayLabel;
+  if (role == RootIndexRole)
+    return item.rootIndex;
+  if (role == RawSliceTextRole)
+    return item.rawSliceText;
+  if (role == HasChildrenRole)
+    return item.hasChildren;
 
   return {};
 }
 
 QHash<int, QByteArray> JsonModel::roleNames() const {
-  return {{JsonModel::NameRole, "name"}};
-}
-
-void JsonModel::setData(const std::vector<uint64_t> &data) {
-  beginResetModel();
-  m_fullData = data;
-  m_offset = 0;
-  endResetModel();
+  QHash<int, QByteArray> roles;
+  roles[JsonModel::DisplayLabelRole] = "displayLabel";
+  roles[JsonModel::RootIndexRole] = "rootIndex";
+  roles[JsonModel::RawSliceTextRole] = "rawSliceText";
+  roles[JsonModel::HasChildrenRole] = "hasChildren";
+  return roles;
 }
 
 void JsonModel::clear() {
   beginResetModel();
-  m_fullData.clear();
-  m_offset = 0;
+  m_rows.clear();
   endResetModel();
 }
 
-// ---------------- SCROLL ----------------
-void JsonModel::scrollDown() {
-  qDebug() << " Scrolling down...";
+// ---------------- EVENT SLOT HANDLERS ----------------
 
-  if (m_offset + WINDOW_SIZE >= (int)m_fullData.size())
-    return;
-
+// Called when the file background indexing completes
+void JsonModel::onFileIndexed(int totalItems) {
   beginResetModel();
-  m_offset++;
+
+  m_rows.clear(); // Clear old data
+
+  // Initialize only the root level rows [0], [1], [2]...
+  m_rows.reserve(totalItems);
+  for (int i = 0; i < totalItems; ++i) {
+    ModelRow rootRow;
+    rootRow.displayLabel = QString("[%1] {...}").arg(i);
+    rootRow.rootIndex = i;
+    rootRow.rawSliceText = "";  // Top level, fetches directly via index
+    rootRow.hasChildren = true; // Can be expanded on the fly
+
+    m_rows.push_back(rootRow);
+  }
+
   endResetModel();
 }
 
-void JsonModel::scrollUp() {
-  qDebug() << " Scrolling up...";
-  if (m_offset <= 0)
-    return;
+// Called on-the-fly when a user clicks/expands a node!
+void JsonModel::onAddRow(const QString &label, const QString &rawSliceText,
+                         bool hasChildren) {
+  // Insert rows seamlessly at the bottom of our current visible view listing
+  beginInsertRows(QModelIndex(), m_rows.size(), m_rows.size());
 
-  beginResetModel();
-  m_offset--;
-  endResetModel();
+  ModelRow childRow;
+  childRow.displayLabel = label;
+  childRow.rootIndex =
+      -1; // Flag indicating it's a sub-attribute, not a root element
+  childRow.rawSliceText = rawSliceText;
+  childRow.hasChildren = hasChildren;
+
+  m_rows.push_back(childRow);
+
+  endInsertRows();
 }
-
-void JsonModel::onAddRow(const std::vector<uint64_t> &data) { setData(data); }

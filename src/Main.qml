@@ -23,6 +23,7 @@ ApplicationWindow {
     Connections {
         target: jsonHandler
 
+        // Triggered if you want to inspect a slice's raw text on the right panel
         function onJsonLoaded(result) {
             selectedJson = result;
         }
@@ -101,107 +102,111 @@ ApplicationWindow {
         RowLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
+            spacing: 0
 
-            // ---------------- LEFT PANEL (VIRTUAL VIEWPORT) ----------------
+            // ---------------- LEFT PANEL (LAZY VIEWPORT) ----------------
             Rectangle {
                 id: viewport
-                Layout.preferredWidth: 380
+                Layout.preferredWidth: 400
                 Layout.fillHeight: true
                 color: "#1f1f1f"
                 border.color: "#2a2a2a"
 
-                Column {
+                // Using ListView instead of Column+Repeater allows billions of rows 
+                // because it only renders items currently visible on screen.
+                ListView {
+                    id: jsonListView
                     anchors.fill: parent
                     anchors.margins: 6
-                    spacing: 6
+                    spacing: 4
+                    clip: true
+                    model: jsonModel
 
-                    Repeater {
-                        model: jsonModel
+                    delegate: Rectangle {
+                        width: jsonListView.width
+                        height: 36
+                        radius: 4
 
-                        delegate: Rectangle {
-                            width: viewport.width
-                            height: 40
-                            radius: 6
+                        property bool hovered: false
+                        color: hovered ? "#2a2d35" : "transparent"
 
-                            property bool hovered: false
+                        Text {
+                            // Map exactly to the C++ DisplayLabelRole string name
+                            text: model.displayLabel 
+                            color: "#e6e6e6"
+                            anchors.verticalCenter: parent.verticalCenter
+                            anchors.left: parent.left
+                            anchors.leftMargin: 12
+                            font.family: "JetBrains Mono"
+                            font.pixelSize: 13
+                            elide: Text.ElideRight
+                        }
 
-                            color: hovered ? "#2a2d35" : "transparent"
-                            border.color: "transparent"
+                        MouseArea {
+                            anchors.fill: parent
+                            hoverEnabled: true
 
-                            Text {
-                                text: name
-                                color: "#e6e6e6"
-                                anchors.verticalCenter: parent.verticalCenter
-                                anchors.left: parent.left
-                                anchors.leftMargin: 12
-                                font.pixelSize: 13
-                                elide: Text.ElideRight
-                            }
+                            onEntered: parent.hovered = true
+                            onExited: parent.hovered = false
 
-                            MouseArea {
-                                anchors.fill: parent
-                                hoverEnabled: true
-
-                                onEntered: hovered = true
-                                onExited: hovered = false
-
-                                onClicked: {
-                                    jsonHandler.loadSelectedJson(name)
+                            onClicked: {
+                                // 1. If it has nested children, run the on-the-fly expansion parser
+                                if (model.hasChildren) {
+                                    jsonHandler.expandJsonNode(model.rootIndex, model.rawSliceText)
                                 }
+                                // 2. Show the raw value on the right panel text screen
+                                selectedJson = model.rawSliceText !== "" ? model.rawSliceText : model.displayLabel
                             }
                         }
                     }
-                }
-
-                // ---------------- SCROLL CONTROL ----------------
-                WheelHandler {
-                    onWheel: function(event) {
-                        if (event.angleDelta.y < 0) {
-                            jsonModel.scrollDown()
-                        } else {
-                            jsonModel.scrollUp()
-                        }
+                    
+                    // Native scrollbar handling
+                    ScrollBar.vertical: ScrollBar {
+                        active: true
                     }
                 }
             }
 
-          // ---------------- RIGHT PANEL ----------------
-          Rectangle {
-              Layout.fillWidth: true
-              Layout.fillHeight: true
-              color: "#151515"
+            // ---------------- RIGHT PANEL (INSPECTOR) ----------------
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                color: "#151515"
 
-              TextArea {
-                  anchors.fill: parent
-                  anchors.margins: 10
+                ScrollView {
+                    anchors.fill: parent
+                    anchors.margins: 12
 
-                  text: selectedJson
-                  readOnly: true
+                    TextArea {
+                        text: selectedJson
+                        readOnly: true
+                        wrapMode: Text.WordWrap 
+                        font.family: "JetBrains Mono"
+                        font.pixelSize: 13
+                        color: "#dcdcdc"
+                        selectByMouse: true
 
-                  wrapMode: Text.WordWrap 
-
-                  horizontalAlignment: Text.AlignHCenter
-                  verticalAlignment: Text.AlignVCenter
-
-                  font.family: "JetBrains Mono"
-                  font.pixelSize: 12
-                  color: "#dcdcdc"
-
-                  background: Rectangle {
-                      color: "transparent"
-                  }
-              }
-          }
+                        background: Rectangle {
+                            color: "transparent"
+                        }
+                    }
+                }
+            }
         }
 
         // ---------------- FOOTER ----------------
-        Text {
-            Layout.alignment: Qt.AlignHCenter
-            text: "End of dataset"
-            color: "#666"
-            font.pixelSize: 11
-            padding: 6
+        Rectangle {
+            Layout.fillWidth: true
+            height: 24
+            color: "#1a1a1a"
+            border.color: "#252525"
+
+            Text {
+                anchors.centerIn: parent
+                text: "Virtual Cache Mode: " + jsonListView.count + " rows loaded"
+                color: "#666666"
+                font.pixelSize: 11
+            }
         }
     }
 }
-
