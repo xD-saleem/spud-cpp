@@ -27,7 +27,6 @@ QVariant JsonModel::data(const QModelIndex &index, int role) const {
 
   const auto &item = m_rows[row];
 
-  // Map your custom model roles directly to your ModelRow structural properties
   if (role == DisplayLabelRole)
     return item.displayLabel;
   if (role == RootIndexRole)

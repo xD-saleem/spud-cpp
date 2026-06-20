@@ -4,25 +4,19 @@
 #include <qabstractitemmodel.h>
 #include <qlist.h>
 #include <qsize.h>
-#include <simdjson.h>
 
 #include <QDebug>
 #include <QFutureWatcher>
 #include <QGuiApplication>
+#include <QMetaType>
 #include <QObject>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
+#include <QString>
 #include <QUrl>
 #include <memory>
 
 #include "Parser/DadroitParserEngine.hpp"
-
-#define JSON_HANDLER_HPP
-
-#include <QMetaType>
-#include <QObject>
-#include <QString>
-#include <QUrl>
 
 Q_DECLARE_METATYPE(std::vector<uint64_t>)
 
