@@ -70,7 +70,9 @@ void JsonHandler::find(const QString &key) {
   // }).then(this, [this]() { std::cout << "i am finished " << "\n"; });
 }
 
-void JsonHandler::expandJsonNode(int rootIndex, const QString &cachedSubSlice) {
+void JsonHandler::expandJsonNode(int visualRowIndex, int rootIndex,
+                                 const QString &cachedSubSlice,
+                                 int currentDepth) {
   std::string_view targetSlice;
 
   if (cachedSubSlice.isEmpty()) {
@@ -82,6 +84,10 @@ void JsonHandler::expandJsonNode(int rootIndex, const QString &cachedSubSlice) {
 
   std::vector<DiscoveredChild> elements =
       m_jsonService->createIndexAndParse(targetSlice);
+
+  // Track rows sequentially as we insert them dynamically
+  int currentRowOffset = visualRowIndex;
+  int nextDepth = currentDepth + 1;
 
   for (const auto &element : elements) {
     QString displayLabel = "";
@@ -103,7 +109,11 @@ void JsonHandler::expandJsonNode(int rootIndex, const QString &cachedSubSlice) {
 
     bool hasChildren = (element.type != OnTheFlyType::Value);
 
-    std::cout << "I am sending addRow event" << "\n";
-    emit addRow(displayLabel, rawValueSlice, hasChildren);
+    // Emit to the precise row location
+    emit addRow(currentRowOffset, displayLabel, rawValueSlice, hasChildren,
+                nextDepth);
+
+    // Advance the offset tracker so the next child lands cleanly below this one
+    currentRowOffset++;
   }
 }

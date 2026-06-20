@@ -9,8 +9,7 @@ ApplicationWindow {
     width: 1300
     height: 820
     title: "JSON Studio"
-
-    // Background Style
+    // Dadroit Classic Background Canvas Style
     color: "#f5f5f5" 
 
     property string selectedJson: ""
@@ -24,6 +23,7 @@ ApplicationWindow {
         jsonHandler.loadJson(testPath)
     }
 
+    // ================= Connections =================
     Connections {
         target: jsonHandler
         function onJsonLoaded(result) {
@@ -31,6 +31,7 @@ ApplicationWindow {
         }
     }
 
+    // ---------------- FILE DIALOG ----------------
     FileDialog {
         id: fileDialog
         title: "Open JSON file"
@@ -38,6 +39,7 @@ ApplicationWindow {
         onAccepted: jsonHandler.loadJson(selectedFile)
     }
 
+    // ---------------- MENU BAR ----------------
     menuBar: MenuBar {
         Menu {
             title: "File"
@@ -50,6 +52,7 @@ ApplicationWindow {
         Menu { title: "Help" }
     }
 
+    // ---------------- MAIN LAYOUT ----------------
     ColumnLayout {
         anchors.fill: parent
         spacing: 0
@@ -62,7 +65,9 @@ ApplicationWindow {
             
             Rectangle {
                 anchors.bottom: parent.bottom
-                width: parent.width; height: 1; color: "#cccccc"
+                width: parent.width
+                height: 1
+                color: "#cccccc"
             }
 
             RowLayout {
@@ -72,12 +77,14 @@ ApplicationWindow {
 
                 Button {
                     text: "Aa"
-                    implicitWidth: 32; implicitHeight: 26
+                    implicitWidth: 32
+                    implicitHeight: 26
                     flat: true
                 }
                 Button {
                     text: ".*"
-                    implicitWidth: 32; implicitHeight: 26
+                    implicitWidth: 32
+                    implicitHeight: 26
                     flat: true
                 }
 
@@ -100,20 +107,22 @@ ApplicationWindow {
 
                 Button {
                     text: "<"
-                    implicitWidth: 28; implicitHeight: 26
+                    implicitWidth: 28
+                    implicitHeight: 26
                 }
                 Button {
                     text: ">"
-                    implicitWidth: 28; implicitHeight: 26
+                    implicitWidth: 28
+                    implicitHeight: 26
                 }
             }
         }
 
-        // ================= SYSTEM CENTRAL TREE VIEWPORT =================
+        // ================= SYSTEM CENTRAL VIEWPORT =================
         Rectangle {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            color: "#ffffff" // Pure white canvas sheet look
+            color: "#ffffff" 
 
             ListView {
                 id: jsonListView
@@ -121,13 +130,14 @@ ApplicationWindow {
                 clip: true
                 model: jsonModel
                 boundsBehavior: Flickable.StopAtBounds
+                focus: true
 
                 delegate: Rectangle {
                     id: rowContainer
                     width: jsonListView.width
-                    height: 24 // Compact dense rows
+                    height: 24 
                     
-                    // Alternating background zebra stripes
+                    // Alternating background zebra stripes / Selection Highlight
                     color: model.index === jsonListView.currentIndex ? "#cce4f7" : 
                            (model.index % 2 === 0 ? "#ffffff" : "#fafdff")
 
@@ -135,21 +145,20 @@ ApplicationWindow {
                         anchors.fill: parent
                         spacing: 2
                         
-                        // Dynamic Indentation spacing block
+                        // Dynamic structural depth indentation spacer
                         Item {
-                            // If your model tracks depth level, replace 0 with model.depth * 16
-                            // For now using fallback root structural offset alignment
-                            Layout.preferredWidth: (model.rootIndex === -1 ? 28 : 12) 
-                            Layout.fillHeight: true
-                        }
+                            Layout.preferredWidth: 12 + (model.depth * 16) 
+                            Layout.fillHeight: true                        }
 
-                        // Tree Toggle Glyph Button ([+] / [-])
+                        // ================= TARGET 1: THE ACCORDION TOGGLE =================
                         Text {
+                            id: toggleIcon
                             text: model.hasChildren ? (rowContainer.state === "expanded" ? "⊟" : "⊞") : " "
                             font.pixelSize: 14
                             color: "#777777"
                             Layout.preferredWidth: 16
                             horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
                             
                             MouseArea {
                                 anchors.fill: parent
@@ -157,33 +166,38 @@ ApplicationWindow {
                                 onClicked: {
                                     if (rowContainer.state === "expanded") {
                                         rowContainer.state = ""
-                                        // Optional: Add logic here to clear collapsed subset items
                                     } else {
                                         rowContainer.state = "expanded"
-                                        jsonHandler.expandJsonNode(model.rootIndex, model.rawSliceText)
+                                        console.log("Expanding item at index: " + model.rootIndex)
+                                        jsonHandler.expandJsonNode(model.index, model.rootIndex, model.rawSliceText, model.depth)
                                     }
                                 }
                             }
                         }
 
-                        // Node JSON Content Payload Text Line
+                        // ================= TARGET 2: TEXT LINE CONTENT =================
                         Text {
                             Layout.fillWidth: true
                             text: model.displayLabel
-                            color: "#000000" // High density solid black ink
+                            color: "#000000" 
                             font.family: "Consolas", "Monospace", "JetBrains Mono"
                             font.pixelSize: 13
                             elide: Text.ElideRight
+                            verticalAlignment: Text.AlignVCenter
                         }
                     }
 
+                    // ================= GLOBAL ROW SELECTION =================
+                    // Anchored underneath the expansion icon button via z: -1 layer order
                     MouseArea {
                         anchors.fill: parent
-                        // Prevents overriding arrow click target layout
-                        propagateComposedEvents: true 
+                        z: -1 
                         onClicked: {
-                            jsonListView.currentIndex = model.index
+                            console.log("Row index activated: " + model.index)
+                            jsonListView.currentIndex = model.index 
+                            // Dynamically assemble data path string indicators
                             activeJsonPath = "$." + (model.rootIndex !== -1 ? "[" + model.rootIndex + "]" : "field")
+                            // Map selected string content over to inspector panel target
                             selectedJson = model.rawSliceText !== "" ? model.rawSliceText : model.displayLabel
                         }
                     }
@@ -226,40 +240,56 @@ ApplicationWindow {
                 anchors.fill: parent
                 spacing: 0
 
-                // Field 1: Mode
+                // Indicator Block 1: Format Mode
                 Rectangle {
-                    Layout.preferredWidth: 60; Layout.fillHeight: true; color: "transparent"
+                    Layout.preferredWidth: 60
+                    Layout.fillHeight: true
+                    color: "transparent"
                     border.color: "#d0d0d0"
                     Text {
-                        anchors.centerIn: parent; text: "JSON"
-                        font.bold: true; font.pixelSize: 11; color: "#333333"
+                        anchors.centerIn: parent
+                        text: "JSON"
+                        font.bold: true
+                        font.pixelSize: 11
+                        color: "#333333"
                     }
                 }
 
-                // Field 2: Size Monitor
+                // Indicator Block 2: File Size String Monitor
                 Rectangle {
-                    Layout.preferredWidth: 160; Layout.fillHeight: true; color: "transparent"
+                    Layout.preferredWidth: 160
+                    Layout.fillHeight: true
+                    color: "transparent"
                     border.color: "#d0d0d0"
                     Text {
-                        anchors.left: parent.left; anchors.leftMargin: 6
+                        anchors.left: parent.left
+                        anchors.leftMargin: 6
                         anchors.verticalCenter: parent.verticalCenter
                         text: fileSizeString
-                        font.pixelSize: 11; color: "#333333"
+                        font.pixelSize: 11
+                        color: "#333333"
                     }
                 }
 
-                // Field 3: Spacer Filler
-                Item { Layout.fillWidth: true; Layout.fillHeight: true }
+                // Middle Spacer Core
+                Item { 
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true 
+                }
 
-                // Field 4: Clock Execution Speed Benchmark
+                // Indicator Block 3: Benchmark Execution Performance Speed Clock
                 Rectangle {
-                    Layout.preferredWidth: 140; Layout.fillHeight: true; color: "transparent"
+                    Layout.preferredWidth: 140
+                    Layout.fillHeight: true
+                    color: "transparent"
                     border.color: "#d0d0d0"
                     Text {
-                        anchors.left: parent.left; anchors.leftMargin: 6
+                        anchors.left: parent.left
+                        anchors.leftMargin: 6
                         anchors.verticalCenter: parent.verticalCenter
                         text: loadTimeString
-                        font.pixelSize: 11; color: "#333333"
+                        font.pixelSize: 11
+                        color: "#333333"
                     }
                 }
             }
