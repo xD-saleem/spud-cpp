@@ -60,16 +60,6 @@ void JsonParserEngine::closeFile() {
   m_index.clear();
 }
 
-enum class JsonType { Object, Array, Primitive };
-
-struct IndexNode {
-  uint64_t start_offset;
-  uint64_t end_offset;
-  std::string_view key_name; // Empty if it's an array element
-  JsonType type;
-  std::vector<size_t> child_indices; // References to children in a flat pool
-};
-
 void JsonParserEngine::createIndexAndParse() {
   m_index.clear();
   m_index.reserve(1 << 16);

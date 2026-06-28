@@ -39,7 +39,9 @@ set(CPP_TEMPLATE_SOURCES
 # Test sources
 set(CPP_TEMPLATE_TEST_SOURCES
     src/main_test.cpp
-    src/JsonService/JsonService_test.cpp
+    src/Parser/JsonParserEngine.cpp
+    src/Parser/JsonParserEngine.hpp
+    src/Parser/JsonParserEngine_test.cpp
 )
 
 # Use qt_add_executable for the main app

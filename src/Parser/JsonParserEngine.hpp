@@ -28,23 +28,23 @@ struct DiscoveredChild {
   OnTheFlyType type;
 };
 
+enum class JsonType { Object, Array, Primitive };
+
+struct IndexNode {
+  uint64_t start_offset;
+  uint64_t end_offset;
+  std::string_view key_name; // Empty if it's an array element
+  JsonType type;
+  std::vector<size_t> child_indices; // References to children in a flat pool
+};
+
 class JsonParserEngine {
 public:
   JsonParserEngine() = default;
   ~JsonParserEngine();
 
   std::vector<JsonSliceBounds> m_index;
-  enum class JsonType { Object, Array, Primitive };
 
-  struct IndexNode {
-    uint64_t start_offset;
-    uint64_t end_offset;
-    std::string_view key_name; // Empty if it's an array element
-    JsonType type;
-    std::vector<size_t> child_indices; // References to children in a flat pool
-  };
-
-  std::mutex m_engineMutex;
   // Core lifecycle methods
   bool loadFile(const std::string &filePath);
   void closeFile();
