@@ -11,8 +11,8 @@
 // objects
 struct JsonSliceBounds {
   uint64_t
-      start_offset;  // Absolute byte address position in the mmap file buffer
-  uint64_t end_offset;  // Ending brace absolute byte position
+      start_offset;    // Absolute byte address position in the mmap file buffer
+  uint64_t end_offset; // Ending brace absolute byte position
 };
 
 enum class OnTheFlyType { Object, Array, Value };
@@ -29,7 +29,7 @@ struct DiscoveredChild {
 };
 
 class JsonParserEngine {
- public:
+public:
   JsonParserEngine() = default;
   ~JsonParserEngine();
 
@@ -39,32 +39,32 @@ class JsonParserEngine {
   struct IndexNode {
     uint64_t start_offset;
     uint64_t end_offset;
-    std::string_view key_name;  // Empty if it's an array element
+    std::string_view key_name; // Empty if it's an array element
     JsonType type;
-    std::vector<size_t> child_indices;  // References to children in a flat pool
+    std::vector<size_t> child_indices; // References to children in a flat pool
   };
 
   std::mutex m_engineMutex;
   // Core lifecycle methods
-  bool loadFile(const std::string& filePath);
+  bool loadFile(const std::string &filePath);
   void closeFile();
 
-  // Accessors for your QML handler
+  // Accessors for QML handler
   size_t getObjectCount() const;
   std::string_view getJsonSlice(size_t index) const;
 
-  // Debug helper
   uint64_t getFileSize() const { return m_fileSize; }
   void createIndexAndParse();
   std::vector<DiscoveredChild> createIndexAndParse(std::string_view jsonSlice);
+  std::vector<uint64_t> find_keyword_offsets(std::string keyword);
 
- private:
+private:
   std::string m_filePath;
   uint64_t m_fileSize = 0;
-  const char* m_data =
-      nullptr;  // Points directly to the virtual OS mmap memory buffer
+  const char *m_data =
+      nullptr; // Points directly to the virtual OS mmap memory buffer
 
   // Master flat lookup array. Takes up almost no physical RAM.
 };
 
-#endif  // DADROIT_PARSER_ENGINE_HPP
+#endif // DADROIT_PARSER_ENGINE_HPP
