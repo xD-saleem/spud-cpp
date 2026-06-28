@@ -16,7 +16,7 @@
 #include <QUrl>
 #include <memory>
 
-#include "Parser/DadroitParserEngine.hpp"
+#include "Parser/JsonParserEngine.hpp"
 
 Q_DECLARE_METATYPE(std::vector<uint64_t>)
 
@@ -24,7 +24,7 @@ class JsonHandler : public QObject {
   Q_OBJECT
 
 public:
-  explicit JsonHandler(std::shared_ptr<DadroitParserEngine> service,
+  explicit JsonHandler(std::shared_ptr<JsonParserEngine> service,
                        QObject *parent = nullptr);
 
   // Callable from QML
@@ -36,7 +36,7 @@ public:
                                   int currentDepth = 0);
 
 private:
-  std::shared_ptr<DadroitParserEngine> m_jsonService;
+  std::shared_ptr<JsonParserEngine> m_jsonService;
   std::string m_currentSliceHolder;
   QFutureWatcher<void> m_watcher;
 

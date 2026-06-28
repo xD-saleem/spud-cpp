@@ -32,8 +32,8 @@ set(CPP_TEMPLATE_SOURCES
     src/JsonHandler/JsonModel.cpp
     src/JsonHandler/JsonModel.hpp
 
-    src/Parser/DadroitParserEngine.cpp
-    src/Parser/DadroitParserEngine.hpp
+    src/Parser/JsonParserEngine.cpp
+    src/Parser/JsonParserEngine.hpp
 )
 
 # Test sources
