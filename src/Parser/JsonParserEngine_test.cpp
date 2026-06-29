@@ -5,98 +5,98 @@
 
 #include <vector>
 
-// TEST(JsonParserEngine, emptyObject) {
-//   JsonParserEngine service{};
-//
-//   service.loadFile("src/Parser/testdata/emptyObj.json");
-//   service.createIndexAndParse();
-//
-//   EXPECT_EQ(service.m_index.size(), 0);
-//
-//   service.closeFile();
-// }
-//
-// TEST(JsonParserEngine, emptyArray) {
-//   JsonParserEngine service{};
-//   service.loadFile("src/Parser/testdata/emptyArray.json");
-//   service.createIndexAndParse();
-//
-//   EXPECT_EQ(service.m_index.size(), 0);
-//
-//   service.closeFile();
-// }
-//
-// TEST(JsonParserEngine, array) {
-//   JsonParserEngine service{};
-//
-//   service.loadFile("src/Parser/testdata/array.json");
-//   service.createIndexAndParse();
-//
-//   EXPECT_EQ(service.m_index.size(), 3);
-//
-//   service.closeFile();
-// }
-//
-// TEST(JsonParserEngine, deepNest) {
-//   JsonParserEngine service{};
-//   service.loadFile("src/Parser/testdata/deepNest.json");
-//   service.createIndexAndParse();
-//
-//   EXPECT_EQ(service.m_index.size(), 2);
-//
-//   service.closeFile();
-// }
-//
-// TEST(JsonParserEngine, escapedQuotes) {
-//   JsonParserEngine service{};
-//   service.loadFile("src/Parser/testdata/escapedQuotes.json");
-//   service.createIndexAndParse();
-//
-//   EXPECT_EQ(service.m_index.size(), 2);
-//
-//   service.closeFile();
-// }
-//
-// TEST(JsonParserEngine, largeMixedArray) {
-//   JsonParserEngine service{};
-//   service.loadFile("src/Parser/testdata/largeMixedArray.json");
-//   service.createIndexAndParse();
-//
-//   // TODO fix this to become 6
-//   EXPECT_EQ(service.m_index.size(), 1);
-//
-//   service.closeFile();
-// }
-//
-// TEST(JsonParserEngine, nested) {
-//   JsonParserEngine service{};
-//   service.loadFile("src/Parser/testdata/nested.json");
-//   service.createIndexAndParse();
-//
-//   EXPECT_EQ(service.m_index.size(), 1);
-//
-//   service.closeFile();
-// }
-//
-// TEST(JsonParserEngine, stringsWithComma) {
-//   JsonParserEngine service{};
-//   service.loadFile("src/Parser/testdata/stringsWithComma.json");
-//   service.createIndexAndParse();
-//
-//   EXPECT_EQ(service.m_index.size(), 3);
-//
-//   service.closeFile();
-// }
-//
-// TEST(JsonParserEngine, veryNested) {
-//   JsonParserEngine service{};
-//   service.loadFile("src/Parser/testdata/veryNested.json");
-//   service.createIndexAndParse();
-//
-//   EXPECT_EQ(service.m_index.size(), 1);
-//
-//   service.closeFile();
-// }
+TEST(JsonParserEngine, emptyObject) {
+  JsonParserEngine service{};
+
+  service.loadFile("src/Parser/testdata/emptyObj.json");
+  service.createIndexAndParse();
+
+  EXPECT_EQ(service.m_index.size(), 0);
+
+  service.closeFile();
+}
+
+TEST(JsonParserEngine, emptyArray) {
+  JsonParserEngine service{};
+  service.loadFile("src/Parser/testdata/emptyArray.json");
+  service.createIndexAndParse();
+
+  EXPECT_EQ(service.m_index.size(), 0);
+
+  service.closeFile();
+}
+
+TEST(JsonParserEngine, array) {
+  JsonParserEngine service{};
+
+  service.loadFile("src/Parser/testdata/array.json");
+  service.createIndexAndParse();
+
+  EXPECT_EQ(service.m_index.size(), 3);
+
+  service.closeFile();
+}
+
+TEST(JsonParserEngine, deepNest) {
+  JsonParserEngine service{};
+  service.loadFile("src/Parser/testdata/deepNest.json");
+  service.createIndexAndParse();
+
+  EXPECT_EQ(service.m_index.size(), 2);
+
+  service.closeFile();
+}
+
+TEST(JsonParserEngine, escapedQuotes) {
+  JsonParserEngine service{};
+  service.loadFile("src/Parser/testdata/escapedQuotes.json");
+  service.createIndexAndParse();
+
+  EXPECT_EQ(service.m_index.size(), 2);
+
+  service.closeFile();
+}
+
+TEST(JsonParserEngine, largeMixedArray) {
+  JsonParserEngine service{};
+  service.loadFile("src/Parser/testdata/largeMixedArray.json");
+  service.createIndexAndParse();
+
+  // TODO fix this to become 6
+  EXPECT_EQ(service.m_index.size(), 1);
+
+  service.closeFile();
+}
+
+TEST(JsonParserEngine, nested) {
+  JsonParserEngine service{};
+  service.loadFile("src/Parser/testdata/nested.json");
+  service.createIndexAndParse();
+
+  EXPECT_EQ(service.m_index.size(), 1);
+
+  service.closeFile();
+}
+
+TEST(JsonParserEngine, stringsWithComma) {
+  JsonParserEngine service{};
+  service.loadFile("src/Parser/testdata/stringsWithComma.json");
+  service.createIndexAndParse();
+
+  EXPECT_EQ(service.m_index.size(), 3);
+
+  service.closeFile();
+}
+
+TEST(JsonParserEngine, veryNested) {
+  JsonParserEngine service{};
+  service.loadFile("src/Parser/testdata/veryNested.json");
+  service.createIndexAndParse();
+
+  EXPECT_EQ(service.m_index.size(), 1);
+
+  service.closeFile();
+}
 
 TEST(JsonParserEngine, ParsesTopLevelChildren) {
   JsonParserEngine service;
