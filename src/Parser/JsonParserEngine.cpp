@@ -106,6 +106,7 @@ void JsonParserEngine::createIndexAndParse() {
 
 std::vector<DiscoveredChild>
 JsonParserEngine::createIndexAndParse(std::string_view jsonSlice) {
+  // std::cout << jsonSlice << "\n";
   std::vector<DiscoveredChild> children;
   if (jsonSlice.empty())
     return children;
