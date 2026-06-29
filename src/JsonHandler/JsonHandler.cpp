@@ -7,6 +7,8 @@
 #include <memory>
 #include <string>
 
+#include "Parser/JsonParserEngine.hpp"
+
 // notes:
 //  mpv https://www.youtube.com/watch\?v\=IIeifh6U_9o --no-video
 //  Step 1: loadFile("test.json") Maps the file into virtual memory (m_data)
@@ -15,7 +17,7 @@
 //  Step 3: createIndexAndParse(jsonSlice) Triggered by the UI
 //  only when a user expands a row!
 
-JsonHandler::JsonHandler(std::shared_ptr<DadroitParserEngine> service,
+JsonHandler::JsonHandler(std::shared_ptr<JsonParserEngine> service,
                          QObject *parent)
     : QObject(parent), m_jsonService(service) {}
 
@@ -108,7 +110,7 @@ void JsonHandler::expandJsonNode(int visualRowIndex, int rootIndex,
       displayLabel += rawValueSlice;
     }
 
-    bool hasChildren = (element.type != OnTheFlyType::Value);
+    bool hasChildren = element.type != OnTheFlyType::Value;
 
     // Emit to add row under result
     emit addRow(currentRowOffset, displayLabel, rawValueSlice, hasChildren,

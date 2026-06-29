@@ -62,7 +62,6 @@ ApplicationWindow {
             Layout.fillWidth: true
             height: 38
             color: "#eeeeee"
-            
             Rectangle {
                 anchors.bottom: parent.bottom
                 width: parent.width
@@ -122,7 +121,7 @@ ApplicationWindow {
         Rectangle {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            color: "#ffffff" 
+            color: "#ffffff"
 
             ListView {
                 id: jsonListView
@@ -135,19 +134,18 @@ ApplicationWindow {
                 delegate: Rectangle {
                     id: rowContainer
                     width: jsonListView.width
-                    height: 24 
-                    
+                    height: 24
+
                     // Alternating background zebra stripes / Selection Highlight
-                    color: model.index === jsonListView.currentIndex ? "#cce4f7" : 
+                    color: model.index === jsonListView.currentIndex ? "#cce4f7" :
                            (model.index % 2 === 0 ? "#ffffff" : "#fafdff")
 
                     RowLayout {
                         anchors.fill: parent
                         spacing: 2
-                        
                         // Dynamic structural depth indentation spacer
                         Item {
-                            Layout.preferredWidth: 12 + (model.depth * 16) 
+                            Layout.preferredWidth: 12 + (model.depth * 16)
                             Layout.fillHeight: true                        }
 
                         // ================= TARGET 1: THE ACCORDION TOGGLE =================
@@ -159,7 +157,7 @@ ApplicationWindow {
                             Layout.preferredWidth: 16
                             horizontalAlignment: Text.AlignHCenter
                             verticalAlignment: Text.AlignVCenter
-                            
+
                             MouseArea {
                                 anchors.fill: parent
                                 enabled: model.hasChildren
@@ -179,7 +177,7 @@ ApplicationWindow {
                         Text {
                             Layout.fillWidth: true
                             text: model.displayLabel
-                            color: "#000000" 
+                            color: "#000000"
                             font.family: "Consolas", "Monospace", "JetBrains Mono"
                             font.pixelSize: 13
                             elide: Text.ElideRight
@@ -191,10 +189,10 @@ ApplicationWindow {
                     // Anchored underneath the expansion icon button via z: -1 layer order
                     MouseArea {
                         anchors.fill: parent
-                        z: -1 
+                        z: -1
                         onClicked: {
                             console.log("Row index activated: " + model.index)
-                            jsonListView.currentIndex = model.index 
+                            jsonListView.currentIndex = model.index
                             // Dynamically assemble data path string indicators
                             activeJsonPath = "$." + (model.rootIndex !== -1 ? "[" + model.rootIndex + "]" : "field")
                             // Map selected string content over to inspector panel target
@@ -272,9 +270,9 @@ ApplicationWindow {
                 }
 
                 // Middle Spacer Core
-                Item { 
+                Item {
                     Layout.fillWidth: true
-                    Layout.fillHeight: true 
+                    Layout.fillHeight: true
                 }
 
                 // Indicator Block 3: Benchmark Execution Performance Speed Clock

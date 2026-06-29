@@ -28,35 +28,35 @@ struct DiscoveredChild {
   OnTheFlyType type;
 };
 
-class DadroitParserEngine {
+enum class JsonType { Object, Array, Primitive };
+
+struct IndexNode {
+  uint64_t start_offset;
+  uint64_t end_offset;
+  std::string_view key_name; // Empty if it's an array element
+  JsonType type;
+  std::vector<size_t> child_indices; // References to children in a flat pool
+};
+
+class JsonParserEngine {
 public:
-  DadroitParserEngine() = default;
-  ~DadroitParserEngine();
+  JsonParserEngine() = default;
+  ~JsonParserEngine();
 
   std::vector<JsonSliceBounds> m_index;
-  enum class JsonType { Object, Array, Primitive };
 
-  struct IndexNode {
-    uint64_t start_offset;
-    uint64_t end_offset;
-    std::string_view key_name; // Empty if it's an array element
-    JsonType type;
-    std::vector<size_t> child_indices; // References to children in a flat pool
-  };
-
-  std::mutex m_engineMutex;
   // Core lifecycle methods
   bool loadFile(const std::string &filePath);
   void closeFile();
 
-  // Accessors for your QML handler
+  // Accessors for QML handler
   size_t getObjectCount() const;
   std::string_view getJsonSlice(size_t index) const;
 
-  // Debug helper
   uint64_t getFileSize() const { return m_fileSize; }
   void createIndexAndParse();
   std::vector<DiscoveredChild> createIndexAndParse(std::string_view jsonSlice);
+  std::vector<uint64_t> find_keyword_offsets(std::string keyword);
 
 private:
   std::string m_filePath;

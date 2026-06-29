@@ -25,21 +25,21 @@ enable_testing()
 # Main sources
 set(CPP_TEMPLATE_SOURCES
     src/main.cpp
-    src/JsonService/JsonService.hpp
-    src/JsonService/JsonService.cpp
     src/JsonHandler/JsonHandler.hpp
     src/JsonHandler/JsonHandler.cpp
     src/JsonHandler/JsonModel.cpp
     src/JsonHandler/JsonModel.hpp
 
-    src/Parser/DadroitParserEngine.cpp
-    src/Parser/DadroitParserEngine.hpp
+    src/Parser/JsonParserEngine.cpp
+    src/Parser/JsonParserEngine.hpp
 )
 
 # Test sources
 set(CPP_TEMPLATE_TEST_SOURCES
     src/main_test.cpp
-    src/JsonService/JsonService_test.cpp
+    src/Parser/JsonParserEngine.cpp
+    src/Parser/JsonParserEngine.hpp
+    src/Parser/JsonParserEngine_test.cpp
 )
 
 # Use qt_add_executable for the main app
@@ -74,7 +74,7 @@ target_link_libraries(main PRIVATE
 # Test executable
 add_executable(tests
     ${CPP_TEMPLATE_TEST_SOURCES}
-    src/JsonService/JsonService.cpp
+    src/Parser/JsonParserEngine.cpp
 )
 
 target_include_directories(tests PRIVATE src)

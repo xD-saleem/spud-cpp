@@ -1,7 +1,6 @@
-#include "DadroitParserEngine.hpp"
+#include "JsonParserEngine.hpp"
 
 #include <iostream>
-#include <stdexcept>
 
 // Platform-specific Unix/Linux mmap system headers
 #include <fcntl.h>
@@ -9,16 +8,16 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-DadroitParserEngine::~DadroitParserEngine() { closeFile(); }
+JsonParserEngine::~JsonParserEngine() { closeFile(); }
 
-bool DadroitParserEngine::loadFile(const std::string &filePath) {
+bool JsonParserEngine::loadFile(const std::string &filePath) {
   closeFile(); // Safety clear if another file was already open
   m_filePath = filePath;
 
   // 1. Open the file via file descriptor
   int fd = open(m_filePath.c_str(), O_RDONLY);
   if (fd < 0) {
-    std::cerr << "DadroitEngine Error: Failed to open file: " << m_filePath
+    std::cerr << "JsonEngine Error: Failed to open file: " << m_filePath
               << "\n";
     return false;
   }
@@ -27,14 +26,14 @@ bool DadroitParserEngine::loadFile(const std::string &filePath) {
   struct stat st;
   if (fstat(fd, &st) < 0) {
     close(fd);
-    std::cerr << "DadroitEngine Error: fstat failed\n";
+    std::cerr << "JsonEngine Error: fstat failed\n";
     return false;
   }
   m_fileSize = st.st_size;
 
   if (m_fileSize == 0) {
     close(fd);
-    std::cerr << "DadroitEngine Error: File is empty\n";
+    std::cerr << "JsonEngine Error: File is empty\n";
     return false;
   }
 
@@ -44,7 +43,7 @@ bool DadroitParserEngine::loadFile(const std::string &filePath) {
   close(fd); // descriptor can safely be closed after mmap succeeds
 
   if (mapped == MAP_FAILED) {
-    std::cerr << "DadroitEngine Error: mmap allocation failed\n";
+    std::cerr << "JsonEngine Error: mmap allocation failed\n";
     return false;
   }
 
@@ -52,7 +51,7 @@ bool DadroitParserEngine::loadFile(const std::string &filePath) {
   return true;
 }
 
-void DadroitParserEngine::closeFile() {
+void JsonParserEngine::closeFile() {
   if (m_data != nullptr && m_fileSize > 0) {
     munmap(const_cast<char *>(m_data), m_fileSize);
   }
@@ -61,17 +60,7 @@ void DadroitParserEngine::closeFile() {
   m_index.clear();
 }
 
-enum class JsonType { Object, Array, Primitive };
-
-struct IndexNode {
-  uint64_t start_offset;
-  uint64_t end_offset;
-  std::string_view key_name; // Empty if it's an array element
-  JsonType type;
-  std::vector<size_t> child_indices; // References to children in a flat pool
-};
-
-void DadroitParserEngine::createIndexAndParse() {
+void JsonParserEngine::createIndexAndParse() {
   m_index.clear();
   m_index.reserve(1 << 16);
 
@@ -116,7 +105,7 @@ void DadroitParserEngine::createIndexAndParse() {
 }
 
 std::vector<DiscoveredChild>
-DadroitParserEngine::createIndexAndParse(std::string_view jsonSlice) {
+JsonParserEngine::createIndexAndParse(std::string_view jsonSlice) {
   std::vector<DiscoveredChild> children;
   if (jsonSlice.empty())
     return children;
@@ -220,9 +209,9 @@ DadroitParserEngine::createIndexAndParse(std::string_view jsonSlice) {
   return children;
 }
 
-size_t DadroitParserEngine::getObjectCount() const { return m_index.size(); }
+size_t JsonParserEngine::getObjectCount() const { return m_index.size(); }
 
-std::string_view DadroitParserEngine::getJsonSlice(size_t index) const {
+std::string_view JsonParserEngine::getJsonSlice(size_t index) const {
   if (index >= m_index.size() || m_data == nullptr) {
     return std::string_view(); // Return empty slice on invalid bounds safely
   }
@@ -231,7 +220,24 @@ std::string_view DadroitParserEngine::getJsonSlice(size_t index) const {
   uint64_t end = m_index[index].end_offset;
   uint64_t length = (end - start) + 1;
 
-  // ZERO-COPY extraction: points natively back into your fast virtual mmap
+  // ZERO-COPY extraction: points natively back to fast virtual mmap
   // buffer
   return std::string_view(m_data + start, length);
+}
+
+std::vector<uint64_t>
+JsonParserEngine::find_keyword_offsets(std::string keyword) {
+  std::vector<uint64_t> vec;
+
+  std::cout << keyword << "\n";
+  // auto count = 0;
+  // for (auto i = 0; i < m_index.size(); ++i) {
+  //   uint64_t offset = m_index[i];
+  //   std::string_view json_view = get_json_at(offset);
+  //
+  //   if (json_view.contains(keyword)) {
+  //     vec.push_back(offset);
+  //   }
+  // }
+  return vec;
 }
