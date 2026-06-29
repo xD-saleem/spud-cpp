@@ -86,7 +86,7 @@ int main(int argc, char *argv[]) {
 //   for (size_t i = 0; i < children.size(); ++i) {
 //     const auto &child = children[i];
 //
-//     // Format the output exactly like your GUI layout: "key : value_preview"
+//     // Format the output exactly like layout: "key : value_preview"
 //     std::cout << "  Property [" << i << "]: ";
 //     if (!child.key.empty()) {
 //       std::cout << child.key << " : ";

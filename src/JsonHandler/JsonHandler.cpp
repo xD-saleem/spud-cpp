@@ -110,7 +110,7 @@ void JsonHandler::expandJsonNode(int visualRowIndex, int rootIndex,
       displayLabel += rawValueSlice;
     }
 
-    bool hasChildren = (element.type != OnTheFlyType::Value);
+    bool hasChildren = element.type != OnTheFlyType::Value;
 
     // Emit to add row under result
     emit addRow(currentRowOffset, displayLabel, rawValueSlice, hasChildren,

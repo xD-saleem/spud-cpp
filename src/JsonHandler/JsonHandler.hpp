@@ -38,11 +38,8 @@ public:
 private:
   std::shared_ptr<JsonParserEngine> m_jsonService;
   std::string m_currentSliceHolder;
-  QFutureWatcher<void> m_watcher;
 
   void init(const std::string &filename);
-  std::string_view get_json_at(uint64_t start);
-  bool validate_json_string(const std::string_view &input);
   void emitResult();
 signals:
   void addRow(int targetVisualRow, const QString &label,

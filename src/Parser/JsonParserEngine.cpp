@@ -106,7 +106,6 @@ void JsonParserEngine::createIndexAndParse() {
 
 std::vector<DiscoveredChild>
 JsonParserEngine::createIndexAndParse(std::string_view jsonSlice) {
-  // std::cout << jsonSlice << "\n";
   std::vector<DiscoveredChild> children;
   if (jsonSlice.empty())
     return children;
@@ -221,7 +220,7 @@ std::string_view JsonParserEngine::getJsonSlice(size_t index) const {
   uint64_t end = m_index[index].end_offset;
   uint64_t length = (end - start) + 1;
 
-  // ZERO-COPY extraction: points natively back into your fast virtual mmap
+  // ZERO-COPY extraction: points natively back to fast virtual mmap
   // buffer
   return std::string_view(m_data + start, length);
 }
