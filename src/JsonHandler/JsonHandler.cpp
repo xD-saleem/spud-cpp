@@ -103,7 +103,7 @@ void JsonHandler::expandJsonNode(int visualRowIndex, int rootIndex,
     if (element.type == OnTheFlyType::Object) {
       displayLabel += "{...}";
     } else if (element.type == OnTheFlyType::Array) {
-      displayLabel += "[...]";
+      displayLabel += "<...>";
     } else {
       displayLabel += rawValueSlice;
     }

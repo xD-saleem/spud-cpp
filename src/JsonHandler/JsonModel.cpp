@@ -3,6 +3,7 @@
 #include <QAbstractListModel>
 #include <QDebug>
 #include <QStringList>
+#include <iostream>
 #include <vector>
 
 JsonModel::JsonModel(QObject *parent)
@@ -81,6 +82,7 @@ void JsonModel::onAddRow(int targetVisualRow, const QString &label,
                          const QString &rawSliceText, bool hasChildren,
                          int depth) {
   // Insert directly below the clicked row (targetVisualRow + 1)
+
   int insertionIndex = targetVisualRow + 1;
 
   beginInsertRows(QModelIndex(), insertionIndex, insertionIndex);
@@ -97,8 +99,8 @@ void JsonModel::onAddRow(int targetVisualRow, const QString &label,
   endInsertRows();
 }
 
-void JsonModel::onFoundKeywords(std::vector<uint64_t> keywordsIndices) {
-  // std::cout << "keywordIndices size " << "\n"
-  //
-  return
-}
+// void JsonModel::onFoundKeywords(std::vector<uint64_t> keywordsIndices) {
+//   // std::cout << "keywordIndices size " << "\n"
+//   //
+//   return
+// }
