@@ -35,6 +35,10 @@ public:
                                   const QString &cachedSubSlice = "",
                                   int currentDepth = 0);
 
+  Q_INVOKABLE void collapseJsonNode(int visualRowIndex, int rootIndex,
+                                    const QString &cachedSubSlice = "",
+                                    int currentDepth = 0);
+
 private:
   std::shared_ptr<JsonParserEngine> m_jsonService;
   std::string m_currentSliceHolder;
@@ -45,6 +49,8 @@ signals:
   void addRow(int targetVisualRow, const QString &label,
               const QString &rawSliceText, bool hasChildren, int depth);
   void fileIndexed(int totalObjects);
+  void collapseRow(int targetVisualRow, const QString &label,
+                   const QString &rawSliceText, bool hasChildren, int depth);
 };
 
 #endif // JSON_HANDLER_HPP

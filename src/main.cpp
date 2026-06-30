@@ -33,6 +33,9 @@ int main(int argc, char *argv[]) {
   QObject::connect(&jsonHandler, &JsonHandler::fileIndexed, m.get(),
                    &JsonModel::onFileIndexed);
 
+  QObject::connect(&jsonHandler, &JsonHandler::collapseRow, m.get(),
+                   &JsonModel::onCollapseRow);
+
   engine.rootContext()->setContextProperty("jsonHandler", &jsonHandler);
   engine.rootContext()->setContextProperty("jsonModel", m.get());
 

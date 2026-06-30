@@ -3,6 +3,7 @@
 #include <QDebug>
 #include <QtConcurrent>
 #include <cstdint>
+#include <exception>
 #include <iostream>
 #include <memory>
 #include <string>
@@ -118,4 +119,62 @@ void JsonHandler::expandJsonNode(int visualRowIndex, int rootIndex,
     // one
     currentRowOffset++;
   }
+}
+
+void JsonHandler::collapseJsonNode(int visualRowIndex, int rootIndex,
+                                   const QString &cachedSubSlice,
+                                   int currentDepth) {
+  std::string_view targetSlice;
+  std::cout << " visual row index " << visualRowIndex << "\n";
+
+  std::cout << " root index " << rootIndex << "\n";
+
+  std::cout << " currentDept " << currentDepth << "\n";
+
+  emit collapseRow(visualRowIndex, rootIndex, cachedSubSlice, currentDepth);
+
+  // if (cachedSubSlice.isEmpty()) {
+  //   targetSlice = m_jsonService->getJsonSlice(rootIndex);
+  // } else {
+  //   m_currentSliceHolder = cachedSubSlice.toStdString();
+  //   targetSlice = m_currentSliceHolder;
+  // }
+  //
+  // std::vector<DiscoveredChild> elements =
+  //     m_jsonService->createIndexAndParse(targetSlice);
+  //
+  // // Track rows sequentially as we insert them dynamically
+  // int currentRowOffset = visualRowIndex;
+  // int nextDepth = currentDepth + 1;
+  //
+  // for (const auto &element : elements) {
+  //   QString displayLabel = "";
+  //
+  //   if (!element.key.empty()) {
+  //     displayLabel += QString::fromStdString(std::string(element.key)) + "
+  //     :
+  //     ";
+  //   }
+  //
+  //   QString rawValueSlice =
+  //       QString::fromStdString(std::string(element.value_slice));
+  //
+  //   if (element.type == OnTheFlyType::Object) {
+  //     displayLabel += "{...}";
+  //   } else if (element.type == OnTheFlyType::Array) {
+  //     displayLabel += "<...>";
+  //   } else {
+  //     displayLabel += rawValueSlice;
+  //   }
+  //
+  //   bool hasChildren = element.type != OnTheFlyType::Value;
+  //
+  //   // Emit to add row under result
+  //   emit addRow(currentRowOffset, displayLabel, rawValueSlice, hasChildren,
+  //               nextDepth);
+  //
+  //   // Advance the offset tracker so the next child lands cleanly below
+  //   this
+  //   // one
+  //   currentRowOffset++;
 }

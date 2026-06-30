@@ -99,8 +99,20 @@ void JsonModel::onAddRow(int targetVisualRow, const QString &label,
   endInsertRows();
 }
 
-// void JsonModel::onFoundKeywords(std::vector<uint64_t> keywordsIndices) {
-//   // std::cout << "keywordIndices size " << "\n"
-//   //
-//   return
-// }
+void JsonModel::onCollapseRow(int targetVisualRow, const QString &label,
+                              const QString &rawSliceText, bool hasChildren,
+                              int depth) {
+  int removalIndex = targetVisualRow + 1;
+
+  std::cout << " i am trying to delete index " << removalIndex << "\n";
+
+  if (removalIndex < 0 || removalIndex >= m_rows.size()) {
+    return;
+  }
+
+  beginRemoveRows(QModelIndex(), removalIndex, removalIndex);
+
+  m_rows.erase(m_rows.begin() + removalIndex);
+
+  endRemoveRows();
+}

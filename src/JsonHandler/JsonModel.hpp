@@ -39,8 +39,11 @@ public:
 public slots:
   void onAddRow(int targetVisualRow, const QString &label,
                 const QString &rawSliceText, bool hasChildren, int depth);
+
+  void onCollapseRow(int targetVisualRow, const QString &label,
+                     const QString &rawSliceText, bool hasChildren, int depth);
+
   void onFileIndexed(int totalItems);
-  // void onFoundKeywords(std::vector<uint64_t> keywordsIndices);
 
 private:
   std::vector<uint64_t> m_fullData;
