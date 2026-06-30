@@ -49,8 +49,9 @@ signals:
   void addRow(int targetVisualRow, const QString &label,
               const QString &rawSliceText, bool hasChildren, int depth);
   void fileIndexed(int totalObjects);
-  void collapseRow(int targetVisualRow, const QString &label,
-                   const QString &rawSliceText, bool hasChildren, int depth);
+
+  void collapseRow(int visualRowIndex, int rootIndex,
+                   const QString &cachedSubSlice, int currentDepth);
 };
 
 #endif // JSON_HANDLER_HPP

@@ -99,20 +99,35 @@ void JsonModel::onAddRow(int targetVisualRow, const QString &label,
   endInsertRows();
 }
 
-void JsonModel::onCollapseRow(int targetVisualRow, const QString &label,
-                              const QString &rawSliceText, bool hasChildren,
-                              int depth) {
-  int removalIndex = targetVisualRow + 1;
+void JsonModel::onCollapseRow(int visualRowIndex, int rootIndex,
+                              const QString &cachedSubSlice, int currentDepth) {
+  std::cout << "visualRowIndex: " << visualRowIndex << "\n";
+  std::cout << "rootIndex: " << rootIndex << "\n";
 
-  std::cout << " i am trying to delete index " << removalIndex << "\n";
+  std::cout << "currentDepth: " << currentDepth << "\n";
 
-  if (removalIndex < 0 || removalIndex >= m_rows.size()) {
+  int firstRemove = visualRowIndex + 1;
+
+  if (firstRemove >= m_rows.size())
     return;
+
+  // Find the last descendant.
+  int lastRemove = firstRemove;
+
+  while (lastRemove < m_rows.size() &&
+         m_rows[lastRemove].depth > currentDepth) {
+    ++lastRemove;
   }
 
-  beginRemoveRows(QModelIndex(), removalIndex, removalIndex);
+  // No descendants.
+  if (lastRemove == firstRemove)
+    return;
 
-  m_rows.erase(m_rows.begin() + removalIndex);
+  --lastRemove;
+
+  beginRemoveRows(QModelIndex(), firstRemove, lastRemove);
+
+  m_rows.erase(m_rows.begin() + firstRemove, m_rows.begin() + lastRemove + 1);
 
   endRemoveRows();
 }

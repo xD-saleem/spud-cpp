@@ -40,8 +40,8 @@ public slots:
   void onAddRow(int targetVisualRow, const QString &label,
                 const QString &rawSliceText, bool hasChildren, int depth);
 
-  void onCollapseRow(int targetVisualRow, const QString &label,
-                     const QString &rawSliceText, bool hasChildren, int depth);
+  void onCollapseRow(int visualRowIndex, int rootIndex,
+                     const QString &cachedSubSlice, int currentDepth);
 
   void onFileIndexed(int totalItems);
 
