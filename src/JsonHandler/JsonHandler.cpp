@@ -65,12 +65,10 @@ void JsonHandler::loadSelectedJson(const QString &numberStr) {
 void JsonHandler::find(const QString &key) {
   std::string stdKey = key.toStdString();
   std::cout << stdKey << "\n";
-  // QtConcurrent::run([this, stdKey]() {
-  //   auto vec = m_jsonService->find_keyword_offsets(stdKey);
-  //   for (size_t i; i < vec.size(); ++i) {
-  //     std::cout << "found " << vec[i] << "\n";
-  //   }
-  // }).then(this, [this]() { std::cout << "i am finished " << "\n"; });
+  QtConcurrent::run([this, stdKey]() {
+    auto index = m_jsonService->find_keyword_offsets(stdKey);
+    std::cout << "found vec size of " << index.size() << "\n";
+  }).then(this, [this]() { std::cout << "i am finished " << "\n"; });
 }
 
 void JsonHandler::expandJsonNode(int visualRowIndex, int rootIndex,
@@ -116,7 +114,8 @@ void JsonHandler::expandJsonNode(int visualRowIndex, int rootIndex,
     emit addRow(currentRowOffset, displayLabel, rawValueSlice, hasChildren,
                 nextDepth);
 
-    // Advance the offset tracker so the next child lands cleanly below this one
+    // Advance the offset tracker so the next child lands cleanly below this
+    // one
     currentRowOffset++;
   }
 }

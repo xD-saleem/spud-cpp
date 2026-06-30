@@ -96,3 +96,9 @@ void JsonModel::onAddRow(int targetVisualRow, const QString &label,
 
   endInsertRows();
 }
+
+void JsonModel::onFoundKeywords(std::vector<uint64_t> keywordsIndices) {
+  // std::cout << "keywordIndices size " << "\n"
+  //
+  return
+}

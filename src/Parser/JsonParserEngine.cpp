@@ -229,15 +229,11 @@ std::vector<uint64_t>
 JsonParserEngine::find_keyword_offsets(std::string keyword) {
   std::vector<uint64_t> vec;
 
-  std::cout << keyword << "\n";
-  // auto count = 0;
-  // for (auto i = 0; i < m_index.size(); ++i) {
-  //   uint64_t offset = m_index[i];
-  //   std::string_view json_view = get_json_at(offset);
-  //
-  //   if (json_view.contains(keyword)) {
-  //     vec.push_back(offset);
-  //   }
-  // }
+  for (auto i = 0; i < m_index.size(); ++i) {
+    std::string_view json_view = getJsonSlice(i);
+    if (json_view.contains(keyword)) {
+      vec.push_back(i);
+    }
+  }
   return vec;
 }
