@@ -3,7 +3,6 @@
 #include <QAbstractListModel>
 #include <QDebug>
 #include <QStringList>
-#include <iostream>
 #include <vector>
 
 JsonModel::JsonModel(QObject *parent)
@@ -123,13 +122,10 @@ void JsonModel::onCollapseRow(int visualRowIndex, int rootIndex,
   if (lastRemove == firstRemove)
     return;
 
-  // Convert exclusive boundary to inclusive for Qt
   --lastRemove;
 
   beginRemoveRows(QModelIndex(), firstRemove, lastRemove);
 
-  // std::vector::erase expects [first, last), so we add 1 back to make it
-  // exclusive
   m_rows.erase(m_rows.begin() + firstRemove, m_rows.begin() + lastRemove + 1);
 
   endRemoveRows();
