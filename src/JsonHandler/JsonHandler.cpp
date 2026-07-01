@@ -3,6 +3,7 @@
 #include <QDebug>
 #include <QtConcurrent>
 #include <cstdint>
+#include <exception>
 #include <iostream>
 #include <memory>
 #include <string>
@@ -118,4 +119,15 @@ void JsonHandler::expandJsonNode(int visualRowIndex, int rootIndex,
     // one
     currentRowOffset++;
   }
+}
+
+void JsonHandler::collapseJsonNode(int visualRowIndex, int rootIndex,
+                                   const QString &cachedSubSlice,
+                                   int currentDepth) {
+  std::string_view targetSlice;
+  std::cout << " visual row index " << visualRowIndex << "\n";
+  std::cout << " root index " << rootIndex << "\n";
+  std::cout << " currentDept " << currentDepth << "\n";
+
+  emit collapseRow(visualRowIndex, rootIndex, cachedSubSlice, currentDepth);
 }

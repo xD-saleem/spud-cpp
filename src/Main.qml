@@ -10,7 +10,7 @@ ApplicationWindow {
     height: 820
     title: "JSON Studio"
     // Classic Background Canvas Style
-    color: "#f5f5f5" 
+    color: "#f5f5f5"
 
     property string selectedJson: ""
     property string activeJsonPath: "$."
@@ -19,7 +19,7 @@ ApplicationWindow {
 
     Component.onCompleted: {
         console.log("Testing: Auto-loading JSON...")
-        let testPath = "file:///home/slim/repos/saleem/cpp/Gigaroid/test.json"
+        let testPath = "file:///home/slim/repos/saleem/cpp/Gigaroid/src/Parser/testdata/veryNested.json"
         jsonHandler.loadJson(testPath)
     }
 
@@ -163,7 +163,10 @@ ApplicationWindow {
                                 enabled: model.hasChildren
                                 onClicked: {
                                     if (rowContainer.state === "expanded") {
-                                        rowContainer.state = ""
+                                      // Toggle back to the default (collapsed) state
+                                      rowContainer.state = ""
+                                      console.log("Collapsing item at index: " + model.rootIndex)
+                                      jsonHandler.collapseJsonNode(model.index, model.rootIndex, model.rawSliceText, model.depth)
                                     } else {
                                         rowContainer.state = "expanded"
                                         console.log("Expanding item at index: " + model.rootIndex)

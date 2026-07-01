@@ -3,7 +3,6 @@
 #include <QAbstractListModel>
 #include <QDebug>
 #include <QStringList>
-#include <iostream>
 #include <vector>
 
 JsonModel::JsonModel(QObject *parent)
@@ -81,26 +80,53 @@ void JsonModel::onFileIndexed(int totalItems) {
 void JsonModel::onAddRow(int targetVisualRow, const QString &label,
                          const QString &rawSliceText, bool hasChildren,
                          int depth) {
-  // Insert directly below the clicked row (targetVisualRow + 1)
+  // Defensive check against bad UI calls
+  if (targetVisualRow < 0 || targetVisualRow > m_rows.size()) {
+    return;
+  }
 
+  // Insert directly below the clicked row
   int insertionIndex = targetVisualRow + 1;
 
   beginInsertRows(QModelIndex(), insertionIndex, insertionIndex);
 
   ModelRow childRow;
   childRow.displayLabel = label;
-  childRow.rootIndex = -1; // -1 indicates an inner node, not a root element
+  childRow.rootIndex = -1;
   childRow.rawSliceText = rawSliceText;
   childRow.hasChildren = hasChildren;
-  childRow.depth = depth; // Set the nesting depth level
+  childRow.depth = depth;
 
   m_rows.insert(m_rows.begin() + insertionIndex, childRow);
 
   endInsertRows();
 }
 
-// void JsonModel::onFoundKeywords(std::vector<uint64_t> keywordsIndices) {
-//   // std::cout << "keywordIndices size " << "\n"
-//   //
-//   return
-// }
+void JsonModel::onCollapseRow(int visualRowIndex, int rootIndex,
+                              const QString &cachedSubSlice, int currentDepth) {
+  if (visualRowIndex < 0 || visualRowIndex >= m_rows.size())
+    return;
+
+  int firstRemove = visualRowIndex + 1;
+  if (firstRemove >= m_rows.size())
+    return;
+
+  // Find the last descendant safely
+  int lastRemove = firstRemove;
+  while (lastRemove < m_rows.size() &&
+         m_rows[lastRemove].depth > currentDepth) {
+    ++lastRemove;
+  }
+
+  // If no elements had a higher depth, there's nothing to collapse
+  if (lastRemove == firstRemove)
+    return;
+
+  --lastRemove;
+
+  beginRemoveRows(QModelIndex(), firstRemove, lastRemove);
+
+  m_rows.erase(m_rows.begin() + firstRemove, m_rows.begin() + lastRemove + 1);
+
+  endRemoveRows();
+}
