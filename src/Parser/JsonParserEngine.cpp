@@ -237,3 +237,136 @@ JsonParserEngine::find_keyword_offsets(std::string keyword) {
   }
   return vec;
 }
+
+std::vector<DiscoveredChild>
+JsonParserEngine::discoverChildren(std::string_view jsonSlice) {
+  std::vector<DiscoveredChild> children;
+  if (jsonSlice.empty())
+    return children;
+
+  children.reserve(32);
+
+  bool in_string = false;
+  bool escape = false;
+
+  int depth = 0;
+
+  std::string_view key;
+  size_t key_start = 0;
+
+  size_t val_start = std::string_view::npos;
+
+  char root = jsonSlice[0];
+  bool is_array = (root == '[');
+  char closing = (is_array ? ']' : '}');
+
+  int arrayIndex = 0;
+
+  for (size_t i = 0; i < jsonSlice.size(); ++i) {
+    char c = jsonSlice[i];
+
+    // ---------------- STRING HANDLING ----------------
+    if (in_string) {
+      if (escape) {
+        escape = false;
+      } else if (c == '\\') {
+        escape = true;
+      } else if (c == '"') {
+        in_string = false;
+
+        // capture key
+        if (depth == 1 && !is_array && key_start != std::string_view::npos) {
+          key = jsonSlice.substr(key_start, i - key_start);
+          key_start = std::string_view::npos;
+        }
+      }
+      continue;
+    }
+
+    if (c == '"') {
+      in_string = true;
+
+      if (depth == 1 && !is_array && key_start == std::string_view::npos) {
+        key_start = i + 1;
+      }
+
+      continue;
+    }
+
+    // ---------------- STRUCTURE ----------------
+    if (c == '{' || c == '[') {
+      if (depth == 1 && val_start == std::string_view::npos) {
+        val_start = i;
+      }
+
+      depth++;
+      continue;
+    }
+
+    if (c == '}' || c == ']') {
+      depth--;
+
+      // ---------------- EMIT CHILD ----------------
+      if (depth == 1 && val_start != std::string_view::npos) {
+        size_t end = i + 1;
+
+        std::string_view value = jsonSlice.substr(val_start, end - val_start);
+
+        OnTheFlyType type = (jsonSlice[val_start] == '[')
+                                ? OnTheFlyType::Array
+                                : OnTheFlyType::Object;
+
+        if (is_array) {
+          children.push_back(
+              DiscoveredChild{std::string_view{}, value, type, arrayIndex++});
+        } else {
+          children.push_back(DiscoveredChild{key, value, type, -1});
+        }
+
+        val_start = std::string_view::npos;
+        key = {};
+      }
+
+      continue;
+    }
+
+    // ---------------- OBJECT VALUE START ----------------
+    if (c == ':') {
+      if (depth == 1 && !is_array) {
+        size_t j = i + 1;
+
+        while (j < jsonSlice.size() &&
+               (jsonSlice[j] == ' ' || jsonSlice[j] == '\n' ||
+                jsonSlice[j] == '\t' || jsonSlice[j] == '\r')) {
+          j++;
+        }
+
+        val_start = j;
+      }
+      continue;
+    }
+
+    // ---------------- VALUE END ----------------
+    if ((c == ',' || c == closing) && depth == 1) {
+      if (val_start != std::string_view::npos) {
+        size_t end = i;
+
+        while (end > val_start &&
+               (jsonSlice[end - 1] == ' ' || jsonSlice[end - 1] == '\n' ||
+                jsonSlice[end - 1] == '\t' || jsonSlice[end - 1] == '\r' ||
+                jsonSlice[end - 1] == ',')) {
+          end--;
+        }
+
+        std::string_view value = jsonSlice.substr(val_start, end - val_start);
+
+        children.push_back({key, value, OnTheFlyType::Value, -1});
+
+        val_start = std::string_view::npos;
+        key = {};
+      }
+    }
+  }
+
+  return children;
+}

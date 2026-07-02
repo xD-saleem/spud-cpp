@@ -24,10 +24,10 @@ struct InitialSlice {
 
 struct DiscoveredChild {
   std::string_view key;
-  std::string_view value_slice;
+  std::string_view value;
   OnTheFlyType type;
+  int arrayIndex;
 };
-
 enum class JsonType { Object, Array, Primitive };
 
 struct IndexNode {
@@ -55,16 +55,19 @@ public:
 
   uint64_t getFileSize() const { return m_fileSize; }
   void createIndexAndParse();
+
   std::vector<DiscoveredChild> createIndexAndParse(std::string_view jsonSlice);
   std::vector<uint64_t> find_keyword_offsets(std::string keyword);
 
-private:
-  std::string m_filePath;
+  std::vector<DiscoveredChild> discoverChildren(std::string_view jsonSlice);
   uint64_t m_fileSize = 0;
+
+  std::string m_filePath;
   const char *m_data =
       nullptr; // Points directly to the virtual OS mmap memory buffer
+               // Master flat lookup array. Takes up almost no physical RAM.
 
-  // Master flat lookup array. Takes up almost no physical RAM.
+private:
 };
 
 #endif // DADROIT_PARSER_ENGINE_HPP

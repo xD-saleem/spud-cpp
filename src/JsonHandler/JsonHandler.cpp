@@ -98,8 +98,7 @@ void JsonHandler::expandJsonNode(int visualRowIndex, int rootIndex,
       displayLabel += QString::fromStdString(std::string(element.key)) + " : ";
     }
 
-    QString rawValueSlice =
-        QString::fromStdString(std::string(element.value_slice));
+    QString rawValueSlice = QString::fromStdString(std::string(element.value));
 
     if (element.type == OnTheFlyType::Object) {
       displayLabel += "{...}";
