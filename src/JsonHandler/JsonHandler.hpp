@@ -44,11 +44,13 @@ private:
   std::string m_currentSliceHolder;
 
   void init(const std::string &filename);
+
   void emitResult();
+
 signals:
   void addRow(int targetVisualRow, const QString &label,
               const QString &rawSliceText, bool hasChildren, int depth);
-  void fileIndexed(int totalObjects);
+  void fileIndexed(const std::vector<DiscoveredChild> &children);
 
   void collapseRow(int visualRowIndex, int rootIndex,
                    const QString &cachedSubSlice, int currentDepth);

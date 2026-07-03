@@ -16,58 +16,58 @@
 #include "JsonHandler/JsonModel.hpp"
 #include "Parser/JsonParserEngine.hpp"
 
-// int main(int argc, char *argv[]) {
-//   QGuiApplication app(argc, argv);
-//   QQmlApplicationEngine engine;
-//
-//   auto jsonService = std::make_shared<JsonParserEngine>();
-//   auto m = std::make_unique<JsonModel>();
-//
-//   JsonHandler jsonHandler(jsonService);
-//
-//   qRegisterMetaType<std::vector<uint64_t>>("std::vector<uint64_t>");
-//
-//   QObject::connect(&jsonHandler, &JsonHandler::addRow, m.get(),
-//                    &JsonModel::onAddRow);
-//
-//   QObject::connect(&jsonHandler, &JsonHandler::fileIndexed, m.get(),
-//                    &JsonModel::onFileIndexed);
-//
-//   QObject::connect(&jsonHandler, &JsonHandler::collapseRow, m.get(),
-//                    &JsonModel::onCollapseRow);
-//
-//   engine.rootContext()->setContextProperty("jsonHandler", &jsonHandler);
-//   engine.rootContext()->setContextProperty("jsonModel", m.get());
-//
-//   engine.loadFromModule("MainModule", "Main");
-//
-//   if (engine.rootObjects().isEmpty())
-//     return -1;
-//
-//   return app.exec();
-// }
+int main(int argc, char *argv[]) {
+  QGuiApplication app(argc, argv);
+  QQmlApplicationEngine engine;
+
+  auto jsonService = std::make_shared<JsonParserEngine>();
+  auto m = std::make_unique<JsonModel>();
+
+  JsonHandler jsonHandler(jsonService);
+
+  qRegisterMetaType<std::vector<uint64_t>>("std::vector<uint64_t>");
+
+  QObject::connect(&jsonHandler, &JsonHandler::addRow, m.get(),
+                   &JsonModel::onAddRow);
+
+  QObject::connect(&jsonHandler, &JsonHandler::fileIndexed, m.get(),
+                   &JsonModel::onFileIndexed);
+
+  QObject::connect(&jsonHandler, &JsonHandler::collapseRow, m.get(),
+                   &JsonModel::onCollapseRow);
+
+  engine.rootContext()->setContextProperty("jsonHandler", &jsonHandler);
+  engine.rootContext()->setContextProperty("jsonModel", m.get());
+
+  engine.loadFromModule("MainModule", "Main");
+
+  if (engine.rootObjects().isEmpty())
+    return -1;
+
+  return app.exec();
+}
 
 // @@@@@@@ TESTING @@@@@@@@@@
-#include <iostream>
-#include <memory>
-
-#include "Parser/JsonParserEngine.hpp"
-
-int main() {
-  const std::string fileName = "test.json";
-
-  auto jsonService = std::make_unique<JsonParserEngine>();
-
-  // 1. Initial Load & Root-Level Indexing (Fast Pass)
-  if (!jsonService->loadFile(fileName)) {
-    std::cerr << "Failed to load file.\n";
-    return 1;
-  }
-
-  std::string_view root(jsonService->m_data, jsonService->m_fileSize);
-
-  auto children = jsonService->discoverChildren(root);
-  std::cout << "Discovered " << children.size() << " root-level items.\n\n";
-
-  return 0;
-}
+// #include <iostream>
+// #include <memory>
+//
+// #include "Parser/JsonParserEngine.hpp"
+//
+// int main() {
+//   const std::string fileName = "test.json";
+//
+//   auto jsonService = std::make_unique<JsonParserEngine>();
+//
+//   // 1. Initial Load & Root-Level Indexing (Fast Pass)
+//   if (!jsonService->loadFile(fileName)) {
+//     std::cerr << "Failed to load file.\n";
+//     return 1;
+//   }
+//
+//   std::string_view root(jsonService->m_data, jsonService->m_fileSize);
+//
+//   auto children = jsonService->discoverChildren(root);
+//   std::cout << "Discovered " << children.size() << " root-level items.\n\n";
+//
+//   return 0;
+// }

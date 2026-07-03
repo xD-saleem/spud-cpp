@@ -3,6 +3,8 @@
 #include <QAbstractListModel>
 #include <vector>
 
+#include "Parser/JsonParserEngine.hpp"
+
 class JsonModel : public QAbstractListModel {
   Q_OBJECT
 
@@ -43,7 +45,7 @@ public slots:
   void onCollapseRow(int visualRowIndex, int rootIndex,
                      const QString &cachedSubSlice, int currentDepth);
 
-  void onFileIndexed(int totalItems);
+  void onFileIndexed(const std::vector<DiscoveredChild> &children);
 
 private:
   std::vector<uint64_t> m_fullData;

@@ -24,10 +24,23 @@ JsonHandler::JsonHandler(std::shared_ptr<JsonParserEngine> service,
 
 void JsonHandler::init(const std::string &filename) {
   if (!m_jsonService->loadFile(filename)) {
-    std::cerr << "Failed to map or parse the file asynchronously.\n";
+    std::cerr << "Failed to map file.\n";
+    return;
   }
 
-  m_jsonService->createIndexAndParse();
+  std::string_view root(m_jsonService->m_data, m_jsonService->m_fileSize);
+
+  auto rootChildren = m_jsonService->discoverChildren(root);
+
+  std::cout << "Found " << rootChildren.size() << '\n';
+
+  for (const auto &c : rootChildren) {
+    std::cout << "key = " << c.key << " type = " << static_cast<int>(c.type)
+              << '\n';
+  }
+
+  emit fileIndexed(rootChildren);
+  m_jsonService->setRoot(std::move(rootChildren));
 }
 
 void JsonHandler::loadJson(const QUrl &fileUrl) {
@@ -40,14 +53,12 @@ void JsonHandler::loadJson(const QUrl &fileUrl) {
   QtConcurrent::run([this, filename]() {
     this->init(filename);
   }).then([this]() {
-    int totalItems = 0;
-    if (m_jsonService) {
-      totalItems = static_cast<int>(m_jsonService->getObjectCount());
-    }
+    // int totalItems = 0;
+    // if (m_jsonService) {
+    //   totalItems = static_cast<int>(m_jsonService->getObjectCount());
+    // }
 
-    std::cout << totalItems << "\n";
-
-    emit fileIndexed(totalItems);
+    // std::cout << totalItems << "\n";
   });
 }
 
@@ -64,12 +75,12 @@ void JsonHandler::loadSelectedJson(const QString &numberStr) {
 }
 
 void JsonHandler::find(const QString &key) {
-  std::string stdKey = key.toStdString();
-  std::cout << stdKey << "\n";
-  QtConcurrent::run([this, stdKey]() {
-    auto index = m_jsonService->find_keyword_offsets(stdKey);
-    std::cout << "found vec size of " << index.size() << "\n";
-  }).then(this, [this]() { std::cout << "i am finished " << "\n"; });
+  // std::string stdKey = key.toStdString();
+  // std::cout << stdKey << "\n";
+  // QtConcurrent::run([this, stdKey]() {
+  //   auto index = m_jsonService->find_keyword_offsets(stdKey);
+  //   std::cout << "found vec size of " << index.size() << "\n";
+  // }).then(this, [this]() { std::cout << "i am finished " << "\n"; });
 }
 
 void JsonHandler::expandJsonNode(int visualRowIndex, int rootIndex,
@@ -77,47 +88,49 @@ void JsonHandler::expandJsonNode(int visualRowIndex, int rootIndex,
                                  int currentDepth) {
   std::string_view targetSlice;
 
-  if (cachedSubSlice.isEmpty()) {
-    targetSlice = m_jsonService->getJsonSlice(rootIndex);
-  } else {
-    m_currentSliceHolder = cachedSubSlice.toStdString();
-    targetSlice = m_currentSliceHolder;
-  }
-
-  std::vector<DiscoveredChild> elements =
-      m_jsonService->createIndexAndParse(targetSlice);
-
-  // Track rows sequentially as we insert them dynamically
-  int currentRowOffset = visualRowIndex;
-  int nextDepth = currentDepth + 1;
-
-  for (const auto &element : elements) {
-    QString displayLabel = "";
-
-    if (!element.key.empty()) {
-      displayLabel += QString::fromStdString(std::string(element.key)) + " : ";
-    }
-
-    QString rawValueSlice = QString::fromStdString(std::string(element.value));
-
-    if (element.type == OnTheFlyType::Object) {
-      displayLabel += "{...}";
-    } else if (element.type == OnTheFlyType::Array) {
-      displayLabel += "<...>";
-    } else {
-      displayLabel += rawValueSlice;
-    }
-
-    bool hasChildren = element.type != OnTheFlyType::Value;
-
-    // Emit to add row under result
-    emit addRow(currentRowOffset, displayLabel, rawValueSlice, hasChildren,
-                nextDepth);
-
-    // Advance the offset tracker so the next child lands cleanly below this
-    // one
-    currentRowOffset++;
-  }
+  // if (cachedSubSlice.isEmpty()) {
+  //   targetSlice = m_jsonService->getJsonSlice(rootIndex);
+  // } else {
+  //   m_currentSliceHolder = cachedSubSlice.toStdString();
+  //   targetSlice = m_currentSliceHolder;
+  // }
+  //
+  // std::vector<DiscoveredChild> elements =
+  //     m_jsonService->createIndexAndParse(targetSlice);
+  //
+  // // Track rows sequentially as we insert them dynamically
+  // int currentRowOffset = visualRowIndex;
+  // int nextDepth = currentDepth + 1;
+  //
+  // for (const auto &element : elements) {
+  //   QString displayLabel = "";
+  //
+  //   if (!element.key.empty()) {
+  //     displayLabel += QString::fromStdString(std::string(element.key)) + " :
+  //     ";
+  //   }
+  //
+  //   QString rawValueSlice =
+  //   QString::fromStdString(std::string(element.value));
+  //
+  //   if (element.type == OnTheFlyType::Object) {
+  //     displayLabel += "{...}";
+  //   } else if (element.type == OnTheFlyType::Array) {
+  //     displayLabel += "<...>";
+  //   } else {
+  //     displayLabel += rawValueSlice;
+  //   }
+  //
+  //   bool hasChildren = element.type != OnTheFlyType::Value;
+  //
+  //   // Emit to add row under result
+  //   emit addRow(currentRowOffset, displayLabel, rawValueSlice, hasChildren,
+  //               nextDepth);
+  //
+  //   // Advance the offset tracker so the next child lands cleanly below this
+  //   // one
+  //   currentRowOffset++;
+  // }
 }
 
 void JsonHandler::collapseJsonNode(int visualRowIndex, int rootIndex,

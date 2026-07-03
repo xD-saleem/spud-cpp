@@ -36,6 +36,7 @@ struct IndexNode {
   std::string_view key_name; // Empty if it's an array element
   JsonType type;
   std::vector<size_t> child_indices; // References to children in a flat pool
+  std::string_view displayLabel;
 };
 
 class JsonParserEngine {
@@ -43,7 +44,7 @@ public:
   JsonParserEngine() = default;
   ~JsonParserEngine();
 
-  std::vector<JsonSliceBounds> m_index;
+  std::vector<DiscoveredChild> m_root;
 
   // Core lifecycle methods
   bool loadFile(const std::string &filePath);
@@ -55,6 +56,8 @@ public:
 
   uint64_t getFileSize() const { return m_fileSize; }
   void createIndexAndParse();
+
+  void setRoot(std::vector<DiscoveredChild> &&root);
 
   std::vector<DiscoveredChild> createIndexAndParse(std::string_view jsonSlice);
   std::vector<uint64_t> find_keyword_offsets(std::string keyword);
