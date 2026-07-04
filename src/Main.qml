@@ -9,289 +9,202 @@ ApplicationWindow {
     width: 1300
     height: 820
     title: "JSON Studio"
-    // Classic Background Canvas Style
     color: "#f5f5f5"
 
     property string selectedJson: ""
     property string activeJsonPath: "$."
-    property string fileSizeString: "Size: 2,809,947,411"
-    property string loadTimeString: "Load: 24925ms"
+    property string fileSizeString: "Size: ---"
+    property string loadTimeString: "Load: ---"
 
     Component.onCompleted: {
-        console.log("Testing: Auto-loading JSON...")
+        console.log("Auto loading JSON...")
         let testPath = "file:///home/slim/repos/saleem/cpp/Gigaroid/src/Parser/testdata/veryNested.json"
         jsonHandler.loadJson(testPath)
     }
 
-    // ================= Connections =================
+    // ================= CONNECTIONS =================
     Connections {
         target: jsonHandler
         function onJsonLoaded(result) {
-            selectedJson = result;
+            selectedJson = result
         }
     }
 
-    // ---------------- FILE DIALOG ----------------
-    FileDialog {
-        id: fileDialog
-        title: "Open JSON file"
-        nameFilters: ["JSON files (*.json)", "All files (*)"]
-        onAccepted: jsonHandler.loadJson(selectedFile)
-    }
-
-    // ---------------- MENU BAR ----------------
+    // ================= MENU =================
     menuBar: MenuBar {
         Menu {
             title: "File"
-            MenuItem { text: "Open JSON"; onTriggered: fileDialog.open() }
-            MenuSeparator {}
+            MenuItem { text: "Open"; onTriggered: fileDialog.open() }
             MenuItem { text: "Exit"; onTriggered: Qt.quit() }
         }
-        Menu { title: "Edit" }
-        Menu { title: "View" }
-        Menu { title: "Help" }
     }
 
-    // ---------------- MAIN LAYOUT ----------------
+    FileDialog {
+        id: fileDialog
+        title: "Open JSON"
+        nameFilters: ["JSON (*.json)"]
+        onAccepted: jsonHandler.loadJson(selectedFile)
+    }
+
+    // ================= MAIN =================
     ColumnLayout {
         anchors.fill: parent
         spacing: 0
 
-        // ================= TOOLBAR & SEARCH BAR =================
+        // ===== TOP BAR =====
         Rectangle {
             Layout.fillWidth: true
-            height: 38
+            height: 36
             color: "#eeeeee"
-            Rectangle {
-                anchors.bottom: parent.bottom
-                width: parent.width
-                height: 1
-                color: "#cccccc"
-            }
 
             RowLayout {
                 anchors.fill: parent
-                anchors.margins: 4
-                spacing: 6
-
-                Button {
-                    text: "Aa"
-                    implicitWidth: 32
-                    implicitHeight: 26
-                    flat: true
-                }
-                Button {
-                    text: ".*"
-                    implicitWidth: 32
-                    implicitHeight: 26
-                    flat: true
-                }
+                anchors.margins: 6
 
                 TextField {
                     id: searchField
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 26
-                    placeholderText: "Find"
-                    color: "#000000"
-                    font.pixelSize: 13
-                    selectByMouse: true
-
-                    background: Rectangle {
-                        color: "#ffffff"
-                        border.color: "#b0b0b0"
-                        border.width: 1
-                    }
+                    placeholderText: "Search..."
                     onAccepted: jsonHandler.find(text)
-                }
-
-                Button {
-                    text: "<"
-                    implicitWidth: 28
-                    implicitHeight: 26
-                }
-                Button {
-                    text: ">"
-                    implicitWidth: 28
-                    implicitHeight: 26
                 }
             }
         }
 
-        // ================= SYSTEM CENTRAL VIEWPORT =================
+        // ===== TREE VIEW =====
         Rectangle {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            color: "#ffffff"
+            color: "white"
 
             ListView {
                 id: jsonListView
                 anchors.fill: parent
-                clip: true
                 model: jsonModel
-                boundsBehavior: Flickable.StopAtBounds
-                focus: true
+                clip: true
+                currentIndex: -1
+
+                ScrollBar.vertical: ScrollBar {
+                    policy: ScrollBar.AlwaysOn
+                }
 
                 delegate: Rectangle {
-                    id: rowContainer
+                    id: row
                     width: jsonListView.width
                     height: 24
 
-                    // Alternating background zebra stripes / Selection Highlight
-                    color: model.index === jsonListView.currentIndex ? "#cce4f7" :
-                           (model.index % 2 === 0 ? "#ffffff" : "#fafdff")
+                    color: ListView.isCurrentItem
+                           ? "#cce4f7"
+                           : (index % 2 === 0 ? "#ffffff" : "#f7fbff")
 
                     RowLayout {
                         anchors.fill: parent
-                        spacing: 2
-                        // Dynamic structural depth indentation spacer
+                        spacing: 4
+
+                        // INDENT
                         Item {
-                            Layout.preferredWidth: 12 + (model.depth * 16)
-                            Layout.fillHeight: true                        }
-
-                        // ================= TARGET 1: THE ACCORDION TOGGLE =================
-                        Text {
-                            id: toggleIcon
-                            text: model.hasChildren ? (rowContainer.state === "expanded" ? "⊟" : "⊞") : " "
-                            font.pixelSize: 14
-                            color: "#777777"
-                            Layout.preferredWidth: 16
-                            horizontalAlignment: Text.AlignHCenter
-                            verticalAlignment: Text.AlignVCenter
-
-                            MouseArea {
-                                anchors.fill: parent
-                                enabled: model.hasChildren
-                                onClicked: {
-                                    if (rowContainer.state === "expanded") {
-                                      // Toggle back to the default (collapsed) state
-                                      rowContainer.state = ""
-                                      console.log("Collapsing item at index: " + model.rootIndex)
-                                      jsonHandler.collapseJsonNode(model.index, model.rootIndex, model.rawSliceText, model.depth)
-                                    } else {
-                                        rowContainer.state = "expanded"
-                                        console.log("Expanding item at index: " + model.rootIndex)
-                                        jsonHandler.expandJsonNode(model.index, model.rootIndex, model.rawSliceText, model.depth)
-                                    }
-                                }
-                            }
+                            width: 10 + (model.depth * 16)
+                            height: 1
                         }
 
-                        // ================= TARGET 2: TEXT LINE CONTENT =================
+                        // EXPAND ICON
+                        Text {
+                            id: icon
+                            width: 18
+                            text: model.hasChildren ? "⊞" : ""
+                            color: "#555"
+                            font.pixelSize: 14
+                            horizontalAlignment: Text.AlignHCenter
+                        }
+
+                        // LABEL
                         Text {
                             Layout.fillWidth: true
                             text: model.displayLabel
-                            color: "#000000"
-                            font.family: "Consolas", "Monospace", "JetBrains Mono"
+                            font.family: "Consolas"
                             font.pixelSize: 13
+                            color: "#111"
                             elide: Text.ElideRight
-                            verticalAlignment: Text.AlignVCenter
                         }
                     }
 
-                    // ================= GLOBAL ROW SELECTION =================
-                    // Anchored underneath the expansion icon button via z: -1 layer order
+                    // ROW SELECT
                     MouseArea {
                         anchors.fill: parent
-                        z: -1
                         onClicked: {
-                            console.log("Row index activated: " + model.index)
-                            jsonListView.currentIndex = model.index
-                            // Dynamically assemble data path string indicators
-                            activeJsonPath = "$." + (model.rootIndex !== -1 ? "[" + model.rootIndex + "]" : "field")
-                            // Map selected string content over to inspector panel target
-                            selectedJson = model.rawSliceText !== "" ? model.rawSliceText : model.displayLabel
+                            jsonListView.currentIndex = index
+
+                            activeJsonPath = "$." + model.displayLabel
+
+                            selectedJson = model.rawSliceText !== ""
+                                    ? model.rawSliceText
+                                    : model.displayLabel
+
+                            console.log("Selected:", model.displayLabel)
                         }
                     }
-                }
 
-                ScrollBar.vertical: ScrollBar {
-                    id: verticalScrollBar
-                    active: true
-                    policy: ScrollBar.AlwaysOn
+                    // EXPAND CLICK AREA (LEFT ICON ONLY)
+                    MouseArea {
+                        anchors.left: parent.left
+                        width: 40
+                        height: parent.height
+                        enabled: model.hasChildren
+
+                        onClicked: {
+                            console.log("Expand:", model.displayLabel)
+
+                            jsonHandler.expandJsonNode(
+                                index,
+                                model.rootIndex,
+                                model.rawSliceText,
+                                model.depth
+                            )
+                        }
+                    }
                 }
             }
         }
 
-        // ================= PATH TRACKING HEADER =================
+        // ===== STATUS BAR =====
         Rectangle {
             Layout.fillWidth: true
             height: 22
             color: "#f0f0f0"
-            border.color: "#d0d0d0"
-            border.width: 1
 
             Text {
                 anchors.left: parent.left
                 anchors.leftMargin: 8
                 anchors.verticalCenter: parent.verticalCenter
                 text: activeJsonPath
-                color: "#000000"
-                font.family: "Consolas", "Monospace"
                 font.pixelSize: 12
             }
         }
 
-        // ================= DADROIT CLASSIC METRICS FOOTER =================
+        // ===== FOOTER =====
         Rectangle {
             Layout.fillWidth: true
             height: 22
-            color: "#f0f0f0"
+            color: "#eaeaea"
 
             RowLayout {
                 anchors.fill: parent
-                spacing: 0
 
-                // Indicator Block 1: Format Mode
-                Rectangle {
+                Text {
+                    text: "JSON"
                     Layout.preferredWidth: 60
-                    Layout.fillHeight: true
-                    color: "transparent"
-                    border.color: "#d0d0d0"
-                    Text {
-                        anchors.centerIn: parent
-                        text: "JSON"
-                        font.bold: true
-                        font.pixelSize: 11
-                        color: "#333333"
-                    }
+                    horizontalAlignment: Text.AlignHCenter
                 }
 
-                // Indicator Block 2: File Size String Monitor
-                Rectangle {
-                    Layout.preferredWidth: 160
-                    Layout.fillHeight: true
-                    color: "transparent"
-                    border.color: "#d0d0d0"
-                    Text {
-                        anchors.left: parent.left
-                        anchors.leftMargin: 6
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: fileSizeString
-                        font.pixelSize: 11
-                        color: "#333333"
-                    }
+                Text {
+                    text: fileSizeString
+                    Layout.preferredWidth: 180
                 }
 
-                // Middle Spacer Core
-                Item {
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                }
+                Item { Layout.fillWidth: true }
 
-                // Indicator Block 3: Benchmark Execution Performance Speed Clock
-                Rectangle {
+                Text {
+                    text: loadTimeString
                     Layout.preferredWidth: 140
-                    Layout.fillHeight: true
-                    color: "transparent"
-                    border.color: "#d0d0d0"
-                    Text {
-                        anchors.left: parent.left
-                        anchors.leftMargin: 6
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: loadTimeString
-                        font.pixelSize: 11
-                        color: "#333333"
-                    }
                 }
             }
         }

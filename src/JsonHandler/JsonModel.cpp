@@ -5,10 +5,11 @@
 #include <QStringList>
 #include <vector>
 
-JsonModel::JsonModel(QObject *parent)
-    : QAbstractListModel(parent), m_offset(0) {}
+#include "Parser/JsonParserEngine.hpp"
 
-// ---------------- DATA ----------------
+JsonModel::JsonModel(std::shared_ptr<JsonParserEngine> engine, QObject *parent)
+    : QAbstractListModel(parent), m_engine(std::move(engine)) {
+} // ---------------- DATA ----------------
 int JsonModel::rowCount(const QModelIndex &parent) const {
   // For flat list or dynamic table representations inside TreeView structures
   if (parent.isValid())
@@ -58,25 +59,49 @@ void JsonModel::clear() {
 // ---------------- EVENT SLOT HANDLERS ----------------
 
 // Called when the file background indexing completes
-// void JsonModel::onFileIndexed(int totalItems) {
-//   beginResetModel();
-//
-//   m_rows.clear(); // Clear old data
-//
-//   // Initialize only the root level rows [0], [1], [2]...
-//   m_rows.reserve(totalItems);
-//   for (int i = 0; i < totalItems; ++i) {
-//     ModelRow rootRow;
-//     rootRow.displayLabel = QString("[%1] {...}").arg(i);
-//     rootRow.rootIndex = i;
-//     rootRow.rawSliceText = "";  // Top level, fetches directly via index
-//     rootRow.hasChildren = true; // Can be expanded on the fly
-//
-//     m_rows.push_back(rootRow);
-//   }
-//
-//   endResetModel();
-// }
+void JsonModel::onFileIndexed(const std::vector<JsonNode> &nodes) {
+  beginResetModel();
+
+  m_rows.clear();
+  m_rows.reserve(nodes.size());
+
+  for (const auto &node : nodes) {
+    ModelRow row;
+
+    auto keyView = m_engine->key(node);
+    QString key =
+        QString::fromUtf8(keyView.data(), static_cast<int>(keyView.size()));
+
+    row.displayLabel = key;
+
+    switch (node.type) {
+    case JsonNode::Type::Object:
+      row.displayLabel += " : {...}";
+      break;
+
+    case JsonNode::Type::Array:
+      row.displayLabel += " : [...]";
+      break;
+
+    case JsonNode::Type::Value: {
+      auto valueView = m_engine->value(node);
+      row.displayLabel +=
+          " : " + QString::fromUtf8(valueView.data(),
+                                    static_cast<int>(valueView.size()));
+      break;
+    }
+    }
+
+    row.rootIndex = -1;
+    row.rawSliceText = "";
+    row.depth = node.depth;
+    row.hasChildren = node.type != JsonNode::Type::Value;
+
+    m_rows.push_back(std::move(row));
+  }
+
+  endResetModel();
+}
 
 void JsonModel::onAddRow(int targetVisualRow, const QString &label,
                          const QString &rawSliceText, bool hasChildren,
@@ -135,32 +160,4 @@ void JsonModel::onCollapseRow(int visualRowIndex, int rootIndex,
   m_rows.erase(m_rows.begin() + firstRemove, m_rows.begin() + lastRemove + 1);
 
   endRemoveRows();
-}
-
-void JsonModel::onFileIndexed(const std::vector<DiscoveredChild> &children) {
-  qDebug() << "🔥 onFileIndexed CALLED. children =" << children.size();
-  beginResetModel();
-
-  m_rows.clear();
-  m_rows.reserve(children.size());
-
-  for (const auto &child : children) {
-    ModelRow row;
-
-    if (!child.key.empty())
-      row.displayLabel = QString::fromUtf8(child.key.data(), child.key.size());
-    else
-      row.displayLabel = QString("[%1]").arg(child.arrayIndex);
-
-    row.rawSliceText =
-        QString::fromUtf8(child.value.data(), child.value.size());
-
-    row.hasChildren = child.type != OnTheFlyType::Value;
-    row.depth = 0;
-    row.rootIndex = child.arrayIndex;
-
-    m_rows.push_back(std::move(row));
-  }
-
-  endResetModel();
 }

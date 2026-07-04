@@ -9,7 +9,8 @@ class JsonModel : public QAbstractListModel {
   Q_OBJECT
 
 public:
-  explicit JsonModel(QObject *parent = nullptr);
+  explicit JsonModel(std::shared_ptr<JsonParserEngine> engine,
+                     QObject *parent = nullptr);
   struct ModelRow {
     QString displayLabel; // The string seen in QML (e.g., "metadata : {...}"
                           // or "id : Z8515")
@@ -39,17 +40,18 @@ public:
   void clear();
 
 public slots:
+  void onFileIndexed(const std::vector<JsonNode> &children);
+
   void onAddRow(int targetVisualRow, const QString &label,
                 const QString &rawSliceText, bool hasChildren, int depth);
 
   void onCollapseRow(int visualRowIndex, int rootIndex,
                      const QString &cachedSubSlice, int currentDepth);
 
-  void onFileIndexed(const std::vector<DiscoveredChild> &children);
-
 private:
   std::vector<uint64_t> m_fullData;
   int m_offset = 0;
 
+  std::shared_ptr<JsonParserEngine> m_engine;
   static constexpr int WINDOW_SIZE = 1000;
 };

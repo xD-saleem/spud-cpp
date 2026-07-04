@@ -21,17 +21,17 @@ int main(int argc, char *argv[]) {
   QQmlApplicationEngine engine;
 
   auto jsonService = std::make_shared<JsonParserEngine>();
-  auto m = std::make_unique<JsonModel>();
+  auto m = std::make_unique<JsonModel>(jsonService);
 
   JsonHandler jsonHandler(jsonService);
 
-  qRegisterMetaType<std::vector<uint64_t>>("std::vector<uint64_t>");
-
-  QObject::connect(&jsonHandler, &JsonHandler::addRow, m.get(),
-                   &JsonModel::onAddRow);
+  qRegisterMetaType<std::vector<JsonNode>>("std::vector<JsonNode>");
 
   QObject::connect(&jsonHandler, &JsonHandler::fileIndexed, m.get(),
                    &JsonModel::onFileIndexed);
+
+  QObject::connect(&jsonHandler, &JsonHandler::addRow, m.get(),
+                   &JsonModel::onAddRow);
 
   QObject::connect(&jsonHandler, &JsonHandler::collapseRow, m.get(),
                    &JsonModel::onCollapseRow);

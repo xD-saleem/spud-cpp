@@ -50,7 +50,7 @@ private:
 signals:
   void addRow(int targetVisualRow, const QString &label,
               const QString &rawSliceText, bool hasChildren, int depth);
-  void fileIndexed(const std::vector<DiscoveredChild> &children);
+  void fileIndexed(const std::vector<JsonNode> &children);
 
   void collapseRow(int visualRowIndex, int rootIndex,
                    const QString &cachedSubSlice, int currentDepth);

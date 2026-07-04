@@ -3,7 +3,6 @@
 #include <QDebug>
 #include <QtConcurrent>
 #include <cstdint>
-#include <exception>
 #include <iostream>
 #include <memory>
 #include <string>
@@ -28,19 +27,17 @@ void JsonHandler::init(const std::string &filename) {
     return;
   }
 
-  std::string_view root(m_jsonService->m_data, m_jsonService->m_fileSize);
+  auto rootNodes = m_jsonService->discoverRoots();
 
-  auto rootChildren = m_jsonService->discoverChildren(root);
+  std::cout << "Found " << rootNodes.size() << '\n';
 
-  std::cout << "Found " << rootChildren.size() << '\n';
-
-  for (const auto &c : rootChildren) {
-    std::cout << "key = " << c.key << " type = " << static_cast<int>(c.type)
-              << '\n';
+  for (const auto &node : rootNodes) {
+    std::cout << "start=" << node.start << " end=" << node.end
+              << " depth=" << node.depth
+              << " type=" << static_cast<int>(node.type) << '\n';
   }
 
-  emit fileIndexed(rootChildren);
-  m_jsonService->setRoot(std::move(rootChildren));
+  emit fileIndexed(rootNodes);
 }
 
 void JsonHandler::loadJson(const QUrl &fileUrl) {
@@ -52,14 +49,7 @@ void JsonHandler::loadJson(const QUrl &fileUrl) {
   // Run the indexer task inside the global thread pool
   QtConcurrent::run([this, filename]() {
     this->init(filename);
-  }).then([this]() {
-    // int totalItems = 0;
-    // if (m_jsonService) {
-    //   totalItems = static_cast<int>(m_jsonService->getObjectCount());
-    // }
-
-    // std::cout << totalItems << "\n";
-  });
+  }).then([this]() {});
 }
 
 void JsonHandler::loadSelectedJson(const QString &numberStr) {

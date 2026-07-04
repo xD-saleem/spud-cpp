@@ -1,42 +1,20 @@
-#ifndef DADROIT_PARSER_ENGINE_HPP
-#define DADROIT_PARSER_ENGINE_HPP
+#ifndef JSON_PARSER_ENGINE_HPP
+#define JSON_PARSER_ENGINE_HPP
 
 #include <cstdint>
-#include <mutex>
 #include <string>
-#include <string_view>
 #include <vector>
 
-// Compact structure to track the exact bounding box coordinates of depth-1
-// objects
-struct JsonSliceBounds {
-  uint64_t
-      start_offset;    // Absolute byte address position in the mmap file buffer
-  uint64_t end_offset; // Ending brace absolute byte position
-};
+struct JsonNode {
+  uint32_t start; // First byte of the value
+  uint32_t end;   // Last byte of the value
 
-enum class OnTheFlyType { Object, Array, Value };
+  uint32_t keyStart; // First character of key
+  uint32_t keyEnd;   // Last character of key
 
-struct InitialSlice {
-  uint64_t start_offset;
-  uint64_t end_offset;
-};
+  uint16_t depth;
 
-struct DiscoveredChild {
-  std::string_view key;
-  std::string_view value;
-  OnTheFlyType type;
-  int arrayIndex;
-};
-enum class JsonType { Object, Array, Primitive };
-
-struct IndexNode {
-  uint64_t start_offset;
-  uint64_t end_offset;
-  std::string_view key_name; // Empty if it's an array element
-  JsonType type;
-  std::vector<size_t> child_indices; // References to children in a flat pool
-  std::string_view displayLabel;
+  enum class Type : uint8_t { Object, Array, Value } type;
 };
 
 class JsonParserEngine {
@@ -44,33 +22,31 @@ public:
   JsonParserEngine() = default;
   ~JsonParserEngine();
 
-  std::vector<DiscoveredChild> m_root;
+  const char *m_data = nullptr;
 
-  // Core lifecycle methods
+  // Methods
   bool loadFile(const std::string &filePath);
   void closeFile();
+  uint64_t getFileSize() const;
+  std::vector<JsonNode> discoverRoots();
 
-  // Accessors for QML handler
-  size_t getObjectCount() const;
-  std::string_view getJsonSlice(size_t index) const;
+  std::string_view key(const JsonNode &node) const;
+  std::string_view value(const JsonNode &node) const;
 
-  uint64_t getFileSize() const { return m_fileSize; }
-  void createIndexAndParse();
+  std::vector<JsonNode> discoverChildren(const JsonNode &node);
+  std::vector<JsonNode> discoverChildren(uint32_t begin, uint32_t end,
+                                         uint16_t childDepth) const;
 
-  void setRoot(std::vector<DiscoveredChild> &&root);
+  std::vector<JsonNode> expandNode(const JsonNode &parent) const;
 
-  std::vector<DiscoveredChild> createIndexAndParse(std::string_view jsonSlice);
-  std::vector<uint64_t> find_keyword_offsets(std::string keyword);
-
-  std::vector<DiscoveredChild> discoverChildren(std::string_view jsonSlice);
-  uint64_t m_fileSize = 0;
-
-  std::string m_filePath;
-  const char *m_data =
-      nullptr; // Points directly to the virtual OS mmap memory buffer
-               // Master flat lookup array. Takes up almost no physical RAM.
+  // TODO put this in c++
+  const char *data() const noexcept { return m_data; }
 
 private:
+  uint64_t m_fileSize = 0;
+  std::string m_filePath;
+
+  int m_fd = -1;
 };
 
-#endif // DADROIT_PARSER_ENGINE_HPP
+#endif
