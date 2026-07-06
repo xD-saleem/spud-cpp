@@ -108,14 +108,17 @@ ApplicationWindow {
 
                         // EXPAND ICON
                         Text {
-                            id: icon
-                            width: 18
-                            text: model.hasChildren ? "⊞" : ""
-                            color: "#555"
-                            font.pixelSize: 14
-                            horizontalAlignment: Text.AlignHCenter
-                        }
+                          id: icon
+                          width: 18
 
+                          text: model.hasChildren
+                                ? (model.expanded ? "⊟" : "⊞")
+                                : ""
+
+                          color: "#555"
+                          font.pixelSize: 14
+                          horizontalAlignment: Text.AlignHCenter
+                        }
                         // LABEL
                         Text {
                             Layout.fillWidth: true
@@ -143,24 +146,19 @@ ApplicationWindow {
                         }
                     }
 
-                    // EXPAND CLICK AREA (LEFT ICON ONLY)
-                    MouseArea {
-                        anchors.left: parent.left
-                        width: 40
-                        height: parent.height
-                        enabled: model.hasChildren
+                    // EXPAND CLICK AREA 
+                  MouseArea {
+                    anchors.fill: parent
+                    enabled: model.hasChildren
 
-                        onClicked: {
-                            console.log("Expand:", model.displayLabel)
-
-                            jsonHandler.expandJsonNode(
-                                index,
-                                model.rootIndex,
-                                model.rawSliceText,
-                                model.depth
-                            )
+                    onClicked: {
+                        if (model.expanded) {
+                            jsonHandler.collapseJsonNode(index)
+                        } else {
+                            jsonHandler.expandJsonNode(index)
                         }
                     }
+                  }
                 }
             }
         }

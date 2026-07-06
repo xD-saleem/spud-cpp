@@ -68,3 +68,7 @@ void JsonHandler::find(const QString &key) {
 void JsonHandler::expandJsonNode(int visualRowIndex) {
   emit expandRequested(visualRowIndex);
 }
+
+void JsonHandler::collapseJsonNode(int visualRowIndex) {
+  emit collapseRow(visualRowIndex);
+}

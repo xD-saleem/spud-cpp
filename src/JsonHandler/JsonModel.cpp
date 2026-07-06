@@ -8,8 +8,8 @@
 #include "Parser/JsonParserEngine.hpp"
 
 JsonModel::JsonModel(std::shared_ptr<JsonParserEngine> engine, QObject *parent)
-    : QAbstractListModel(parent), m_engine(std::move(engine)) {
-} // ---------------- DATA ----------------
+    : QAbstractListModel(parent), m_engine(std::move(engine)) {}
+// ---------------- DATA ----------------
 int JsonModel::rowCount(const QModelIndex &parent) const {
   // For flat list or dynamic table representations inside TreeView structures
   if (parent.isValid())
@@ -35,6 +35,9 @@ QVariant JsonModel::data(const QModelIndex &index, int role) const {
   case DepthRole:
     return row.depth;
 
+  case ExpandedRole:
+    return row.expanded;
+
   default:
     return {};
   }
@@ -43,7 +46,9 @@ QVariant JsonModel::data(const QModelIndex &index, int role) const {
 QHash<int, QByteArray> JsonModel::roleNames() const {
   return {{DisplayLabelRole, "displayLabel"},
           {HasChildrenRole, "hasChildren"},
-          {DepthRole, "depth"}};
+          {DepthRole, "depth"}
+
+  };
 }
 
 void JsonModel::clear() {
@@ -65,34 +70,11 @@ void JsonModel::onFileIndexed(const std::vector<JsonNode> &nodes) {
     ModelRow row;
 
     row.node = node;
-
-    auto keyView = m_engine->key(node);
-    QString key =
-        QString::fromUtf8(keyView.data(), static_cast<int>(keyView.size()));
-
     row.displayLabel = buildLabel(node);
-
-    switch (node.type) {
-    case JsonNode::Type::Object:
-      row.displayLabel += " : {...}";
-      break;
-
-    case JsonNode::Type::Array:
-      row.displayLabel += " : [...]";
-      break;
-
-    case JsonNode::Type::Value: {
-      auto valueView = m_engine->value(node);
-      row.displayLabel +=
-          " : " + QString::fromUtf8(valueView.data(),
-                                    static_cast<int>(valueView.size()));
-      break;
-    }
-    }
-
     row.rawSliceText = "";
     row.depth = node.depth;
     row.hasChildren = node.type != JsonNode::Type::Value;
+    row.expanded = false;
 
     m_rows.push_back(std::move(row));
   }
@@ -160,4 +142,25 @@ void JsonModel::onAddRow(int targetVisualRow, const QString &label,
   m_rows.insert(m_rows.begin() + insertionIndex, std::move(row));
 
   endInsertRows();
+}
+
+void JsonModel::onCollapseRow(int row) {
+  if (row < 0 || row >= static_cast<int>(m_rows.size()))
+    return;
+
+  int parentDepth = m_rows[row].depth;
+  int first = row + 1;
+  int last = first;
+
+  while (last < static_cast<int>(m_rows.size()) &&
+         m_rows[last].depth > parentDepth) {
+    ++last;
+  }
+
+  if (last == first)
+    return;
+
+  beginRemoveRows(QModelIndex(), first, last - 1);
+  m_rows.erase(m_rows.begin() + first, m_rows.begin() + last);
+  endRemoveRows();
 }

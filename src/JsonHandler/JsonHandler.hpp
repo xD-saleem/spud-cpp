@@ -33,7 +33,7 @@ public:
 
   Q_INVOKABLE void find(const QString &name);
   Q_INVOKABLE void expandJsonNode(int visualRowIndex);
-  // Q_INVOKABLE void collapseJsonNode(int visualRowIndex);
+  Q_INVOKABLE void collapseJsonNode(int visualRowIndex);
 
 private:
   std::shared_ptr<JsonParserEngine> m_jsonService;
