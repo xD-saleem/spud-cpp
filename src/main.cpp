@@ -30,11 +30,14 @@ int main(int argc, char *argv[]) {
   QObject::connect(&jsonHandler, &JsonHandler::fileIndexed, m.get(),
                    &JsonModel::onFileIndexed);
 
-  QObject::connect(&jsonHandler, &JsonHandler::addRow, m.get(),
-                   &JsonModel::onAddRow);
+  QObject::connect(&jsonHandler, &JsonHandler::expandRequested, m.get(),
+                   &JsonModel::expandRow);
 
-  QObject::connect(&jsonHandler, &JsonHandler::collapseRow, m.get(),
-                   &JsonModel::onCollapseRow);
+  // QObject::connect(&jsonHandler, &JsonHandler::addRow, m.get(),
+  //                  &JsonModel::onAddRow);
+
+  // QObject::connect(&jsonHandler, &JsonHandler::collapseRow, m.get(),
+  // &JsonModel::onCollapseRow);
 
   engine.rootContext()->setContextProperty("jsonHandler", &jsonHandler);
   engine.rootContext()->setContextProperty("jsonModel", m.get());

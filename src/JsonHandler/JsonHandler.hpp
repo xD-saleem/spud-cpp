@@ -30,14 +30,10 @@ public:
   // Callable from QML
   Q_INVOKABLE void loadJson(const QUrl &fileUrl);
   Q_INVOKABLE void loadSelectedJson(const QString &name);
-  Q_INVOKABLE void find(const QString &name);
-  Q_INVOKABLE void expandJsonNode(int visualRowIndex, int rootIndex,
-                                  const QString &cachedSubSlice = "",
-                                  int currentDepth = 0);
 
-  Q_INVOKABLE void collapseJsonNode(int visualRowIndex, int rootIndex,
-                                    const QString &cachedSubSlice = "",
-                                    int currentDepth = 0);
+  Q_INVOKABLE void find(const QString &name);
+  Q_INVOKABLE void expandJsonNode(int visualRowIndex);
+  // Q_INVOKABLE void collapseJsonNode(int visualRowIndex);
 
 private:
   std::shared_ptr<JsonParserEngine> m_jsonService;
@@ -48,12 +44,9 @@ private:
   void emitResult();
 
 signals:
-  void addRow(int targetVisualRow, const QString &label,
-              const QString &rawSliceText, bool hasChildren, int depth);
   void fileIndexed(const std::vector<JsonNode> &children);
-
-  void collapseRow(int visualRowIndex, int rootIndex,
-                   const QString &cachedSubSlice, int currentDepth);
+  void expandRequested(int visualRowIndex);
+  void collapseRow(int visualRowIndex);
 };
 
 #endif // JSON_HANDLER_HPP
