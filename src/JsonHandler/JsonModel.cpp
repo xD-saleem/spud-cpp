@@ -44,10 +44,11 @@ QVariant JsonModel::data(const QModelIndex &index, int role) const {
 }
 
 QHash<int, QByteArray> JsonModel::roleNames() const {
-  return {{DisplayLabelRole, "displayLabel"},
-          {HasChildrenRole, "hasChildren"},
-          {DepthRole, "depth"}
-
+  return {
+      {DisplayLabelRole, "displayLabel"},
+      {HasChildrenRole, "hasChildren"},
+      {DepthRole, "depth"},
+      {ExpandedRole, "expanded"},
   };
 }
 
@@ -86,14 +87,22 @@ void JsonModel::expandRow(int visualRow) {
   if (visualRow < 0 || visualRow >= static_cast<int>(m_rows.size()))
     return;
 
+  if (m_rows[visualRow].expanded)
+    return;
+
   const JsonNode node = m_rows[visualRow].node;
   auto children = m_engine->expandNode(node);
+
+  if (children.empty())
+    return;
+
+  m_rows[visualRow].expanded = true;
+  emit dataChanged(index(visualRow), index(visualRow), {ExpandedRole});
 
   int insertRow = visualRow;
 
   for (const auto &child : children) {
-    QString label = buildLabel(child);
-    onAddRow(insertRow, label, child);
+    onAddRow(insertRow, buildLabel(child), child);
     ++insertRow;
   }
 }
@@ -144,12 +153,10 @@ void JsonModel::onAddRow(int targetVisualRow, const QString &label,
   endInsertRows();
 }
 
-void JsonModel::onCollapseRow(int row) {
-  if (row < 0 || row >= static_cast<int>(m_rows.size()))
-    return;
+void JsonModel::onCollapseRow(int visualRowIndex) {
+  const int parentDepth = m_rows[visualRowIndex].depth;
 
-  int parentDepth = m_rows[row].depth;
-  int first = row + 1;
+  int first = visualRowIndex + 1;
   int last = first;
 
   while (last < static_cast<int>(m_rows.size()) &&
@@ -160,7 +167,14 @@ void JsonModel::onCollapseRow(int row) {
   if (last == first)
     return;
 
+  m_rows[visualRowIndex].expanded = false;
+
+  emit dataChanged(index(visualRowIndex), index(visualRowIndex),
+                   {ExpandedRole});
+
   beginRemoveRows(QModelIndex(), first, last - 1);
+
   m_rows.erase(m_rows.begin() + first, m_rows.begin() + last);
+
   endRemoveRows();
 }
