@@ -67,7 +67,7 @@ jobs:
         # shell: bash
 
       - name: Build
-        run: make
+        run: make buildRelease
 
       - name: Test
         run: make test
