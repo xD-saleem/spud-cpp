@@ -26,14 +26,14 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v6
 
       # Linux deps
       - name: Install system dependencies (Linux)
         if: runner.os == 'Linux'
         run: |
           sudo apt update
-          sudo apt install -y autoconf autoconf-archive automake libtool ninja-build
+          sudo apt install -y ninja-build build-essential cmake g++
 
       # macOS deps
       - name: Install system dependencies (macOS)
