@@ -57,7 +57,7 @@ jobs:
           revision: master
           github-binarycache: true
 
-      - name: Configure Build
+        # - name: Configure Build
         # run: |
         #   cmake -B build -S . ^
         #     -G Ninja ^
