@@ -33,7 +33,14 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt update
-          sudo apt install -y ninja-build build-essential cmake g++
+          sudo apt install -y \
+            ninja-build \
+            build-essential \
+            cmake \
+            g++ \
+            qt6-base-dev \
+            qt6-tools-dev \
+            qt6-tools-dev-tools
 
       # macOS deps
       - name: Install system dependencies (macOS)
@@ -48,11 +55,6 @@ jobs:
 
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Install system dependencies
-        run: |
-          sudo apt update
-          sudo apt install -y ninja-build build-essential cmake g++
 
       - name: Setup vcpkg
         run: |
