@@ -76,8 +76,8 @@ jobs:
             -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" \
             -DVCPKG_TARGET_TRIPLET=${{ matrix.config.vcpkg_triplet }}
 
-      # - name: Build
-      #   run: cmake --build build --config Release
+      - name: Build
+        run: cmake --build build --config Release
 
       - name: Test
         run: ctest --test-dir build --output-on-failure
