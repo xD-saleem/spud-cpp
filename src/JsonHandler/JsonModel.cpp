@@ -14,7 +14,6 @@ int JsonModel::rowCount(const QModelIndex &parent) const {
   // For flat list or dynamic table representations inside TreeView structures
   if (parent.isValid())
     return 0;
-  qDebug() << "rowCount =" << m_rows.size();
 
   return static_cast<int>(m_rows.size());
 }
