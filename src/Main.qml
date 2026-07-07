@@ -151,7 +151,6 @@ ApplicationWindow {
                     anchors.fill: parent
                     enabled: model.hasChildren
                     onClicked: {
-                        console.log({modelExpanded: model.expanded});
                         if (model.expanded) {
                             jsonHandler.collapseJsonNode(index)
                         } else {
