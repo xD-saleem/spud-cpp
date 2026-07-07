@@ -108,10 +108,14 @@ void JsonModel::expandRow(int visualRow) {
 }
 
 QString JsonModel::buildLabel(const JsonNode &node) const {
-  auto keyView = m_engine->key(node);
+  QString label;
 
-  QString label =
-      QString::fromUtf8(keyView.data(), static_cast<int>(keyView.size()));
+  if (node.arrayIndex >= 0) {
+    label = QString("[%1]").arg(node.arrayIndex);
+  } else {
+    auto keyView = m_engine->key(node);
+    label = QString::fromUtf8(keyView.data(), static_cast<int>(keyView.size()));
+  }
 
   switch (node.type) {
   case JsonNode::Type::Object:

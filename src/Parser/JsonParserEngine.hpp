@@ -34,7 +34,6 @@ public:
   std::string_view key(const JsonNode &node) const;
   std::string_view value(const JsonNode &node) const;
 
-  std::vector<JsonNode> discoverChildren(const JsonNode &node);
   std::vector<JsonNode> discoverChildren(uint32_t begin, uint32_t end,
                                          uint16_t childDepth) const;
 

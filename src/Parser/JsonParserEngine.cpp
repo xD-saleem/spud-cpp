@@ -114,6 +114,9 @@ JsonParserEngine::discoverChildren(uint32_t begin, uint32_t end,
 
   char root = m_data[begin];
 
+  const bool parentIsArray = root == '[';
+  int32_t arrayIndex = 0;
+
   if (root != '{' && root != '[')
     return out;
 
@@ -200,6 +203,7 @@ JsonParserEngine::discoverChildren(uint32_t begin, uint32_t end,
         node.keyStart = parentIsObject ? keyStart : 0;
         node.keyEnd = parentIsObject ? keyEnd : 0;
         node.depth = childDepth;
+        node.arrayIndex = parentIsArray ? arrayIndex++ : -1;
 
         if (m_data[valueStart] == '{')
           node.type = JsonNode::Type::Object;
@@ -208,7 +212,7 @@ JsonParserEngine::discoverChildren(uint32_t begin, uint32_t end,
         else
           node.type = JsonNode::Type::Value;
 
-        out.push_back(node);
+        out.push_back(std::move(node));
 
         haveValueStart = false;
         keyStart = keyEnd = 0;
@@ -235,10 +239,10 @@ JsonParserEngine::discoverChildren(uint32_t begin, uint32_t end,
       node.keyStart = parentIsObject ? keyStart : 0;
       node.keyEnd = parentIsObject ? keyEnd : 0;
       node.depth = childDepth;
+      node.arrayIndex = parentIsArray ? arrayIndex++ : -1;
       node.type = JsonNode::Type::Value;
 
-      out.push_back(node);
-
+      out.push_back(std::move(node));
       haveValueStart = false;
       keyStart = keyEnd = 0;
     }
