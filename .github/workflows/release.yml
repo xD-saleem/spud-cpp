@@ -57,18 +57,24 @@ jobs:
           revision: master
           github-binarycache: true
 
-        # - name: Configure Build
-        # run: |
-        #   cmake -B build -S . ^
-        #     -G Ninja ^
-        #     -DCMAKE_TOOLCHAIN_FILE=${{ env.VCPKG_ROOT }}/scripts/buildsystems/vcpkg.cmake ^
-        #     -DCMAKE_CXX_COMPILER_LAUNCHER=ccache ^
-        #     -DCMAKE_EXPORT_COMPILE_COMMANDS=1
-        # shell: bash
+      - name: Debug tools
+        run: |
+          which ninja
+          ninja --version
+          which g++
+          g++ --version
+          cmake --version
+          echo "VCPKG_ROOT=$VCPKG_ROOT"
+
+      - name: Configure
+        run: |
+          cmake -B build -S . \
+            -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_TOOLCHAIN_FILE=${{ env.VCPKG_ROOT }}/scripts/buildsystems/vcpkg.cmake
 
       - name: Build
-        run: make buildRelease
+        run: cmake --build build --config Release
 
       - name: Test
-        run: make test
-
+        run: ctest --test-dir build --output-on-failure
