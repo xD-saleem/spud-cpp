@@ -1,12 +1,11 @@
 #include "JsonParserEngine.hpp"
 
-#include <iostream>
-
-// Platform-specific Unix/Linux mmap system headers
 #include <fcntl.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
 #include <unistd.h>
+
+#include <iostream>
 
 JsonParserEngine::~JsonParserEngine() { closeFile(); }
 
@@ -87,21 +86,6 @@ JsonParserEngine::expandNode(const JsonNode &parent) const {
     return {};
 
   return discoverChildren(parent.start, parent.end, parent.depth + 1);
-}
-
-std::string_view JsonParserEngine::key(const JsonNode &node) const {
-  if (!m_data || node.keyEnd < node.keyStart)
-    return {};
-
-  return {m_data + node.keyStart,
-          static_cast<size_t>(node.keyEnd - node.keyStart + 1)};
-}
-
-std::string_view JsonParserEngine::value(const JsonNode &node) const {
-  if (!m_data || node.end < node.start)
-    return {};
-
-  return {m_data + node.start, static_cast<size_t>(node.end - node.start + 1)};
 }
 
 std::vector<JsonNode>
@@ -249,4 +233,19 @@ JsonParserEngine::discoverChildren(uint32_t begin, uint32_t end,
   }
 
   return out;
+}
+
+std::string_view JsonParserEngine::key(const JsonNode &node) const {
+  if (!m_data || node.keyEnd < node.keyStart)
+    return {};
+
+  return {m_data + node.keyStart,
+          static_cast<size_t>(node.keyEnd - node.keyStart + 1)};
+}
+
+std::string_view JsonParserEngine::value(const JsonNode &node) const {
+  if (!m_data || node.end < node.start)
+    return {};
+
+  return {m_data + node.start, static_cast<size_t>(node.end - node.start + 1)};
 }
