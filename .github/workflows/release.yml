@@ -68,3 +68,6 @@ jobs:
       - name: Build
         run: cmake --build build --parallel
 
+      - name: Test
+        run: make test
+
