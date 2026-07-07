@@ -13,6 +13,7 @@ struct JsonNode {
   uint32_t keyEnd;   // Last character of key
 
   uint16_t depth;
+  int32_t arrayIndex = -1;
 
   enum class Type : uint8_t { Object, Array, Value } type;
 };
