@@ -11,229 +11,242 @@
 JsonParserEngine::~JsonParserEngine() { closeFile(); }
 
 bool JsonParserEngine::loadFile(const std::string &filePath) {
-  closeFile(); // Safety clear if another file was already open
+  closeFile();
+
   m_filePath = filePath;
 
-  // 1. Open the file via file descriptor
-  int fd = open(m_filePath.c_str(), O_RDONLY);
-  if (fd < 0) {
-    std::cerr << "JsonEngine Error: Failed to open file: " << m_filePath
-              << "\n";
+  m_fd = open(m_filePath.c_str(), O_RDONLY);
+  if (m_fd == -1) {
+    std::cerr << "JsonEngine: Failed to open file: " << m_filePath << '\n';
     return false;
   }
 
-  // 2. Fetch accurate stat size information
-  struct stat st;
-  if (fstat(fd, &st) < 0) {
-    close(fd);
-    std::cerr << "JsonEngine Error: fstat failed\n";
-    return false;
-  }
-  m_fileSize = st.st_size;
-
-  if (m_fileSize == 0) {
-    close(fd);
-    std::cerr << "JsonEngine Error: File is empty\n";
+  struct stat st{};
+  if (fstat(m_fd, &st) == -1) {
+    std::cerr << "JsonEngine: fstat failed\n";
+    close(m_fd);
+    m_fd = -1;
     return false;
   }
 
-  // 3. Establish the Virtual Memory Map layout (Zero physical RAM used
-  // initially)
-  void *mapped = mmap(NULL, m_fileSize, PROT_READ, MAP_PRIVATE, fd, 0);
-  close(fd); // descriptor can safely be closed after mmap succeeds
+  if (st.st_size == 0) {
+    std::cerr << "JsonEngine: File is empty\n";
+    close(m_fd);
+    m_fd = -1;
+    return false;
+  }
+
+  m_fileSize = static_cast<uint64_t>(st.st_size);
+
+  void *mapped = mmap(nullptr, m_fileSize, PROT_READ, MAP_PRIVATE, m_fd, 0);
 
   if (mapped == MAP_FAILED) {
-    std::cerr << "JsonEngine Error: mmap allocation failed\n";
+    std::cerr << "JsonEngine: mmap failed\n";
+    close(m_fd);
+    m_fd = -1;
+    m_fileSize = 0;
     return false;
   }
 
+  // The mapping survives after close(), so we don't need to keep the fd open.
+  close(m_fd);
+  m_fd = -1;
+
   m_data = static_cast<const char *>(mapped);
+
   return true;
 }
 
 void JsonParserEngine::closeFile() {
-  if (m_data != nullptr && m_fileSize > 0) {
+  if (m_data != nullptr) {
     munmap(const_cast<char *>(m_data), m_fileSize);
+    m_data = nullptr;
   }
-  m_data = nullptr;
+
+  if (m_fd != -1) {
+    close(m_fd);
+    m_fd = -1;
+  }
+
   m_fileSize = 0;
-  m_index.clear();
+  m_filePath.clear();
 }
 
-void JsonParserEngine::createIndexAndParse() {
-  m_index.clear();
-  m_index.reserve(1 << 16);
+uint64_t JsonParserEngine::getFileSize() const { return m_fileSize; }
 
-  bool in_string = false;
+std::vector<JsonNode> JsonParserEngine::discoverRoots() {
+  if (!m_data || m_fileSize == 0)
+    return {};
+
+  return discoverChildren(0, static_cast<uint32_t>(m_fileSize - 1), 0);
+}
+
+std::vector<JsonNode>
+JsonParserEngine::expandNode(const JsonNode &parent) const {
+  if (parent.type == JsonNode::Type::Value)
+    return {};
+
+  return discoverChildren(parent.start, parent.end, parent.depth + 1);
+}
+
+std::string_view JsonParserEngine::key(const JsonNode &node) const {
+  if (!m_data || node.keyEnd < node.keyStart)
+    return {};
+
+  return {m_data + node.keyStart,
+          static_cast<size_t>(node.keyEnd - node.keyStart + 1)};
+}
+
+std::string_view JsonParserEngine::value(const JsonNode &node) const {
+  if (!m_data || node.end < node.start)
+    return {};
+
+  return {m_data + node.start, static_cast<size_t>(node.end - node.start + 1)};
+}
+
+std::vector<JsonNode>
+JsonParserEngine::discoverChildren(uint32_t begin, uint32_t end,
+                                   uint16_t childDepth) const {
+  std::vector<JsonNode> out;
+
+  if (!m_data || begin >= end)
+    return out;
+
+  char root = m_data[begin];
+
+  const bool parentIsArray = root == '[';
+  int32_t arrayIndex = 0;
+
+  if (root != '{' && root != '[')
+    return out;
+
+  const bool parentIsObject = root == '{';
+
+  bool inString = false;
   bool escape = false;
-  int depth = 0;
-  uint64_t current_start = 0;
 
-  for (uint64_t i = 0; i < m_fileSize; ++i) {
+  int depth = 0;
+
+  uint32_t keyStart = 0;
+  uint32_t keyEnd = 0;
+
+  uint32_t valueStart = 0;
+  bool haveValueStart = false;
+
+  for (uint32_t i = begin; i <= end; ++i) {
     char c = m_data[i];
 
-    if (in_string) {
+    if (inString) {
       if (escape) {
         escape = false;
       } else if (c == '\\') {
         escape = true;
       } else if (c == '"') {
-        in_string = false;
-      }
-      continue;
-    } else if (c == '"') {
-      in_string = true;
-      continue;
-    }
+        inString = false;
 
-    if (c == '[') {
-      depth++;
-    } else if (c == ']') {
-      depth--;
-    } else if (c == '{') {
-      if (depth == 1) {
-        current_start = i;
-      }
-      depth++;
-    } else if (c == '}') {
-      depth--;
-      if (depth == 1) {
-        m_index.push_back({current_start, i});
-      }
-    }
-  }
-}
-
-std::vector<DiscoveredChild>
-JsonParserEngine::createIndexAndParse(std::string_view jsonSlice) {
-  std::vector<DiscoveredChild> children;
-  if (jsonSlice.empty())
-    return children;
-
-  children.reserve(32);
-
-  bool in_string = false;
-  bool escape = false;
-  int depth = 0;
-
-  std::string_view last_key = "";
-  size_t val_start = 0;
-  bool processing_key = false;
-
-  char root_token = jsonSlice[0];
-  char closing_token = (root_token == '{') ? '}' : ']';
-
-  for (size_t i = 0; i < jsonSlice.size(); ++i) {
-    char c = jsonSlice[i];
-
-    if (in_string) {
-      if (escape) {
-        escape = false;
-      } else if (c == '\\') {
-        escape = true;
-      } else if (c == '"') {
-        in_string = false;
-        if (depth == 1 && root_token == '{' && processing_key) {
-          last_key = jsonSlice.substr(val_start + 1, i - val_start - 1);
-          processing_key = false;
+        if (parentIsObject && depth == 1 && keyEnd == 0) {
+          keyEnd = i - 1;
         }
       }
       continue;
     }
 
     if (c == '"') {
-      in_string = true;
-      if (depth == 1 && val_start == 0) {
-        val_start = i;
-        if (root_token == '{' && last_key.empty()) {
-          processing_key = true;
-        }
+      inString = true;
+
+      if (parentIsObject && depth == 1 && !haveValueStart) {
+        keyStart = i + 1;
+        keyEnd = 0;
       }
+
+      if (!parentIsObject && depth == 1 && !haveValueStart) {
+        valueStart = i;
+        haveValueStart = true;
+      }
+
       continue;
     }
 
-    if (c == '{' || c == '[') {
-      if (depth == 1 && val_start == 0) {
-        val_start = i;
-      }
-      depth++;
-    } else if (c == '}' || c == ']') {
-      depth--;
-      if (depth == 1 && val_start != 0 && i != (jsonSlice.size() - 1)) {
-        std::string_view val_view =
-            jsonSlice.substr(val_start, (i - val_start) + 1);
-        OnTheFlyType type = (jsonSlice[val_start] == '[')
-                                ? OnTheFlyType::Array
-                                : OnTheFlyType::Object;
+    if (c == ':') {
+      if (parentIsObject && depth == 1) {
+        uint32_t j = i + 1;
 
-        children.push_back({last_key, val_view, type});
-
-        val_start = 0;
-        last_key = "";
-      }
-    } else if (c == ':') {
-      if (depth == 1 && root_token == '{') {
-        size_t look_ahead = i + 1;
-        while (look_ahead < jsonSlice.size() &&
-               (jsonSlice[look_ahead] == ' ' || jsonSlice[look_ahead] == '\t' ||
-                jsonSlice[look_ahead] == '\n' ||
-                jsonSlice[look_ahead] == '\r')) {
-          look_ahead++;
+        while (j <= end && (m_data[j] == ' ' || m_data[j] == '\n' ||
+                            m_data[j] == '\r' || m_data[j] == '\t')) {
+          ++j;
         }
 
-        if (jsonSlice[look_ahead] != '{' && jsonSlice[look_ahead] != '[' &&
-            jsonSlice[look_ahead] != '"') {
-          val_start = look_ahead;
-        }
+        valueStart = j;
+        haveValueStart = true;
       }
-    } else if (c == ',' || c == closing_token) {
-      if (depth == 1 && val_start != 0) {
-        size_t val_end = i;
-        while (val_end > val_start && (jsonSlice[val_end - 1] == ' ' ||
-                                       jsonSlice[val_end - 1] == '\t' ||
-                                       jsonSlice[val_end - 1] == '\n' ||
-                                       jsonSlice[val_end - 1] == '\r' ||
-                                       jsonSlice[val_end - 1] == ',')) {
-          val_end--;
-        }
 
-        std::string_view val_view =
-            jsonSlice.substr(val_start, val_end - val_start);
-        children.push_back({last_key, val_view, OnTheFlyType::Value});
+      continue;
+    }
 
-        val_start = 0;
-        last_key = "";
+    if ((c == '{' || c == '[')) {
+      if (!haveValueStart && depth == 1) {
+        valueStart = i;
+        haveValueStart = true;
       }
+
+      ++depth;
+      continue;
+    }
+
+    if (c == '}' || c == ']') {
+      --depth;
+
+      if (haveValueStart && depth == 1) {
+        JsonNode node;
+        node.start = valueStart;
+        node.end = i;
+        node.keyStart = parentIsObject ? keyStart : 0;
+        node.keyEnd = parentIsObject ? keyEnd : 0;
+        node.depth = childDepth;
+        node.arrayIndex = parentIsArray ? arrayIndex++ : -1;
+
+        if (m_data[valueStart] == '{')
+          node.type = JsonNode::Type::Object;
+        else if (m_data[valueStart] == '[')
+          node.type = JsonNode::Type::Array;
+        else
+          node.type = JsonNode::Type::Value;
+
+        out.push_back(std::move(node));
+
+        haveValueStart = false;
+        keyStart = keyEnd = 0;
+      }
+
+      continue;
+    }
+
+    if ((c == ',' || i == end - 1) && depth == 1 && haveValueStart) {
+      uint32_t valueEnd = i;
+
+      if (c == ',')
+        valueEnd = i - 1;
+
+      while (valueEnd > valueStart &&
+             (m_data[valueEnd] == ' ' || m_data[valueEnd] == '\n' ||
+              m_data[valueEnd] == '\r' || m_data[valueEnd] == '\t')) {
+        --valueEnd;
+      }
+
+      JsonNode node;
+      node.start = valueStart;
+      node.end = valueEnd;
+      node.keyStart = parentIsObject ? keyStart : 0;
+      node.keyEnd = parentIsObject ? keyEnd : 0;
+      node.depth = childDepth;
+      node.arrayIndex = parentIsArray ? arrayIndex++ : -1;
+      node.type = JsonNode::Type::Value;
+
+      out.push_back(std::move(node));
+      haveValueStart = false;
+      keyStart = keyEnd = 0;
     }
   }
-  return children;
-}
 
-size_t JsonParserEngine::getObjectCount() const { return m_index.size(); }
-
-std::string_view JsonParserEngine::getJsonSlice(size_t index) const {
-  if (index >= m_index.size() || m_data == nullptr) {
-    return std::string_view(); // Return empty slice on invalid bounds safely
-  }
-
-  uint64_t start = m_index[index].start_offset;
-  uint64_t end = m_index[index].end_offset;
-  uint64_t length = (end - start) + 1;
-
-  // ZERO-COPY extraction: points natively back to fast virtual mmap
-  // buffer
-  return std::string_view(m_data + start, length);
-}
-
-std::vector<uint64_t>
-JsonParserEngine::find_keyword_offsets(std::string keyword) {
-  std::vector<uint64_t> vec;
-
-  for (auto i = 0; i < m_index.size(); ++i) {
-    std::string_view json_view = getJsonSlice(i);
-    if (json_view.contains(keyword)) {
-      vec.push_back(i);
-    }
-  }
-  return vec;
+  return out;
 }
