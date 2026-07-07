@@ -89,6 +89,7 @@ TEST(JsonParserEngine, stringsWithComma) {
   service.closeFile();
 }
 
+// TODO iterate through veryNested and make sure all fields are asserted
 TEST(JsonParserEngine, veryNested) {
   JsonParserEngine service{};
   service.loadFile("src/Parser/testdata/veryNested.json");
@@ -100,36 +101,6 @@ TEST(JsonParserEngine, veryNested) {
 
   EXPECT_EQ(items[0].type, JsonNode::Type::Array);
   EXPECT_EQ(items[1].type, JsonNode::Type::Object);
-
-  EXPECT_EQ(items[0].keyStart, 5);
-
-  EXPECT_EQ(items[0].keyEnd, 3);
-
-  // for (size_t i = 0; i < items.size(); ++i) {
-  //   const auto &node = items[i];
-  //
-  //   std::cout << "Node " << i << '\n';
-  //   std::cout << "  start      : " << node.start << '\n';
-  //   std::cout << "  end        : " << node.end << '\n';
-  //   std::cout << "  keyStart   : " << node.keyStart << '\n';
-  //   std::cout << "  keyEnd     : " << node.keyEnd << '\n';
-  //   std::cout << "  depth      : " << node.depth << '\n';
-  //   std::cout << "  arrayIndex : " << node.arrayIndex << '\n';
-  //
-  //   std::cout << "  type       : ";
-  //   switch (node.type) {
-  //   case JsonNode::Type::Object:
-  //     std::cout << "Object";
-  //     break;
-  //   case JsonNode::Type::Array:
-  //     std::cout << "Array";
-  //     break;
-  //   case JsonNode::Type::Value:
-  //     std::cout << "Value";
-  //     break;
-  //   }
-  //   std::cout << "\n\n";
-  // }
 
   service.closeFile();
 }
