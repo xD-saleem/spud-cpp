@@ -46,32 +46,31 @@ jobs:
         if: runner.os == 'Windows'
         run: choco install ninja
 
-      - name: vcpkg build
-        uses: johnwason/vcpkg-action@v8.0.0
-        with:
-          pkgs: gtest
-          manifest-dir: ${{ github.workspace }}
-          token: ${{ secrets.GITHUB_TOKEN }}
-          triplet: ${{ matrix.config.vcpkg_triplet }}
-          cache-key: ${{ matrix.config.os }}
-          revision: master
-          github-binarycache: true
+      - name: Checkout
+        uses: actions/checkout@v4
 
-      - name: Debug tools
+      - name: Install system dependencies
         run: |
-          which ninja
-          ninja --version
-          which g++
-          g++ --version
-          cmake --version
-          echo "VCPKG_ROOT=$VCPKG_ROOT"
+          sudo apt update
+          sudo apt install -y ninja-build build-essential cmake g++
+
+      - name: Setup vcpkg
+        run: |
+          git clone https://github.com/microsoft/vcpkg.git "$GITHUB_WORKSPACE/vcpkg"
+          "$GITHUB_WORKSPACE/vcpkg/bootstrap-vcpkg.sh"
+          echo "VCPKG_ROOT=$GITHUB_WORKSPACE/vcpkg" >> $GITHUB_ENV
+
+      - name: Install vcpkg packages
+        run: |
+          "$VCPKG_ROOT/vcpkg" install
 
       - name: Configure
         run: |
           cmake -B build -S . \
             -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_TOOLCHAIN_FILE=${{ env.VCPKG_ROOT }}/scripts/buildsystems/vcpkg.cmake
+            -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" \
+            -DVCPKG_TARGET_TRIPLET=${{ matrix.config.vcpkg_triplet }}
 
       - name: Build
         run: cmake --build build --config Release
