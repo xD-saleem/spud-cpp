@@ -42,11 +42,17 @@ jobs:
             build-essential \
             cmake \
             g++ \
-            qt6-base-dev \
-            qt6-tools-dev \
-            qt6-tools-dev-tools \
-            qt6-declarative-dev \
-            libqt6quick6
+            # qt6-base-dev \
+            # qt6-tools-dev \
+            # qt6-tools-dev-tools \
+            # qt6-declarative-dev \
+            # libqt6quick6
+
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v3
+        with:
+          version: '6.5.0' # Ensure this is 6.5.0 or newer
 
       # macOS deps
       - name: Install system dependencies (macOS)
