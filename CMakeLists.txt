@@ -16,8 +16,11 @@ find_package(GTest CONFIG REQUIRED)
 find_package(simdjson CONFIG REQUIRED)
 find_package(Qt6 REQUIRED COMPONENTS Quick Widgets Core Gui Qml Concurrent)
 
-qt_policy(SET QTP0001 NEW)
-qt_policy(SET QTP0004 NEW)
+# qt_policy(SET QTP0001 NEW)
+# qt_policy(SET QTP0004 NEW)
+if(COMMAND qt_policy)
+    qt_policy(SET QTP0001 NEW)
+endif()
 
 # Enable testing
 enable_testing()
