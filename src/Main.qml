@@ -31,13 +31,76 @@ ApplicationWindow {
     }
 
     // ================= MENU =================
-    menuBar: MenuBar {
+    header: Column {
+    spacing: 0
+
+    MenuBar {
+        width: parent.width
+
         Menu {
             title: "File"
-            MenuItem { text: "Open"; onTriggered: fileDialog.open() }
-            MenuItem { text: "Exit"; onTriggered: Qt.quit() }
+
+            MenuItem {
+                text: "Open..."
+                onTriggered: fileDialog.open()
+            }
+
+            MenuSeparator { }
+
+            MenuItem {
+                text: "Exit"
+                onTriggered: Qt.quit()
+            }
+        }
+
+        Menu { title: "Edit" }
+        Menu { title: "View" }
+        Menu { title: "Help" }
+    }
+
+    ToolBar {
+        width: parent.width
+        height: 30
+
+        RowLayout {
+            anchors.fill: parent
+            anchors.leftMargin: 4
+            anchors.rightMargin: 4
+            spacing: 4
+
+            ToolButton {
+                text: "Aa"
+                implicitWidth: 24
+            }
+
+            ToolButton {
+                text: ".*"
+                implicitWidth: 24
+            }
+
+            TextField {
+                id: searchField
+
+                Layout.fillWidth: true
+                implicitHeight: 24
+
+                placeholderText: "Search..."
+
+                onAccepted: jsonHandler.find(text)
+            }
+
+            ToolButton {
+                text: "<"
+                implicitWidth: 24
+            }
+
+            ToolButton {
+                text: ">"
+                implicitWidth: 24
+            }
         }
     }
+}
 
     FileDialog {
         id: fileDialog
@@ -50,25 +113,6 @@ ApplicationWindow {
     ColumnLayout {
         anchors.fill: parent
         spacing: 0
-
-        // ===== TOP BAR =====
-        Rectangle {
-            Layout.fillWidth: true
-            height: 36
-            color: "#eeeeee"
-
-            RowLayout {
-                anchors.fill: parent
-                anchors.margins: 6
-
-                TextField {
-                    id: searchField
-                    Layout.fillWidth: true
-                    placeholderText: "Search..."
-                    onAccepted: jsonHandler.find(text)
-                }
-            }
-        }
 
         // ===== TREE VIEW =====
         Rectangle {
