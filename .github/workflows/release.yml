@@ -81,7 +81,7 @@ jobs:
             -DVCPKG_TARGET_TRIPLET=${{ matrix.config.vcpkg_triplet }}
 
       - name: Build
-        run: cmake --build build --config Release
+        run: cmake --build build --parallel
 
       - name: Test
-        run: ctest --test-dir build --output-on-failure
+        run: make test
