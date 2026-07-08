@@ -18,8 +18,6 @@
 
 #include "Parser/JsonParserEngine.hpp"
 
-Q_DECLARE_METATYPE(std::vector<uint64_t>)
-
 class JsonHandler : public QObject {
   Q_OBJECT
 
@@ -35,9 +33,7 @@ public:
 
 private:
   std::shared_ptr<JsonParserEngine> m_jsonService;
-
   void init(const std::string &filename);
-
   void emitResult();
 
 signals:
