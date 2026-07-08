@@ -6,6 +6,7 @@
 #include <unistd.h>
 
 #include <iostream>
+#include <string_view>
 
 JsonParserEngine::~JsonParserEngine() { closeFile(); }
 
@@ -251,6 +252,25 @@ std::string_view JsonParserEngine::value(const JsonNode &node) const {
 }
 
 std::vector<JsonNode>
-JsonParserEngine::findKeywords(const std::string &filename) const {
-  return {};
+JsonParserEngine::findKeywords(const std::string_view keyword) const {
+  // keyword > offsets > previews > click result > jump/expand later
+  std::vector<uint32_t> hits;
+
+  if (!m_data || keyword.empty())
+    return hits;
+
+  const char *begin = m_data;
+  const char *end = m_data + m_fileSize;
+
+  const char *pos = begin;
+
+  while (pos < end) {
+    pos = std::search(pos, end, keyword.begin(), keyword.end());
+
+    if (pos == end)
+      break;
+
+    hits.push_back(static_cast<uint32_t>(pos - begin));
+    ++pos;
+  }
 }
