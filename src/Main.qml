@@ -60,7 +60,7 @@ ApplicationWindow {
 
     ToolBar {
         width: parent.width
-        height: 30
+        height: 34
 
         RowLayout {
             anchors.fill: parent
@@ -70,19 +70,21 @@ ApplicationWindow {
 
             ToolButton {
                 text: "Aa"
-                implicitWidth: 24
+                implicitWidth: 40
+                implicitHeight: 24
             }
 
             ToolButton {
                 text: ".*"
-                implicitWidth: 24
+                implicitWidth: 40
+                implicitHeight: 24
             }
 
             TextField {
                 id: searchField
 
                 Layout.fillWidth: true
-                implicitHeight: 24
+                implicitHeight: 26
 
                 placeholderText: "Search..."
 
@@ -91,12 +93,15 @@ ApplicationWindow {
 
             ToolButton {
                 text: "<"
-                implicitWidth: 24
+                implicitHeight: 26
+                implicitWidth: 36
+
             }
 
             ToolButton {
                 text: ">"
-                implicitWidth: 24
+                implicitHeight: 26
+                implicitWidth: 36
             }
         }
     }
