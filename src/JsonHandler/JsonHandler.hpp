@@ -29,15 +29,12 @@ public:
 
   // Callable from QML
   Q_INVOKABLE void loadJson(const QUrl &fileUrl);
-  Q_INVOKABLE void loadSelectedJson(const QString &name);
-
   Q_INVOKABLE void find(const QString &name);
   Q_INVOKABLE void expandJsonNode(int visualRowIndex);
   Q_INVOKABLE void collapseJsonNode(int visualRowIndex);
 
 private:
   std::shared_ptr<JsonParserEngine> m_jsonService;
-  std::string m_currentSliceHolder;
 
   void init(const std::string &filename);
 

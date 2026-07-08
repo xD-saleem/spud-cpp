@@ -249,3 +249,8 @@ std::string_view JsonParserEngine::value(const JsonNode &node) const {
 
   return {m_data + node.start, static_cast<size_t>(node.end - node.start + 1)};
 }
+
+std::vector<JsonNode>
+JsonParserEngine::findKeywords(const std::string &filename) const {
+  return {};
+}

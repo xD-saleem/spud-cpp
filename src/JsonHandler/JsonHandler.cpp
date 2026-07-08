@@ -2,7 +2,6 @@
 
 #include <QDebug>
 #include <QtConcurrent>
-#include <cstdint>
 #include <iostream>
 #include <memory>
 #include <string>
@@ -39,30 +38,26 @@ void JsonHandler::loadJson(const QUrl &fileUrl) {
   qDebug() << "Launching async indexer thread for file:" << fileUrl;
 
   // Run the indexer task inside the global thread pool
-  QtConcurrent::run([this, filename]() {
-    this->init(filename);
-  }).then([this]() {});
-}
-
-void JsonHandler::loadSelectedJson(const QString &numberStr) {
-  qDebug() << "Received offset from QML:" << numberStr;
-
-  bool ok = false;
-  uint64_t start = numberStr.toULongLong(&ok);
-
-  if (!ok) {
-    std::cout << "something went wrong whilst loading json";
-    return;
-  }
+  QtConcurrent::run([this, filename]() { this->init(filename); }).then([]() {});
 }
 
 void JsonHandler::find(const QString &key) {
-  std::string stdKey = key.toStdString();
-  std::cout << stdKey << "\n";
-  // QtConcurrent::run([this, stdKey]() {
-  //   auto index = m_jsonService->find_keyword_offsets(stdKey);
-  //   std::cout << "found vec size of " << index.size() << "\n";
-  // }).then(this, [this]() { std::cout << "i am finished " << "\n"; });
+  const std::string stdKey = key.toStdString();
+  qDebug() << "Received keyword:" << stdKey;
+  auto future = QtConcurrent::run([this, stdKey]() {
+    auto results = m_jsonService->findKeywords(stdKey);
+
+    std::cout << "Found " << results.size() << " results\n";
+
+    return results;
+  });
+
+  future.then(this, [](const std::vector<JsonNode> &results) {
+    std::cout << "Finished searching\n";
+    std::cout << "Results: " << results.size() << '\n';
+
+    // emit searchFinished(results);
+  });
 }
 
 void JsonHandler::expandJsonNode(int visualRowIndex) {

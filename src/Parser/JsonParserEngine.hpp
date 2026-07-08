@@ -39,6 +39,8 @@ public:
 
   std::vector<JsonNode> expandNode(const JsonNode &parent) const;
 
+  std::vector<JsonNode> findKeywords(const std::string &filename) const;
+
   // TODO put this in c++
   const char *data() const noexcept { return m_data; }
 
