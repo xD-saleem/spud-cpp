@@ -9,9 +9,8 @@
 
 JsonModel::JsonModel(std::shared_ptr<JsonParserEngine> engine, QObject *parent)
     : QAbstractListModel(parent), m_engine(std::move(engine)) {}
-// ---------------- DATA ----------------
+
 int JsonModel::rowCount(const QModelIndex &parent) const {
-  // For flat list or dynamic table representations inside TreeView structures
   if (parent.isValid())
     return 0;
 
