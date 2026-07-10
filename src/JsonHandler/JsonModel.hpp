@@ -72,4 +72,8 @@ private:
 
   int findVisibleRowForResult(const JsonNode &result) const;
   QString buildHighlightedLabel(const ModelRow &row) const;
+
+  int findVisibleMatchRow(const JsonNode &result) const;
+  int findSmallestVisibleContainer(const JsonNode &result) const;
+  void revealAndHighlightResult(const JsonNode &result);
 };

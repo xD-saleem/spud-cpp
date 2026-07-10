@@ -193,16 +193,20 @@ void JsonModel::highlightRow(int row) {
   if (row < 0 || row >= static_cast<int>(m_rows.size()))
     return;
 
-  if (m_rows.empty())
-    return;
+  if (m_highlightedRow >= 0 &&
+      m_highlightedRow < static_cast<int>(m_rows.size()) &&
+      m_highlightedRow != row) {
+    m_rows[m_highlightedRow].searchHit = false;
 
-  for (auto &item : m_rows)
-    item.searchHit = false;
+    emit dataChanged(index(m_highlightedRow, 0), index(m_highlightedRow, 0),
+                     QList<int>{SearchHitRole, HighlightedLabelRole});
+  }
 
   m_rows[row].searchHit = true;
+  m_highlightedRow = row;
 
-  emit dataChanged(index(0, 0), index(static_cast<int>(m_rows.size()) - 1, 0),
-                   {SearchHitRole});
+  emit dataChanged(index(row, 0), index(row, 0),
+                   QList<int>{SearchHitRole, HighlightedLabelRole});
 }
 
 struct SearchResult {
@@ -250,53 +254,52 @@ void JsonModel::previousSearchResult() {
 }
 
 QString JsonModel::buildHighlightedLabel(const ModelRow &row) const {
-  const QString plainLabel = row.displayLabel;
+  const QString plain = row.displayLabel;
 
   if (!row.searchHit || m_searchKeyword.isEmpty())
-    return plainLabel.toHtmlEscaped();
+    return plain.toHtmlEscaped();
 
-  const int matchIndex =
-      plainLabel.indexOf(m_searchKeyword, 0, Qt::CaseInsensitive);
+  const int matchIndex = plain.indexOf(m_searchKeyword, 0, Qt::CaseInsensitive);
 
   if (matchIndex < 0)
-    return plainLabel.toHtmlEscaped();
+    return plain.toHtmlEscaped();
 
-  const QString before = plainLabel.left(matchIndex).toHtmlEscaped();
+  const QString before = plain.left(matchIndex).toHtmlEscaped();
 
   const QString match =
-      plainLabel.mid(matchIndex, m_searchKeyword.size()).toHtmlEscaped();
+      plain.mid(matchIndex, m_searchKeyword.size()).toHtmlEscaped();
 
   const QString after =
-      plainLabel.mid(matchIndex + m_searchKeyword.size()).toHtmlEscaped();
+      plain.mid(matchIndex + m_searchKeyword.size()).toHtmlEscaped();
 
-  return before + "<span style=\"background-color:#ffd740; color:#000000;\">" +
+  return before + "<span style=\"background-color:#ffd740;color:#000000;\">" +
          match + "</span>" + after;
 }
 
-// void JsonModel::showCurrentSearchResult() {
-//   if (m_currentSearchIndex < 0 ||
-//       m_currentSearchIndex >= static_cast<int>(m_searchRows.size()))
-//     return;
-//
-//   for (auto &row : m_rows)
-//     row.searchHit = false;
-//
-//   const int row = m_searchRows[m_currentSearchIndex];
-//
-//   if (row < 0 || row >= static_cast<int>(m_rows.size()))
-//     return;
-//
-//   m_rows[row].searchHit = true;
-//
-//   emit dataChanged(index(0, 0), index(static_cast<int>(m_rows.size()) - 1,
-//   0),
-//                    {SearchHitRole, HighlightedLabelRole});
-//
-//   emit scrollToRow(row);
-//
-//   emit searchPositionChanged(m_currentSearchIndex + 1,
-//                              static_cast<int>(m_searchRows.size()));
-// }
+void JsonModel::showCurrentSearchResult() {
+  if (m_currentSearchIndex < 0 ||
+      m_currentSearchIndex >= static_cast<int>(m_searchResults.size())) {
+    return;
+  }
+
+  // Clear the old highlighted row only.
+  if (m_highlightedRow >= 0 &&
+      m_highlightedRow < static_cast<int>(m_rows.size())) {
+    m_rows[m_highlightedRow].searchHit = false;
+
+    emit dataChanged(index(m_highlightedRow, 0), index(m_highlightedRow, 0),
+                     QList<int>{SearchHitRole, HighlightedLabelRole});
+  }
+
+  m_highlightedRow = -1;
+
+  const JsonNode &result = m_searchResults[m_currentSearchIndex];
+
+  revealAndHighlightResult(result);
+
+  emit searchPositionChanged(m_currentSearchIndex + 1,
+                             static_cast<int>(m_searchResults.size()));
+}
 
 int JsonModel::findVisibleRowForResult(const JsonNode &result) const {
   if (m_rows.empty())
@@ -363,38 +366,93 @@ void JsonModel::clearHighlightedRow() {
   m_highlightedRow = -1;
 }
 
-void JsonModel::showCurrentSearchResult() {
-  if (m_currentSearchIndex < 0 ||
-      m_currentSearchIndex >= static_cast<int>(m_searchResults.size())) {
-    return;
+int JsonModel::findVisibleMatchRow(const JsonNode &result) const {
+  int bestRow = -1;
+  uint64_t bestRange = std::numeric_limits<uint64_t>::max();
+
+  for (int row = 0; row < static_cast<int>(m_rows.size()); ++row) {
+    const ModelRow &candidate = m_rows[row];
+    const JsonNode &node = candidate.node;
+
+    const bool containsResult =
+        result.start >= node.start && result.end <= node.end;
+
+    if (!containsResult)
+      continue;
+
+    // The visible label itself must contain the searched text.
+    if (!candidate.displayLabel.contains(m_searchKeyword,
+                                         Qt::CaseInsensitive)) {
+      continue;
+    }
+
+    const uint64_t range = static_cast<uint64_t>(node.end) - node.start;
+
+    if (range < bestRange) {
+      bestRange = range;
+      bestRow = row;
+    }
   }
 
-  const int oldRow = m_highlightedRow;
+  return bestRow;
+}
 
-  if (oldRow >= 0 && oldRow < static_cast<int>(m_rows.size())) {
-    m_rows[oldRow].searchHit = false;
+int JsonModel::findSmallestVisibleContainer(const JsonNode &result) const {
+  int bestRow = -1;
+  uint64_t bestRange = std::numeric_limits<uint64_t>::max();
+
+  for (int row = 0; row < static_cast<int>(m_rows.size()); ++row) {
+    const ModelRow &candidate = m_rows[row];
+    const JsonNode &node = candidate.node;
+
+    if (!candidate.hasChildren)
+      continue;
+
+    const bool containsResult =
+        result.start >= node.start && result.end <= node.end;
+
+    if (!containsResult)
+      continue;
+
+    const uint64_t range = static_cast<uint64_t>(node.end) - node.start;
+
+    if (range < bestRange) {
+      bestRange = range;
+      bestRow = row;
+    }
   }
 
-  const JsonNode &result = m_searchResults[m_currentSearchIndex];
+  return bestRow;
+}
 
-  m_highlightedRow = findVisibleRowForResult(result);
+void JsonModel::revealAndHighlightResult(const JsonNode &result) {
+  // Prevent malformed data from causing an endless expansion loop.
+  constexpr int maximumExpansionSteps = 256;
 
-  if (m_highlightedRow >= 0) {
-    m_rows[m_highlightedRow].searchHit = true;
+  for (int step = 0; step < maximumExpansionSteps; ++step) {
+    // Is the actual text row visible now?
+    const int matchRow = findVisibleMatchRow(result);
+
+    if (matchRow >= 0) {
+      highlightRow(matchRow);
+      m_highlightedRow = matchRow;
+
+      emit scrollToRow(matchRow);
+      return;
+    }
+
+    // Find the smallest visible object/array containing the match.
+    const int containerRow = findSmallestVisibleContainer(result);
+
+    if (containerRow < 0)
+      return;
+
+    // It is already expanded but no deeper matching row was found.
+    // This usually indicates incorrect search-node boundaries.
+    if (m_rows[containerRow].expanded)
+      return;
+
+    // Synchronously inserts this container's immediate children.
+    expandRow(containerRow);
   }
-
-  if (oldRow >= 0 && oldRow < static_cast<int>(m_rows.size())) {
-    emit dataChanged(index(oldRow, 0), index(oldRow, 0),
-                     QList<int>{SearchHitRole, HighlightedLabelRole});
-  }
-
-  if (m_highlightedRow >= 0 && m_highlightedRow != oldRow) {
-    emit dataChanged(index(m_highlightedRow, 0), index(m_highlightedRow, 0),
-                     QList<int>{SearchHitRole, HighlightedLabelRole});
-
-    emit scrollToRow(m_highlightedRow);
-  }
-
-  emit searchPositionChanged(m_currentSearchIndex + 1,
-                             static_cast<int>(m_searchResults.size()));
 }
