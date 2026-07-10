@@ -39,6 +39,12 @@ int main(int argc, char *argv[]) {
   QObject::connect(&jsonHandler, &JsonHandler::searchFound, m.get(),
                    &JsonModel::onSearchResults);
 
+  QObject::connect(&jsonHandler, &JsonHandler::nextSearchRequested, m.get(),
+                   &JsonModel::nextSearchResult);
+
+  QObject::connect(&jsonHandler, &JsonHandler::previousSearchRequested, m.get(),
+                   &JsonModel::previousSearchResult);
+
   engine.rootContext()->setContextProperty("jsonHandler", &jsonHandler);
   engine.rootContext()->setContextProperty("jsonModel", m.get());
 

@@ -41,6 +41,9 @@ QVariant JsonModel::data(const QModelIndex &index, int role) const {
   case SearchHitRole:
     return row.searchHit;
 
+  case HighlightedLabelRole:
+    return buildHighlightedLabel(row);
+
   default:
     return {};
   }
@@ -51,7 +54,8 @@ QHash<int, QByteArray> JsonModel::roleNames() const {
           {HasChildrenRole, "hasChildren"},
           {DepthRole, "depth"},
           {ExpandedRole, "expanded"},
-          {SearchHitRole, "searchHit"}};
+          {SearchHitRole, "searchHit"},
+          {HighlightedLabelRole, "highlightedLabel"}};
 }
 
 void JsonModel::clear() {
@@ -201,35 +205,112 @@ void JsonModel::highlightRow(int row) {
                    {SearchHitRole});
 }
 
-void JsonModel::onSearchResults(const std::vector<JsonNode> &results) {
-  qDebug() << "Search results:" << results.size();
-  qDebug() << "Visible rows:" << m_rows.size();
+void JsonModel::onSearchResults(std::vector<JsonNode> results,
+                                const QString &keyword) {
+  m_searchResults = std::move(results);
+  m_searchRows.clear();
+  m_searchKeyword = keyword;
+  m_currentSearchIndex = -1;
 
-  if (results.empty() || m_rows.empty())
-    return;
+  for (auto &row : m_rows)
+    row.searchHit = false;
 
-  const JsonNode &result = results.front();
+  for (const JsonNode &result : m_searchResults) {
+    int bestRow = -1;
+    uint64_t smallestRange = std::numeric_limits<uint64_t>::max();
 
-  int bestRow = -1;
-  uint64_t smallestRange = std::numeric_limits<uint64_t>::max();
+    for (int row = 0; row < static_cast<int>(m_rows.size()); ++row) {
+      const JsonNode &visible = m_rows[row].node;
 
-  for (int row = 0; row < static_cast<int>(m_rows.size()); ++row) {
-    const JsonNode &visible = m_rows[row].node;
+      if (result.start >= visible.start && result.end <= visible.end) {
+        const uint64_t range =
+            static_cast<uint64_t>(visible.end) - visible.start;
 
-    // The search result lies inside this visible node.
-    if (result.start >= visible.start && result.end <= visible.end) {
-      const uint64_t range = static_cast<uint64_t>(visible.end) - visible.start;
-
-      // Prefer the deepest/smallest matching visible node.
-      if (range < smallestRange) {
-        smallestRange = range;
-        bestRow = row;
+        if (range < smallestRange) {
+          smallestRange = range;
+          bestRow = row;
+        }
       }
     }
+
+    if (bestRow >= 0)
+      m_searchRows.push_back(bestRow);
   }
 
-  qDebug() << "Best matching visible row:" << bestRow;
+  if (!m_searchRows.empty()) {
+    m_currentSearchIndex = 0;
+    showCurrentSearchResult();
+  } else {
+    emit searchPositionChanged(0, 0);
+  }
+}
 
-  if (bestRow >= 0)
-    highlightRow(bestRow);
+void JsonModel::showCurrentSearchResult() {
+  if (m_currentSearchIndex < 0 ||
+      m_currentSearchIndex >= static_cast<int>(m_searchRows.size()))
+    return;
+
+  for (auto &row : m_rows)
+    row.searchHit = false;
+
+  const int row = m_searchRows[m_currentSearchIndex];
+
+  if (row < 0 || row >= static_cast<int>(m_rows.size()))
+    return;
+
+  m_rows[row].searchHit = true;
+
+  emit dataChanged(index(0, 0), index(static_cast<int>(m_rows.size()) - 1, 0),
+                   {SearchHitRole, HighlightedLabelRole});
+
+  emit scrollToRow(row);
+
+  emit searchPositionChanged(m_currentSearchIndex + 1,
+                             static_cast<int>(m_searchRows.size()));
+}
+
+void JsonModel::nextSearchResult() {
+  if (m_searchRows.empty())
+    return;
+
+  m_currentSearchIndex =
+      (m_currentSearchIndex + 1) % static_cast<int>(m_searchRows.size());
+
+  showCurrentSearchResult();
+}
+
+void JsonModel::previousSearchResult() {
+  if (m_searchRows.empty())
+    return;
+
+  --m_currentSearchIndex;
+
+  if (m_currentSearchIndex < 0)
+    m_currentSearchIndex = static_cast<int>(m_searchRows.size()) - 1;
+
+  showCurrentSearchResult();
+}
+
+QString JsonModel::buildHighlightedLabel(const ModelRow &row) const {
+  const QString plainLabel = row.displayLabel;
+
+  if (!row.searchHit || m_searchKeyword.isEmpty())
+    return plainLabel.toHtmlEscaped();
+
+  const int matchIndex =
+      plainLabel.indexOf(m_searchKeyword, 0, Qt::CaseInsensitive);
+
+  if (matchIndex < 0)
+    return plainLabel.toHtmlEscaped();
+
+  const QString before = plainLabel.left(matchIndex).toHtmlEscaped();
+
+  const QString match =
+      plainLabel.mid(matchIndex, m_searchKeyword.size()).toHtmlEscaped();
+
+  const QString after =
+      plainLabel.mid(matchIndex + m_searchKeyword.size()).toHtmlEscaped();
+
+  return before + "<span style=\"background-color:#ffd54f; color:#000000;\">" +
+         match + "</span>" + after;
 }

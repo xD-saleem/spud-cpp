@@ -29,7 +29,8 @@ public:
     HasChildrenRole,
     DepthRole,
     ExpandedRole,
-    SearchHitRole
+    SearchHitRole,
+    HighlightedLabelRole
   };
 
   int rowCount(const QModelIndex &parent = QModelIndex()) const override;
@@ -46,14 +47,26 @@ public slots:
                 const JsonNode &node);
   void onCollapseRow(int row);
 
-  void onSearchResults(const std::vector<JsonNode> &results);
+  void onSearchResults(std::vector<JsonNode> results, const QString &keyword);
+
+  void nextSearchResult();
+  void previousSearchResult();
 
   void highlightRow(int row);
 
-private:
-  std::vector<uint64_t> m_fullData;
-  int m_offset = 0;
+signals:
+  void scrollToRow(int row);
+  void searchPositionChanged(int current, int total);
 
+private:
   std::shared_ptr<JsonParserEngine> m_engine;
-  static constexpr int WINDOW_SIZE = 1000;
+
+  std::vector<JsonNode> m_searchResults;
+  std::vector<int> m_searchRows;
+
+  int m_currentSearchIndex = -1;
+  QString m_searchKeyword;
+
+  void showCurrentSearchResult();
+  QString buildHighlightedLabel(const ModelRow &row) const;
 };

@@ -49,11 +49,11 @@ void JsonHandler::find(const QString &key) {
   auto future = QtConcurrent::run(
       [this, stdKey]() { return m_jsonService->findKeywords(stdKey); });
 
-  future.then(this, [this](std::vector<JsonNode> results) {
+  future.then(this, [this, key](std::vector<JsonNode> results) {
     qDebug() << "Finished searching";
     qDebug() << "Results:" << results.size();
 
-    emit searchFound(std::move(results));
+    emit searchFound(std::move(results), key);
   });
 }
 
@@ -64,3 +64,7 @@ void JsonHandler::expandJsonNode(int visualRowIndex) {
 void JsonHandler::collapseJsonNode(int visualRowIndex) {
   emit collapseRow(visualRowIndex);
 }
+
+void JsonHandler::nextSearchResult() { emit nextSearchRequested(); }
+
+void JsonHandler::previousSearchResult() { emit previousSearchRequested(); }

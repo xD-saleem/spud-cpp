@@ -30,6 +30,8 @@ public:
   Q_INVOKABLE void find(const QString &name);
   Q_INVOKABLE void expandJsonNode(int visualRowIndex);
   Q_INVOKABLE void collapseJsonNode(int visualRowIndex);
+  Q_INVOKABLE void nextSearchResult();
+  Q_INVOKABLE void previousSearchResult();
 
 private:
   std::shared_ptr<JsonParserEngine> m_jsonService;
@@ -40,7 +42,9 @@ signals:
   void fileIndexed(const std::vector<JsonNode> &children);
   void expandRequested(int visualRowIndex);
   void collapseRow(int visualRowIndex);
-  void searchFound(std::vector<JsonNode> results);
+  void searchFound(std::vector<JsonNode> results, const QString &keyword);
+  void nextSearchRequested();
+  void previousSearchRequested();
 };
 
 #endif // JSON_HANDLER_HPP
