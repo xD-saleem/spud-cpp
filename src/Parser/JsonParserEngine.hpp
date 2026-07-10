@@ -41,6 +41,7 @@ public:
 
   std::vector<JsonNode> findKeywords(const std::string_view keyword) const;
 
+  JsonNode nodeAroundOffset(uint32_t offset) const;
   // TODO put this in c++
   const char *data() const noexcept { return m_data; }
 

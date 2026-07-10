@@ -253,11 +253,74 @@ std::string_view JsonParserEngine::value(const JsonNode &node) const {
 
 std::vector<JsonNode>
 JsonParserEngine::findKeywords(const std::string_view keyword) const {
-  // keyword > offsets > previews > click result > jump/expand later
-  std::vector<uint32_t> hits;
+  std::vector<JsonNode> results;
 
   if (!m_data || keyword.empty())
-    return {};
+    return results;
 
-  return {};
+  const char *begin = m_data;
+  const char *end = m_data + m_fileSize;
+  const char *pos = begin;
+
+  while (pos < end) {
+    pos = std::search(pos, end, keyword.begin(), keyword.end());
+
+    if (pos == end)
+      break;
+
+    uint32_t hit = static_cast<uint32_t>(pos - begin);
+
+    JsonNode node = nodeAroundOffset(hit);
+    results.push_back(node);
+
+    ++pos;
+  }
+
+  return results;
+}
+JsonNode JsonParserEngine::nodeAroundOffset(uint32_t offset) const {
+  JsonNode node{};
+
+  uint32_t start = offset;
+  while (start > 0 && m_data[start] != ',' && m_data[start] != '{' &&
+         m_data[start] != '[') {
+    --start;
+  }
+
+  if (m_data[start] == ',' || m_data[start] == '{' || m_data[start] == '[')
+    ++start;
+
+  while (start < m_fileSize &&
+         std::isspace(static_cast<unsigned char>(m_data[start]))) {
+    ++start;
+  }
+
+  uint32_t end = offset;
+  while (end < m_fileSize && m_data[end] != ',' && m_data[end] != '}' &&
+         m_data[end] != ']') {
+    ++end;
+  }
+
+  if (end > start)
+    --end;
+
+  while (end > start && std::isspace(static_cast<unsigned char>(m_data[end]))) {
+    --end;
+  }
+
+  node.start = start;
+  node.end = end;
+  node.keyStart = 0;
+  node.keyEnd = 0;
+  node.depth = 0;
+  node.arrayIndex = -1;
+
+  if (m_data[start] == '{')
+    node.type = JsonNode::Type::Object;
+  else if (m_data[start] == '[')
+    node.type = JsonNode::Type::Array;
+  else
+    node.type = JsonNode::Type::Value;
+
+  return node;
 }
