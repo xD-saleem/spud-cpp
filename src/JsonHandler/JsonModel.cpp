@@ -205,88 +205,46 @@ void JsonModel::highlightRow(int row) {
                    {SearchHitRole});
 }
 
+struct SearchResult {
+  JsonNode node;
+  int visibleRow = -1;
+};
+
 void JsonModel::onSearchResults(std::vector<JsonNode> results,
                                 const QString &keyword) {
+  clearHighlightedRow();
+
   m_searchResults = std::move(results);
-  m_searchRows.clear();
   m_searchKeyword = keyword;
   m_currentSearchIndex = -1;
 
-  for (auto &row : m_rows)
-    row.searchHit = false;
-
-  for (const JsonNode &result : m_searchResults) {
-    int bestRow = -1;
-    uint64_t smallestRange = std::numeric_limits<uint64_t>::max();
-
-    for (int row = 0; row < static_cast<int>(m_rows.size()); ++row) {
-      const JsonNode &visible = m_rows[row].node;
-
-      if (result.start >= visible.start && result.end <= visible.end) {
-        const uint64_t range =
-            static_cast<uint64_t>(visible.end) - visible.start;
-
-        if (range < smallestRange) {
-          smallestRange = range;
-          bestRow = row;
-        }
-      }
-    }
-
-    if (bestRow >= 0)
-      m_searchRows.push_back(bestRow);
-  }
-
-  if (!m_searchRows.empty()) {
-    m_currentSearchIndex = 0;
-    showCurrentSearchResult();
-  } else {
+  if (m_searchResults.empty()) {
     emit searchPositionChanged(0, 0);
+    return;
   }
-}
 
-void JsonModel::showCurrentSearchResult() {
-  if (m_currentSearchIndex < 0 ||
-      m_currentSearchIndex >= static_cast<int>(m_searchRows.size()))
-    return;
-
-  for (auto &row : m_rows)
-    row.searchHit = false;
-
-  const int row = m_searchRows[m_currentSearchIndex];
-
-  if (row < 0 || row >= static_cast<int>(m_rows.size()))
-    return;
-
-  m_rows[row].searchHit = true;
-
-  emit dataChanged(index(0, 0), index(static_cast<int>(m_rows.size()) - 1, 0),
-                   {SearchHitRole, HighlightedLabelRole});
-
-  emit scrollToRow(row);
-
-  emit searchPositionChanged(m_currentSearchIndex + 1,
-                             static_cast<int>(m_searchRows.size()));
-}
-
-void JsonModel::nextSearchResult() {
-  if (m_searchRows.empty())
-    return;
-
-  m_currentSearchIndex =
-      (m_currentSearchIndex + 1) % static_cast<int>(m_searchRows.size());
-
+  m_currentSearchIndex = 0;
   showCurrentSearchResult();
 }
 
+void JsonModel::nextSearchResult() {
+  if (m_searchResults.empty())
+    return;
+
+  m_currentSearchIndex =
+      (m_currentSearchIndex + 1) % static_cast<int>(m_searchResults.size());
+
+  showCurrentSearchResult();
+}
 void JsonModel::previousSearchResult() {
-  if (m_searchRows.empty())
+  if (m_searchResults.empty())
     return;
 
   --m_currentSearchIndex;
 
-  if (m_currentSearchIndex < 0)
-    m_currentSearchIndex = static_cast<int>(m_searchRows.size()) - 1;
+  if (m_currentSearchIndex < 0) {
+    m_currentSearchIndex = static_cast<int>(m_searchResults.size()) - 1;
+  }
 
   showCurrentSearchResult();
 }
@@ -311,6 +269,132 @@ QString JsonModel::buildHighlightedLabel(const ModelRow &row) const {
   const QString after =
       plainLabel.mid(matchIndex + m_searchKeyword.size()).toHtmlEscaped();
 
-  return before + "<span style=\"background-color:#ffd54f; color:#000000;\">" +
+  return before + "<span style=\"background-color:#ffd740; color:#000000;\">" +
          match + "</span>" + after;
+}
+
+// void JsonModel::showCurrentSearchResult() {
+//   if (m_currentSearchIndex < 0 ||
+//       m_currentSearchIndex >= static_cast<int>(m_searchRows.size()))
+//     return;
+//
+//   for (auto &row : m_rows)
+//     row.searchHit = false;
+//
+//   const int row = m_searchRows[m_currentSearchIndex];
+//
+//   if (row < 0 || row >= static_cast<int>(m_rows.size()))
+//     return;
+//
+//   m_rows[row].searchHit = true;
+//
+//   emit dataChanged(index(0, 0), index(static_cast<int>(m_rows.size()) - 1,
+//   0),
+//                    {SearchHitRole, HighlightedLabelRole});
+//
+//   emit scrollToRow(row);
+//
+//   emit searchPositionChanged(m_currentSearchIndex + 1,
+//                              static_cast<int>(m_searchRows.size()));
+// }
+
+int JsonModel::findVisibleRowForResult(const JsonNode &result) const {
+  if (m_rows.empty())
+    return -1;
+
+  int low = 0;
+  int high = static_cast<int>(m_rows.size());
+
+  // Find first row whose start is greater than result.start.
+  while (low < high) {
+    const int middle = low + (high - low) / 2;
+
+    if (m_rows[middle].node.start <= result.start)
+      low = middle + 1;
+    else
+      high = middle;
+  }
+
+  // Search backward for the smallest visible node containing the hit.
+  int bestRow = -1;
+  uint64_t bestSize = std::numeric_limits<uint64_t>::max();
+
+  for (int row = low - 1; row >= 0; --row) {
+    const JsonNode &visible = m_rows[row].node;
+
+    if (visible.start > result.start)
+      continue;
+
+    if (result.start >= visible.start && result.end <= visible.end) {
+      const uint64_t size = static_cast<uint64_t>(visible.end) - visible.start;
+
+      if (size < bestSize) {
+        bestSize = size;
+        bestRow = row;
+      }
+
+      // Prefer a row whose visible label contains the keyword.
+      if (m_rows[row].displayLabel.contains(m_searchKeyword,
+                                            Qt::CaseInsensitive)) {
+        return row;
+      }
+    }
+
+    // Do not scan indefinitely through millions of rows.
+    if (bestRow >= 0 && row < bestRow - 64)
+      break;
+  }
+
+  return bestRow;
+}
+
+void JsonModel::clearHighlightedRow() {
+  if (m_highlightedRow < 0 ||
+      m_highlightedRow >= static_cast<int>(m_rows.size())) {
+    m_highlightedRow = -1;
+    return;
+  }
+
+  m_rows[m_highlightedRow].searchHit = false;
+
+  emit dataChanged(index(m_highlightedRow, 0), index(m_highlightedRow, 0),
+                   QList<int>{SearchHitRole, HighlightedLabelRole});
+
+  m_highlightedRow = -1;
+}
+
+void JsonModel::showCurrentSearchResult() {
+  if (m_currentSearchIndex < 0 ||
+      m_currentSearchIndex >= static_cast<int>(m_searchResults.size())) {
+    return;
+  }
+
+  const int oldRow = m_highlightedRow;
+
+  if (oldRow >= 0 && oldRow < static_cast<int>(m_rows.size())) {
+    m_rows[oldRow].searchHit = false;
+  }
+
+  const JsonNode &result = m_searchResults[m_currentSearchIndex];
+
+  m_highlightedRow = findVisibleRowForResult(result);
+
+  if (m_highlightedRow >= 0) {
+    m_rows[m_highlightedRow].searchHit = true;
+  }
+
+  if (oldRow >= 0 && oldRow < static_cast<int>(m_rows.size())) {
+    emit dataChanged(index(oldRow, 0), index(oldRow, 0),
+                     QList<int>{SearchHitRole, HighlightedLabelRole});
+  }
+
+  if (m_highlightedRow >= 0 && m_highlightedRow != oldRow) {
+    emit dataChanged(index(m_highlightedRow, 0), index(m_highlightedRow, 0),
+                     QList<int>{SearchHitRole, HighlightedLabelRole});
+
+    emit scrollToRow(m_highlightedRow);
+  }
+
+  emit searchPositionChanged(m_currentSearchIndex + 1,
+                             static_cast<int>(m_searchResults.size()));
 }

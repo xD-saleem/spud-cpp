@@ -49,6 +49,7 @@ public slots:
 
   void onSearchResults(std::vector<JsonNode> results, const QString &keyword);
 
+  void clearHighlightedRow();
   void nextSearchResult();
   void previousSearchResult();
 
@@ -63,10 +64,12 @@ private:
 
   std::vector<JsonNode> m_searchResults;
   std::vector<int> m_searchRows;
-
   int m_currentSearchIndex = -1;
+  int m_highlightedRow = -1;
   QString m_searchKeyword;
 
   void showCurrentSearchResult();
+
+  int findVisibleRowForResult(const JsonNode &result) const;
   QString buildHighlightedLabel(const ModelRow &row) const;
 };
