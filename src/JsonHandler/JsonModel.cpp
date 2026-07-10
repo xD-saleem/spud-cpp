@@ -3,6 +3,8 @@
 #include <QAbstractListModel>
 #include <QDebug>
 #include <QStringList>
+#include <iostream>
+#include <limits>
 #include <vector>
 
 #include "Parser/JsonParserEngine.hpp"
@@ -36,18 +38,20 @@ QVariant JsonModel::data(const QModelIndex &index, int role) const {
   case ExpandedRole:
     return row.expanded;
 
+  case SearchHitRole:
+    return row.searchHit;
+
   default:
     return {};
   }
 }
 
 QHash<int, QByteArray> JsonModel::roleNames() const {
-  return {
-      {DisplayLabelRole, "displayLabel"},
-      {HasChildrenRole, "hasChildren"},
-      {DepthRole, "depth"},
-      {ExpandedRole, "expanded"},
-  };
+  return {{DisplayLabelRole, "displayLabel"},
+          {HasChildrenRole, "hasChildren"},
+          {DepthRole, "depth"},
+          {ExpandedRole, "expanded"},
+          {SearchHitRole, "searchHit"}};
 }
 
 void JsonModel::clear() {
@@ -179,4 +183,53 @@ void JsonModel::onCollapseRow(int visualRowIndex) {
   m_rows.erase(m_rows.begin() + first, m_rows.begin() + last);
 
   endRemoveRows();
+}
+
+void JsonModel::highlightRow(int row) {
+  if (row < 0 || row >= static_cast<int>(m_rows.size()))
+    return;
+
+  if (m_rows.empty())
+    return;
+
+  for (auto &item : m_rows)
+    item.searchHit = false;
+
+  m_rows[row].searchHit = true;
+
+  emit dataChanged(index(0, 0), index(static_cast<int>(m_rows.size()) - 1, 0),
+                   {SearchHitRole});
+}
+
+void JsonModel::onSearchResults(const std::vector<JsonNode> &results) {
+  qDebug() << "Search results:" << results.size();
+  qDebug() << "Visible rows:" << m_rows.size();
+
+  if (results.empty() || m_rows.empty())
+    return;
+
+  const JsonNode &result = results.front();
+
+  int bestRow = -1;
+  uint64_t smallestRange = std::numeric_limits<uint64_t>::max();
+
+  for (int row = 0; row < static_cast<int>(m_rows.size()); ++row) {
+    const JsonNode &visible = m_rows[row].node;
+
+    // The search result lies inside this visible node.
+    if (result.start >= visible.start && result.end <= visible.end) {
+      const uint64_t range = static_cast<uint64_t>(visible.end) - visible.start;
+
+      // Prefer the deepest/smallest matching visible node.
+      if (range < smallestRange) {
+        smallestRange = range;
+        bestRow = row;
+      }
+    }
+  }
+
+  qDebug() << "Best matching visible row:" << bestRow;
+
+  if (bestRow >= 0)
+    highlightRow(bestRow);
 }

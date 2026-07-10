@@ -140,11 +140,11 @@ ApplicationWindow {
                     id: row
                     width: jsonListView.width
                     height: 24
-
-                    color: ListView.isCurrentItem
-                           ? "#cce4f7"
-                           : (index % 2 === 0 ? "#ffffff" : "#f7fbff")
-
+                    color: model.searchHit
+                           ? "#fff59d"
+                           : (ListView.isCurrentItem
+                                ? "#cce4f7"
+                                : (index % 2 === 0 ? "#ffffff" : "#f7fbff"))
                     RowLayout {
                         anchors.fill: parent
                         spacing: 4

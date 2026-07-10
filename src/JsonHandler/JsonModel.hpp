@@ -16,6 +16,7 @@ public:
     QString rawSliceText;
     bool hasChildren = false;
     bool expanded = false;
+    bool searchHit = false;
     int depth = 0;
     JsonNode node;
   };
@@ -27,7 +28,8 @@ public:
     DisplayLabelRole = Qt::UserRole + 1,
     HasChildrenRole,
     DepthRole,
-    ExpandedRole
+    ExpandedRole,
+    SearchHitRole
   };
 
   int rowCount(const QModelIndex &parent = QModelIndex()) const override;
@@ -43,6 +45,10 @@ public slots:
   void onAddRow(int targetVisualRow, const QString &label,
                 const JsonNode &node);
   void onCollapseRow(int row);
+
+  void onSearchResults(const std::vector<JsonNode> &results);
+
+  void highlightRow(int row);
 
 private:
   std::vector<uint64_t> m_fullData;

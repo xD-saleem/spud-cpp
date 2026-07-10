@@ -40,6 +40,7 @@ signals:
   void fileIndexed(const std::vector<JsonNode> &children);
   void expandRequested(int visualRowIndex);
   void collapseRow(int visualRowIndex);
+  void searchFound(std::vector<JsonNode> results);
 };
 
 #endif // JSON_HANDLER_HPP

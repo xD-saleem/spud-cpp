@@ -43,20 +43,17 @@ void JsonHandler::loadJson(const QUrl &fileUrl) {
 
 void JsonHandler::find(const QString &key) {
   const std::string stdKey = key.toStdString();
-  qDebug() << "Received keyword:" << stdKey;
-  auto future = QtConcurrent::run([this, stdKey]() {
-    auto results = m_jsonService->findKeywords(stdKey);
 
-    std::cout << "Found " << results.size() << " results\n";
+  qDebug() << "Received keyword:" << key;
 
-    return results;
-  });
+  auto future = QtConcurrent::run(
+      [this, stdKey]() { return m_jsonService->findKeywords(stdKey); });
 
-  future.then(this, [](const std::vector<JsonNode> &results) {
-    std::cout << "Finished searching\n";
-    std::cout << "Results: " << results.size() << '\n';
+  future.then(this, [this](std::vector<JsonNode> results) {
+    qDebug() << "Finished searching";
+    qDebug() << "Results:" << results.size();
 
-    // emit searchFinished(results);
+    emit searchFound(std::move(results));
   });
 }
 
