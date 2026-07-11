@@ -47,7 +47,7 @@ public slots:
                 const JsonNode &node);
   void onCollapseRow(int row);
 
-  void onSearchResults(std::vector<JsonNode> results, const QString &keyword);
+  void onSearchResults(std::vector<SearchHit> results, const QString &keyword);
 
   void clearHighlightedRow();
   void nextSearchResult();
@@ -62,7 +62,7 @@ signals:
 private:
   std::shared_ptr<JsonParserEngine> m_engine;
 
-  std::vector<JsonNode> m_searchResults;
+  std::vector<SearchHit> m_searchResults;
   std::vector<int> m_searchRows;
   int m_currentSearchIndex = -1;
   int m_highlightedRow = -1;
@@ -73,7 +73,7 @@ private:
   int findVisibleRowForResult(const JsonNode &result) const;
   QString buildHighlightedLabel(const ModelRow &row) const;
 
-  int findVisibleMatchRow(const JsonNode &result) const;
-  int findSmallestVisibleContainer(const JsonNode &result) const;
-  void revealAndHighlightResult(const JsonNode &result);
+  void revealAndHighlightResult(const SearchHit &hit);
+  int findVisibleMatchRow(const SearchHit &hit) const;
+  int findSmallestVisibleContainer(const SearchHit &hit) const;
 };

@@ -42,7 +42,7 @@ signals:
   void fileIndexed(const std::vector<JsonNode> &children);
   void expandRequested(int visualRowIndex);
   void collapseRow(int visualRowIndex);
-  void searchFound(std::vector<JsonNode> results, const QString &keyword);
+  void searchFound(std::vector<SearchHit> results, const QString &keyword);
   void nextSearchRequested();
   void previousSearchRequested();
 };

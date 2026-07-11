@@ -49,7 +49,7 @@ void JsonHandler::find(const QString &key) {
   auto future = QtConcurrent::run(
       [this, stdKey]() { return m_jsonService->findKeywords(stdKey); });
 
-  future.then(this, [this, key](std::vector<JsonNode> results) {
+  future.then(this, [this, key](std::vector<SearchHit> results) {
     qDebug() << "Finished searching";
     qDebug() << "Results:" << results.size();
 

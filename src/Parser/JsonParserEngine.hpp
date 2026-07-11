@@ -18,6 +18,12 @@ struct JsonNode {
   enum class Type : uint8_t { Object, Array, Value } type;
 };
 
+struct SearchHit {
+  JsonNode node;
+  uint32_t matchStart;
+  uint32_t matchEnd;
+};
+
 class JsonParserEngine {
 public:
   JsonParserEngine() = default;
@@ -39,7 +45,7 @@ public:
 
   std::vector<JsonNode> expandNode(const JsonNode &parent) const;
 
-  std::vector<JsonNode> findKeywords(const std::string_view keyword) const;
+  std::vector<SearchHit> findKeywords(const std::string_view keyword) const;
 
   JsonNode nodeAroundOffset(uint32_t offset) const;
   // TODO put this in c++

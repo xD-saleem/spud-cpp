@@ -251,9 +251,9 @@ std::string_view JsonParserEngine::value(const JsonNode &node) const {
   return {m_data + node.start, static_cast<size_t>(node.end - node.start + 1)};
 }
 
-std::vector<JsonNode>
-JsonParserEngine::findKeywords(const std::string_view keyword) const {
-  std::vector<JsonNode> results;
+std::vector<SearchHit>
+JsonParserEngine::findKeywords(std::string_view keyword) const {
+  std::vector<SearchHit> results;
 
   if (!m_data || keyword.empty())
     return results;
@@ -268,12 +268,19 @@ JsonParserEngine::findKeywords(const std::string_view keyword) const {
     if (pos == end)
       break;
 
-    uint32_t hit = static_cast<uint32_t>(pos - begin);
+    const uint32_t hitStart = static_cast<uint32_t>(pos - begin);
 
-    JsonNode node = nodeAroundOffset(hit);
-    results.push_back(node);
+    const uint32_t hitEnd =
+        hitStart + static_cast<uint32_t>(keyword.size()) - 1;
 
-    ++pos;
+    SearchHit hit;
+    hit.node = nodeAroundOffset(hitStart);
+    hit.matchStart = hitStart;
+    hit.matchEnd = hitEnd;
+
+    results.push_back(hit);
+
+    pos += keyword.size();
   }
 
   return results;

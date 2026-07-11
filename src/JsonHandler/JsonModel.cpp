@@ -193,17 +193,13 @@ void JsonModel::highlightRow(int row) {
   if (row < 0 || row >= static_cast<int>(m_rows.size()))
     return;
 
-  if (m_highlightedRow >= 0 &&
-      m_highlightedRow < static_cast<int>(m_rows.size()) &&
-      m_highlightedRow != row) {
-    m_rows[m_highlightedRow].searchHit = false;
-
-    emit dataChanged(index(m_highlightedRow, 0), index(m_highlightedRow, 0),
-                     QList<int>{SearchHitRole, HighlightedLabelRole});
-  }
-
   m_rows[row].searchHit = true;
   m_highlightedRow = row;
+
+  qDebug() << "Highlight row:" << row;
+  qDebug() << "Label:" << m_rows[row].displayLabel;
+  qDebug() << "Keyword:" << m_searchKeyword;
+  qDebug() << "HTML:" << buildHighlightedLabel(m_rows[row]);
 
   emit dataChanged(index(row, 0), index(row, 0),
                    QList<int>{SearchHitRole, HighlightedLabelRole});
@@ -214,13 +210,16 @@ struct SearchResult {
   int visibleRow = -1;
 };
 
-void JsonModel::onSearchResults(std::vector<JsonNode> results,
+void JsonModel::onSearchResults(std::vector<SearchHit> results,
                                 const QString &keyword) {
   clearHighlightedRow();
 
   m_searchResults = std::move(results);
   m_searchKeyword = keyword;
   m_currentSearchIndex = -1;
+
+  qDebug() << "Model keyword:" << m_searchKeyword;
+  qDebug() << "Search results:" << m_searchResults.size();
 
   if (m_searchResults.empty()) {
     emit searchPositionChanged(0, 0);
@@ -261,19 +260,22 @@ QString JsonModel::buildHighlightedLabel(const ModelRow &row) const {
 
   const int matchIndex = plain.indexOf(m_searchKeyword, 0, Qt::CaseInsensitive);
 
-  if (matchIndex < 0)
+  if (matchIndex < 0) {
+    qDebug() << "Keyword not present in label:" << m_searchKeyword << plain;
+
     return plain.toHtmlEscaped();
+  }
 
   const QString before = plain.left(matchIndex).toHtmlEscaped();
 
-  const QString match =
+  const QString matched =
       plain.mid(matchIndex, m_searchKeyword.size()).toHtmlEscaped();
 
   const QString after =
       plain.mid(matchIndex + m_searchKeyword.size()).toHtmlEscaped();
 
   return before + "<span style=\"background-color:#ffd740;color:#000000;\">" +
-         match + "</span>" + after;
+         matched + "</span>" + after;
 }
 
 void JsonModel::showCurrentSearchResult() {
@@ -282,20 +284,14 @@ void JsonModel::showCurrentSearchResult() {
     return;
   }
 
-  // Clear the old highlighted row only.
-  if (m_highlightedRow >= 0 &&
-      m_highlightedRow < static_cast<int>(m_rows.size())) {
-    m_rows[m_highlightedRow].searchHit = false;
+  clearHighlightedRow();
 
-    emit dataChanged(index(m_highlightedRow, 0), index(m_highlightedRow, 0),
-                     QList<int>{SearchHitRole, HighlightedLabelRole});
-  }
+  const SearchHit &hit = m_searchResults[m_currentSearchIndex];
 
-  m_highlightedRow = -1;
+  qDebug() << "Hit:" << hit.matchStart << hit.matchEnd
+           << "node:" << hit.node.start << hit.node.end;
 
-  const JsonNode &result = m_searchResults[m_currentSearchIndex];
-
-  revealAndHighlightResult(result);
+  revealAndHighlightResult(hit);
 
   emit searchPositionChanged(m_currentSearchIndex + 1,
                              static_cast<int>(m_searchResults.size()));
@@ -366,7 +362,7 @@ void JsonModel::clearHighlightedRow() {
   m_highlightedRow = -1;
 }
 
-int JsonModel::findVisibleMatchRow(const JsonNode &result) const {
+int JsonModel::findVisibleMatchRow(const SearchHit &hit) const {
   int bestRow = -1;
   uint64_t bestRange = std::numeric_limits<uint64_t>::max();
 
@@ -374,13 +370,12 @@ int JsonModel::findVisibleMatchRow(const JsonNode &result) const {
     const ModelRow &candidate = m_rows[row];
     const JsonNode &node = candidate.node;
 
-    const bool containsResult =
-        result.start >= node.start && result.end <= node.end;
+    const bool containsMatch =
+        hit.matchStart >= node.start && hit.matchEnd <= node.end;
 
-    if (!containsResult)
+    if (!containsMatch)
       continue;
 
-    // The visible label itself must contain the searched text.
     if (!candidate.displayLabel.contains(m_searchKeyword,
                                          Qt::CaseInsensitive)) {
       continue;
@@ -397,7 +392,7 @@ int JsonModel::findVisibleMatchRow(const JsonNode &result) const {
   return bestRow;
 }
 
-int JsonModel::findSmallestVisibleContainer(const JsonNode &result) const {
+int JsonModel::findSmallestVisibleContainer(const SearchHit &hit) const {
   int bestRow = -1;
   uint64_t bestRange = std::numeric_limits<uint64_t>::max();
 
@@ -408,10 +403,10 @@ int JsonModel::findSmallestVisibleContainer(const JsonNode &result) const {
     if (!candidate.hasChildren)
       continue;
 
-    const bool containsResult =
-        result.start >= node.start && result.end <= node.end;
+    const bool containsMatch =
+        hit.matchStart >= node.start && hit.matchEnd <= node.end;
 
-    if (!containsResult)
+    if (!containsMatch)
       continue;
 
     const uint64_t range = static_cast<uint64_t>(node.end) - node.start;
@@ -425,34 +420,34 @@ int JsonModel::findSmallestVisibleContainer(const JsonNode &result) const {
   return bestRow;
 }
 
-void JsonModel::revealAndHighlightResult(const JsonNode &result) {
-  // Prevent malformed data from causing an endless expansion loop.
+void JsonModel::revealAndHighlightResult(const SearchHit &hit) {
   constexpr int maximumExpansionSteps = 256;
 
   for (int step = 0; step < maximumExpansionSteps; ++step) {
-    // Is the actual text row visible now?
-    const int matchRow = findVisibleMatchRow(result);
+    const int matchRow = findVisibleMatchRow(hit);
 
     if (matchRow >= 0) {
-      highlightRow(matchRow);
-      m_highlightedRow = matchRow;
+      qDebug() << "Highlighting match row:" << matchRow
+               << m_rows[matchRow].displayLabel;
 
+      highlightRow(matchRow);
       emit scrollToRow(matchRow);
       return;
     }
 
-    // Find the smallest visible object/array containing the match.
-    const int containerRow = findSmallestVisibleContainer(result);
+    const int containerRow = findSmallestVisibleContainer(hit);
 
-    if (containerRow < 0)
+    if (containerRow < 0) {
+      qDebug() << "No container found for exact match offset";
       return;
+    }
 
-    // It is already expanded but no deeper matching row was found.
-    // This usually indicates incorrect search-node boundaries.
-    if (m_rows[containerRow].expanded)
+    if (m_rows[containerRow].expanded) {
+      qDebug() << "Container already expanded, but leaf not found:"
+               << m_rows[containerRow].displayLabel;
       return;
+    }
 
-    // Synchronously inserts this container's immediate children.
     expandRow(containerRow);
   }
 }
