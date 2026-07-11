@@ -22,12 +22,6 @@ void JsonHandler::init(const std::string &filename) {
 
   std::cout << "Found " << rootNodes.size() << '\n';
 
-  // for (const auto &node : rootNodes) {
-  //   std::cout << "start=" << node.start << " end=" << node.end
-  //             << " depth=" << node.depth
-  //             << " type=" << static_cast<int>(node.type) << '\n';
-  // }
-
   emit fileIndexed(rootNodes);
 }
 
