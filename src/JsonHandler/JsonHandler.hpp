@@ -18,8 +18,6 @@
 
 #include "Parser/JsonParserEngine.hpp"
 
-Q_DECLARE_METATYPE(std::vector<uint64_t>)
-
 class JsonHandler : public QObject {
   Q_OBJECT
 
@@ -29,24 +27,24 @@ public:
 
   // Callable from QML
   Q_INVOKABLE void loadJson(const QUrl &fileUrl);
-  Q_INVOKABLE void loadSelectedJson(const QString &name);
-
   Q_INVOKABLE void find(const QString &name);
   Q_INVOKABLE void expandJsonNode(int visualRowIndex);
   Q_INVOKABLE void collapseJsonNode(int visualRowIndex);
+  Q_INVOKABLE void nextSearchResult();
+  Q_INVOKABLE void previousSearchResult();
 
 private:
   std::shared_ptr<JsonParserEngine> m_jsonService;
-  std::string m_currentSliceHolder;
-
   void init(const std::string &filename);
-
   void emitResult();
 
 signals:
   void fileIndexed(const std::vector<JsonNode> &children);
   void expandRequested(int visualRowIndex);
   void collapseRow(int visualRowIndex);
+  void searchFound(std::vector<SearchHit> results, const QString &keyword);
+  void nextSearchRequested();
+  void previousSearchRequested();
 };
 
 #endif // JSON_HANDLER_HPP

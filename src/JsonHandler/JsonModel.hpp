@@ -16,6 +16,7 @@ public:
     QString rawSliceText;
     bool hasChildren = false;
     bool expanded = false;
+    bool searchHit = false;
     int depth = 0;
     JsonNode node;
   };
@@ -27,7 +28,9 @@ public:
     DisplayLabelRole = Qt::UserRole + 1,
     HasChildrenRole,
     DepthRole,
-    ExpandedRole
+    ExpandedRole,
+    SearchHitRole,
+    HighlightedLabelRole
   };
 
   int rowCount(const QModelIndex &parent = QModelIndex()) const override;
@@ -44,10 +47,33 @@ public slots:
                 const JsonNode &node);
   void onCollapseRow(int row);
 
-private:
-  std::vector<uint64_t> m_fullData;
-  int m_offset = 0;
+  void onSearchResults(std::vector<SearchHit> results, const QString &keyword);
 
+  void clearHighlightedRow();
+  void nextSearchResult();
+  void previousSearchResult();
+
+  void highlightRow(int row);
+
+signals:
+  void scrollToRow(int row);
+  void searchPositionChanged(int current, int total);
+
+private:
   std::shared_ptr<JsonParserEngine> m_engine;
-  static constexpr int WINDOW_SIZE = 1000;
+
+  std::vector<SearchHit> m_searchResults;
+  std::vector<int> m_searchRows;
+  int m_currentSearchIndex = -1;
+  int m_highlightedRow = -1;
+  QString m_searchKeyword;
+
+  void showCurrentSearchResult();
+
+  int findVisibleRowForResult(const JsonNode &result) const;
+  QString buildHighlightedLabel(const ModelRow &row) const;
+
+  void revealAndHighlightResult(const SearchHit &hit);
+  int findVisibleMatchRow(const SearchHit &hit) const;
+  int findSmallestVisibleContainer(const SearchHit &hit) const;
 };

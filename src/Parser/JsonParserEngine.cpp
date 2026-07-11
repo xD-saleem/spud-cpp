@@ -5,7 +5,9 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+#include <algorithm>
 #include <iostream>
+#include <string_view>
 
 JsonParserEngine::~JsonParserEngine() { closeFile(); }
 
@@ -248,4 +250,85 @@ std::string_view JsonParserEngine::value(const JsonNode &node) const {
     return {};
 
   return {m_data + node.start, static_cast<size_t>(node.end - node.start + 1)};
+}
+
+std::vector<SearchHit>
+JsonParserEngine::findKeywords(std::string_view keyword) const {
+  std::vector<SearchHit> results;
+
+  if (!m_data || keyword.empty())
+    return results;
+
+  const char *begin = m_data;
+  const char *end = m_data + m_fileSize;
+  const char *pos = begin;
+
+  while (pos < end) {
+    pos = std::search(pos, end, keyword.begin(), keyword.end());
+
+    if (pos == end)
+      break;
+
+    const uint32_t hitStart = static_cast<uint32_t>(pos - begin);
+
+    const uint32_t hitEnd =
+        hitStart + static_cast<uint32_t>(keyword.size()) - 1;
+
+    SearchHit hit;
+    hit.node = nodeAroundOffset(hitStart);
+    hit.matchStart = hitStart;
+    hit.matchEnd = hitEnd;
+
+    results.push_back(hit);
+
+    pos += keyword.size();
+  }
+
+  return results;
+}
+JsonNode JsonParserEngine::nodeAroundOffset(uint32_t offset) const {
+  JsonNode node{};
+
+  uint32_t start = offset;
+  while (start > 0 && m_data[start] != ',' && m_data[start] != '{' &&
+         m_data[start] != '[') {
+    --start;
+  }
+
+  if (m_data[start] == ',' || m_data[start] == '{' || m_data[start] == '[')
+    ++start;
+
+  while (start < m_fileSize &&
+         std::isspace(static_cast<unsigned char>(m_data[start]))) {
+    ++start;
+  }
+
+  uint32_t end = offset;
+  while (end < m_fileSize && m_data[end] != ',' && m_data[end] != '}' &&
+         m_data[end] != ']') {
+    ++end;
+  }
+
+  if (end > start)
+    --end;
+
+  while (end > start && std::isspace(static_cast<unsigned char>(m_data[end]))) {
+    --end;
+  }
+
+  node.start = start;
+  node.end = end;
+  node.keyStart = 0;
+  node.keyEnd = 0;
+  node.depth = 0;
+  node.arrayIndex = -1;
+
+  if (m_data[start] == '{')
+    node.type = JsonNode::Type::Object;
+  else if (m_data[start] == '[')
+    node.type = JsonNode::Type::Array;
+  else
+    node.type = JsonNode::Type::Value;
+
+  return node;
 }

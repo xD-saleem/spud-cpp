@@ -36,6 +36,15 @@ int main(int argc, char *argv[]) {
   QObject::connect(&jsonHandler, &JsonHandler::collapseRow, m.get(),
                    &JsonModel::onCollapseRow);
 
+  QObject::connect(&jsonHandler, &JsonHandler::searchFound, m.get(),
+                   &JsonModel::onSearchResults);
+
+  QObject::connect(&jsonHandler, &JsonHandler::nextSearchRequested, m.get(),
+                   &JsonModel::nextSearchResult);
+
+  QObject::connect(&jsonHandler, &JsonHandler::previousSearchRequested, m.get(),
+                   &JsonModel::previousSearchResult);
+
   engine.rootContext()->setContextProperty("jsonHandler", &jsonHandler);
   engine.rootContext()->setContextProperty("jsonModel", m.get());
 
@@ -46,28 +55,3 @@ int main(int argc, char *argv[]) {
 
   return app.exec();
 }
-
-// @@@@@@@ TESTING @@@@@@@@@@
-// #include <iostream>
-// #include <memory>
-//
-// #include "Parser/JsonParserEngine.hpp"
-//
-// int main() {
-//   const std::string fileName = "test.json";
-//
-//   auto jsonService = std::make_unique<JsonParserEngine>();
-//
-//   // 1. Initial Load & Root-Level Indexing (Fast Pass)
-//   if (!jsonService->loadFile(fileName)) {
-//     std::cerr << "Failed to load file.\n";
-//     return 1;
-//   }
-//
-//   std::string_view root(jsonService->m_data, jsonService->m_fileSize);
-//
-//   auto children = jsonService->discoverChildren(root);
-//   std::cout << "Discovered " << children.size() << " root-level items.\n\n";
-//
-//   return 0;
-// }

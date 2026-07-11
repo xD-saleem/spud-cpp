@@ -60,6 +60,8 @@ qt_add_qml_module(main
 target_compile_options(main PRIVATE
     -O3
     -march=native
+    -Wall
+    -Wextra
 )
 
 target_include_directories(main PRIVATE src)
