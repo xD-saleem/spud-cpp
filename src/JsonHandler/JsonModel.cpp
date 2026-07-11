@@ -451,3 +451,5 @@ void JsonModel::revealAndHighlightResult(const SearchHit &hit) {
     expandRow(containerRow);
   }
 }
+
+void JsonModel::toggleCaseInsensitive(bool isEnabled) { return; }

@@ -88,6 +88,8 @@ ApplicationWindow {
                     text: "Aa"
                     implicitWidth: 40
                     implicitHeight: 26
+                    checkable: true
+                    onClicked: jsonHandler.toggleCaseInsensitive(checked);
                 }
 
                 ToolButton {

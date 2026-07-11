@@ -55,6 +55,8 @@ public slots:
 
   void highlightRow(int row);
 
+  void toggleCaseInsensitive(bool isToggle);
+
 signals:
   void scrollToRow(int row);
   void searchPositionChanged(int current, int total);

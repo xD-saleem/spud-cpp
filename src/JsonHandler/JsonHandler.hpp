@@ -32,6 +32,7 @@ public:
   Q_INVOKABLE void collapseJsonNode(int visualRowIndex);
   Q_INVOKABLE void nextSearchResult();
   Q_INVOKABLE void previousSearchResult();
+  Q_INVOKABLE void toggleCaseInsensitive(bool isToggled);
 
 private:
   std::shared_ptr<JsonParserEngine> m_jsonService;
@@ -45,6 +46,7 @@ signals:
   void searchFound(std::vector<SearchHit> results, const QString &keyword);
   void nextSearchRequested();
   void previousSearchRequested();
+  void toggleCaseInsensitiveRequested(bool isToggled);
 };
 
 #endif // JSON_HANDLER_HPP
