@@ -227,18 +227,17 @@ ApplicationWindow {
                         }
 
                         Text {
-                            Layout.fillWidth: true
-                            Layout.fillHeight: true
+                          Layout.fillWidth: true
+                          Layout.fillHeight: true
 
-                            text: highlightedLabel
-                            textFormat: Text.RichText
+                          text: highlightedLabel
+                          textFormat: Text.RichText
 
-                            font.family: "Consolas"
-                            font.pixelSize: 13
-                            color: "#111111"
-
-                            elide: Text.ElideRight
-                            verticalAlignment: Text.AlignVCenter
+                          font.family: "Consolas"
+                          font.pixelSize: 13
+                          color: "#111111"
+                          elide: Text.ElideRight
+                          verticalAlignment: Text.AlignVCenter
                         }
                     }
 
