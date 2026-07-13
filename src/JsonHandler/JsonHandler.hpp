@@ -32,6 +32,7 @@ public:
   Q_INVOKABLE void collapseJsonNode(int visualRowIndex);
   Q_INVOKABLE void nextSearchResult();
   Q_INVOKABLE void previousSearchResult();
+  Q_INVOKABLE void toggleCaseInsensitive(bool isToggled);
 
 private:
   std::shared_ptr<JsonParserEngine> m_jsonService;

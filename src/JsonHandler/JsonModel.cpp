@@ -1,5 +1,7 @@
 #include "JsonModel.hpp"
 
+#include <qlogging.h>
+
 #include <QAbstractListModel>
 #include <QDebug>
 #include <QStringList>
