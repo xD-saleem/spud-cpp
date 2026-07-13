@@ -40,8 +40,21 @@ void JsonHandler::find(const QString &key) {
 
   qDebug() << "Received keyword:" << key;
 
-  auto future = QtConcurrent::run(
-      [this, stdKey]() { return m_jsonService->findKeywords(stdKey); });
+  auto future = QtConcurrent::run([this, stdKey]() {
+    auto start = std::chrono::steady_clock::now();
+
+    auto results = m_jsonService->findKeywords(stdKey);
+
+    auto end = std::chrono::steady_clock::now();
+
+    qDebug() << "findKeywords took"
+             << std::chrono::duration_cast<std::chrono::milliseconds>(end -
+                                                                      start)
+                    .count()
+             << "ms";
+
+    return results;
+  });
 
   future.then(this, [this, key](std::vector<SearchHit> results) {
     qDebug() << "Finished searching";
