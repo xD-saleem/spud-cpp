@@ -46,7 +46,6 @@ signals:
   void searchFound(std::vector<SearchHit> results, const QString &keyword);
   void nextSearchRequested();
   void previousSearchRequested();
-  void toggleCaseInsensitiveRequested(bool isToggled);
 };
 
 #endif // JSON_HANDLER_HPP

@@ -453,10 +453,3 @@ void JsonModel::revealAndHighlightResult(const SearchHit &hit) {
     expandRow(containerRow);
   }
 }
-
-void JsonModel::toggleCaseInsensitive(bool isEnabled) {
-  qDebug() << "i am trying to enable toggle the value is: " << isEnabled
-           << "\n";
-
-  return;
-}

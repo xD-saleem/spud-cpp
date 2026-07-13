@@ -264,7 +264,14 @@ JsonParserEngine::findKeywords(std::string_view keyword) const {
   const char *pos = begin;
 
   while (pos < end) {
-    pos = std::search(pos, end, keyword.begin(), keyword.end());
+    if (isCaseInsensitive) {
+      pos = std::search(pos, end, keyword.begin(), keyword.end(),
+                        [](unsigned char a, unsigned char b) {
+                          return std::tolower(a) == std::tolower(b);
+                        });
+    } else {
+      pos = std::search(pos, end, keyword.begin(), keyword.end());
+    }
 
     if (pos == end)
       break;
@@ -331,4 +338,8 @@ JsonNode JsonParserEngine::nodeAroundOffset(uint32_t offset) const {
     node.type = JsonNode::Type::Value;
 
   return node;
+}
+
+void JsonParserEngine::setCaseInsensitive(const bool caseInsensitive) {
+  isCaseInsensitive = caseInsensitive;
 }

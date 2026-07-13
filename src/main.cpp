@@ -45,9 +45,6 @@ int main(int argc, char *argv[]) {
   QObject::connect(&jsonHandler, &JsonHandler::previousSearchRequested, m.get(),
                    &JsonModel::previousSearchResult);
 
-  QObject::connect(&jsonHandler, &JsonHandler::toggleCaseInsensitiveRequested,
-                   m.get(), &JsonModel::toggleCaseInsensitive);
-
   engine.rootContext()->setContextProperty("jsonHandler", &jsonHandler);
   engine.rootContext()->setContextProperty("jsonModel", m.get());
 
