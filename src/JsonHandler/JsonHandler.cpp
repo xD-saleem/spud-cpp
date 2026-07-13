@@ -64,5 +64,5 @@ void JsonHandler::nextSearchResult() { emit nextSearchRequested(); }
 void JsonHandler::previousSearchResult() { emit previousSearchRequested(); }
 
 void JsonHandler::toggleCaseInsensitive(bool isEnabled) {
-  qDebug() << isEnabled;
+  emit toggleCaseInsensitiveRequested(isEnabled);
 }

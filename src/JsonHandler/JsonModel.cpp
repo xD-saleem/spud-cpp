@@ -1,5 +1,7 @@
 #include "JsonModel.hpp"
 
+#include <qlogging.h>
+
 #include <QAbstractListModel>
 #include <QDebug>
 #include <QStringList>
@@ -452,4 +454,9 @@ void JsonModel::revealAndHighlightResult(const SearchHit &hit) {
   }
 }
 
-void JsonModel::toggleCaseInsensitive(bool isEnabled) { return; }
+void JsonModel::toggleCaseInsensitive(bool isEnabled) {
+  qDebug() << "i am trying to enable toggle the value is: " << isEnabled
+           << "\n";
+
+  return;
+}
