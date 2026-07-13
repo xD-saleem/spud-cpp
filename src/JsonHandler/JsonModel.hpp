@@ -55,7 +55,7 @@ public slots:
 
   void highlightRow(int row);
 
-  void toggleCaseInsensitive(bool isToggle);
+  void toggleCaseInsensitive(bool isToggled);
 
 signals:
   void scrollToRow(int row);
