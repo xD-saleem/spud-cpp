@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <iostream>
+#include <regex>
 #include <string_view>
 
 JsonParserEngine::~JsonParserEngine() { closeFile(); }
@@ -252,8 +253,18 @@ std::string_view JsonParserEngine::value(const JsonNode &node) const {
   return {m_data + node.start, static_cast<size_t>(node.end - node.start + 1)};
 }
 
+bool isValidRegex(const std::string &pattern) {
+  try {
+    std::regex tmp(pattern);
+    return true;
+  } catch (const std::regex_error &e) {
+    return false;
+  }
+}
 std::vector<SearchHit>
 JsonParserEngine::findKeywords(std::string_view keyword) const {
+  bool isRegex = isValidRegex(std::string(keyword));
+
   std::vector<SearchHit> results;
 
   if (!m_data || keyword.empty())

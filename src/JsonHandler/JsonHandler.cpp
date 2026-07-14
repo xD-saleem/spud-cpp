@@ -40,6 +40,7 @@ void JsonHandler::find(const QString &key) {
 
   qDebug() << "Received keyword:" << key;
 
+  // TODO: Convert to a streaming model
   auto future = QtConcurrent::run([this, stdKey]() {
     auto start = std::chrono::steady_clock::now();
 
