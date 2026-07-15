@@ -1,6 +1,7 @@
 #include "JsonParserEngine.hpp"
 
 #include <fcntl.h>
+#include <qdebug.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -353,4 +354,8 @@ JsonNode JsonParserEngine::nodeAroundOffset(uint32_t offset) const {
 
 void JsonParserEngine::setCaseInsensitive(const bool caseInsensitive) {
   isCaseInsensitive = caseInsensitive;
+}
+
+void JsonParserEngine::setRegex(const bool isRegex) {
+  isRegexToggled = isRegex;
 }

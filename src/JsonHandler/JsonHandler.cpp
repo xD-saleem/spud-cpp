@@ -81,3 +81,8 @@ void JsonHandler::toggleCaseInsensitive(bool isEnabled) {
   qDebug() << "Received isEnabled: " << isEnabled;
   m_jsonService->setCaseInsensitive(isEnabled);
 }
+
+void JsonHandler::toggleRegex(bool isEnabled) {
+  qDebug() << "Received regex isEnabled: " << isEnabled;
+  m_jsonService->setRegex(isEnabled);
+}

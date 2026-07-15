@@ -49,12 +49,15 @@ public:
 
   void setCaseInsensitive(const bool caseInsensitive);
 
+  void setRegex(const bool regex);
+
   JsonNode nodeAroundOffset(uint32_t offset) const;
   // TODO put this in c++
   const char *data() const noexcept { return m_data; }
 
 private:
   bool isCaseInsensitive = false;
+  bool isRegexToggled = false;
   uint64_t m_fileSize = 0;
   std::string m_filePath;
 
