@@ -78,11 +78,11 @@ void JsonHandler::nextSearchResult() { emit nextSearchRequested(); }
 void JsonHandler::previousSearchResult() { emit previousSearchRequested(); }
 
 void JsonHandler::toggleCaseInsensitive(bool isEnabled) {
-  qDebug() << "Received isEnabled: " << isEnabled;
+  qDebug() << "[Search] Case insensitive:" << (isEnabled ? "ON" : "OFF");
   m_jsonService->setCaseInsensitive(isEnabled);
 }
 
 void JsonHandler::toggleRegex(bool isEnabled) {
-  qDebug() << "Received regex isEnabled: " << isEnabled;
+  qDebug() << "[Search] Regex:" << (isEnabled ? "ON" : "OFF");
   m_jsonService->setRegex(isEnabled);
 }
