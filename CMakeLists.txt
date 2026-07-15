@@ -13,7 +13,6 @@ set(CMAKE_CXX_STANDARD_REQUIRED TRUE)
 
 # Dependencies
 find_package(GTest CONFIG REQUIRED)
-find_package(simdjson CONFIG REQUIRED)
 find_package(Qt6 REQUIRED COMPONENTS Quick Widgets Core Gui Qml Concurrent)
 
 # qt_policy(SET QTP0001 NEW)
@@ -67,7 +66,6 @@ target_compile_options(main PRIVATE
 target_include_directories(main PRIVATE src)
 
 target_link_libraries(main PRIVATE
-    simdjson::simdjson
     Qt6::Quick
     Qt6::Widgets
     Qt6::Core
@@ -85,7 +83,6 @@ add_executable(tests
 target_include_directories(tests PRIVATE src)
 
 target_link_libraries(tests PRIVATE
-    simdjson::simdjson
     Qt6::Widgets
     GTest::gtest
     GTest::gmock
@@ -105,5 +102,3 @@ add_custom_target(
     COMMENT "Checking format in src..."
 )
 
-# target_compile_options(main PRIVATE -fsanitize=address -fno-omit-frame-pointer)
-# target_link_options(main PRIVATE -fsanitize=address)

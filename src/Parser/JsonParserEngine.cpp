@@ -266,6 +266,8 @@ std::vector<SearchHit>
 JsonParserEngine::findKeywords(std::string_view keyword) const {
   bool isRegex = isValidRegex(std::string(keyword));
 
+  std::cout << isRegex << "\n";
+
   std::vector<SearchHit> results;
 
   if (!m_data || keyword.empty())

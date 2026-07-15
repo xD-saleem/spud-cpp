@@ -3,7 +3,6 @@
   "name": "json2nd",
   "version": "0.0.1",
   "dependencies": [
-    "simdjson",
     "gtest"
   ]
 }
