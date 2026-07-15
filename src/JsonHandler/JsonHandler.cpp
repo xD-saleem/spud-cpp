@@ -40,6 +40,7 @@ void JsonHandler::find(const QString &key) {
 
   qDebug() << "Received keyword:" << key;
 
+  // TODO: Convert to a streaming model
   auto future = QtConcurrent::run([this, stdKey]() {
     auto start = std::chrono::steady_clock::now();
 
@@ -79,4 +80,9 @@ void JsonHandler::previousSearchResult() { emit previousSearchRequested(); }
 void JsonHandler::toggleCaseInsensitive(bool isEnabled) {
   qDebug() << "Received isEnabled: " << isEnabled;
   m_jsonService->setCaseInsensitive(isEnabled);
+}
+
+void JsonHandler::toggleRegex(bool isEnabled) {
+  qDebug() << "Received regex isEnabled: " << isEnabled;
+  m_jsonService->setRegex(isEnabled);
 }

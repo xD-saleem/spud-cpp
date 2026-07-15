@@ -95,6 +95,8 @@ ApplicationWindow {
                 ToolButton {
                     text: ".*"
                     implicitWidth: 40
+                    onClicked: jsonHandler.toggleRegex(checked);
+                    checkable: true
                     implicitHeight: 26
                 }
 
