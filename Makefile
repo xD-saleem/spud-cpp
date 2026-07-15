@@ -1,17 +1,20 @@
 buildRelease:
-		cmake -B build -S . \
-    -G Ninja \
-    -DCMAKE_TOOLCHAIN_FILE=/home/slim/vcpkg/scripts/buildsystems/vcpkg.cmake \
-    -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
-    -DCMAKE_EXPORT_COMPILE_COMMANDS=1
-		cmake --build build --parallel
+	cmake -B build -S . \
+		-G Ninja \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DCMAKE_TOOLCHAIN_FILE=/home/slim/vcpkg/scripts/buildsystems/vcpkg.cmake \
+		-DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+		-DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+	cmake --build build --parallel
 
 buildDebug:
-		cmake -B build -S . \
-			-DCMAKE_TOOLCHAIN_FILE=/home/slim/vcpkg/scripts/buildsystems/vcpkg.cmake \
-			-DCMAKE_BUILD_TYPE=Debug \
-			-DCMAKE_EXPORT_COMPILE_COMMANDS=1
-		make -C build -j$(nproc)
+	cmake -B build-debug -S . \
+		-G Ninja \
+		-DCMAKE_BUILD_TYPE=Debug \
+		-DCMAKE_TOOLCHAIN_FILE=/home/slim/vcpkg/scripts/buildsystems/vcpkg.cmake \
+		-DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+		-DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+	cmake --build build-debug --parallel
 
 run:
 	./build/main
