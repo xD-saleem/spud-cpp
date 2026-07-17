@@ -278,6 +278,7 @@ JsonParserEngine::findKeywords(std::string_view keyword) const {
   const char *pos = begin;
 
   while (pos < end) {
+    // TODO add regex:
     if (isCaseInsensitive) {
       pos = std::search(pos, end, keyword.begin(), keyword.end(),
                         [](unsigned char a, unsigned char b) {

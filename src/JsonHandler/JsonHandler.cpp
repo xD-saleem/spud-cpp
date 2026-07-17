@@ -43,7 +43,11 @@ void JsonHandler::find(const QString &key) {
   // TODO: Convert to a streaming model
   auto future = QtConcurrent::run([this, stdKey]() {
     auto start = std::chrono::steady_clock::now();
-
+    // TODO
+    //  create a channel here.
+    //  pass in the channel to this function.
+    //  get the results to the channel.
+    //  every 5 seconds, take from the channel the results and emit to gui.
     auto results = m_jsonService->findKeywords(stdKey);
 
     auto end = std::chrono::steady_clock::now();
