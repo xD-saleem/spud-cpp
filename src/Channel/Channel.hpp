@@ -1,14 +1,15 @@
 #ifndef CHANNEL_HPP
 #define CHANNEL_HPP
 
-class Channel {
+#include <cstddef>
+#include <iostream>
+
+template <class T, std::size_t N> class Channel {
 public:
   Channel() = default;
   ~Channel() = default;
 
-  void print();
-
-private:
+  void print(const T &value) { std::cout << value << "\n"; }
 };
 
-#endif
+#endif // CHANNEL_HPP

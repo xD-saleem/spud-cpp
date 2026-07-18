@@ -60,6 +60,6 @@
 //
 
 int main(int argc, char *argv[]) {
-  Channel c = Channel{};
-  c.print();
+  Channel c = Channel<int, 4>{};
+  c.print(4);
 }

@@ -35,7 +35,6 @@ set(CPP_TEMPLATE_SOURCES
     src/Parser/JsonParserEngine.cpp
     src/Parser/JsonParserEngine.hpp
 
-    src/Channel/Channel.cpp
     src/Channel/Channel.hpp
 )
 
