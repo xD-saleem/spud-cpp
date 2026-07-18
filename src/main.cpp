@@ -61,5 +61,5 @@
 
 int main(int argc, char *argv[]) {
   Channel c = Channel<int, 4>{};
-  c.print(4);
+  c.send(4);
 }
