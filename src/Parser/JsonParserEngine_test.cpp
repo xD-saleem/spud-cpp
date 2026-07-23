@@ -3,6 +3,7 @@
 
 #include <gtest/gtest.h>
 
+#include <complex>
 #include <vector>
 
 TEST(JsonParserEngine, emptyObject) {
@@ -97,10 +98,51 @@ TEST(JsonParserEngine, veryNested) {
   auto items = service.discoverRoots();
   EXPECT_EQ(items.size(), 1);
 
-  items = service.expandNode(items[0]);
+  auto firstItem = items[0];
+  std::string_view universeLabel = service.key(firstItem);
+  EXPECT_EQ(universeLabel, "universe");
+  EXPECT_EQ(firstItem.type, JsonNode::Type::Object);
 
-  EXPECT_EQ(items[0].type, JsonNode::Type::Array);
-  EXPECT_EQ(items[1].type, JsonNode::Type::Object);
+  //-1 is root
+  EXPECT_EQ(firstItem.arrayIndex, -1);
+
+  auto universe = service.expandNode(firstItem);
+
+  // Galaxy array
+  auto galaxyArr = universe[0];
+  EXPECT_EQ(galaxyArr.type, JsonNode::Type::Array);
+  std::string_view galaxyView = service.key(galaxyArr);
+  EXPECT_EQ(galaxyView, "galaxies");
+
+  // Metadata object
+  auto metadataObj = universe[1];
+  EXPECT_EQ(metadataObj.type, JsonNode::Type::Object);
+  std::string_view metadataView = service.key(metadataObj);
+  EXPECT_EQ(metadataView, "metadata");
+
+  // metadata fields
+  auto metadataFields = service.expandNode(metadataObj);
+  EXPECT_EQ(metadataFields.size(), 3);
+
+  // created at
+  auto createdAt = metadataFields[0];
+  EXPECT_EQ(createdAt.type, JsonNode::Type::Value);
+  std::string_view createdAtKey = service.key(createdAt);
+  EXPECT_EQ(createdAtKey, "created_at");
+
+  std::string_view createdAtValue = service.value(createdAt);
+  EXPECT_EQ(createdAtValue, "\"2026-04-19T12:00:00Z\"");
+
+  // version
+  auto version = metadataFields[1];
+  EXPECT_EQ(version.type, JsonNode::Type::Value);
+  std::string_view versionKey = service.key(version);
+  EXPECT_EQ(versionKey, "version");
+
+  std::string_view versionValue = service.value(version);
+  EXPECT_EQ(versionValue, "1");
+
+  auto flagArray = metadataFields[2];
 
   service.closeFile();
 }
