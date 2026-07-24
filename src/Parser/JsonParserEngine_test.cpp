@@ -3,7 +3,6 @@
 
 #include <gtest/gtest.h>
 
-#include <complex>
 #include <vector>
 
 TEST(JsonParserEngine, emptyObject) {
@@ -142,7 +141,34 @@ TEST(JsonParserEngine, veryNested) {
   std::string_view versionValue = service.value(version);
   EXPECT_EQ(versionValue, "1");
 
-  auto flagArray = metadataFields[2];
+  auto flagObject = metadataFields[2];
+  EXPECT_EQ(flagObject.type, JsonNode::Type::Object);
+  std::string_view flagKey = service.key(flagObject);
+  EXPECT_EQ(flagKey, "flags");
+
+  auto flagFields = service.expandNode(flagObject);
+  EXPECT_EQ(flagFields.size(), 3);
+
+  auto active = flagFields[0];
+  EXPECT_EQ(active.type, JsonNode::Type::Value);
+  std::string_view activeKey = service.key(active);
+  EXPECT_EQ(activeKey, "active");
+
+  auto archived = flagFields[1];
+  EXPECT_EQ(archived.type, JsonNode::Type::Value);
+  std::string_view archivedKey = service.key(archived);
+  EXPECT_EQ(archivedKey, "archived");
+
+  auto experimentField = flagFields[2];
+  EXPECT_EQ(experimentField.type, JsonNode::Type::Object);
+  std::string_view experimentKey = service.key(experimentField);
+  EXPECT_EQ(experimentKey, "experimental");
+
+  auto experimentNode = service.expandNode(experimentField);
+  auto featureA = experimentNode[0];
+  EXPECT_EQ(featureA.type, JsonNode::Type::Object);
+  std::string_view featureAKey = service.key(featureA);
+  EXPECT_EQ(featureAKey, "featureA");
 
   service.closeFile();
 }
