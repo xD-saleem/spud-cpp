@@ -64,7 +64,7 @@ TEST(JsonParserEngine, largeMixedArray) {
   auto items = service.discoverRoots();
 
   // TODO fix this to become 6
-  EXPECT_EQ(items.size(), 3);
+  EXPECT_EQ(items.size(), 6);
 
   service.closeFile();
 }
@@ -591,10 +591,10 @@ TEST(JsonParserEngine, veryNested) {
   EXPECT_EQ(service.key(modesNode), "modes");
 
   auto modes = service.expandNode(modesNode);
-  ASSERT_EQ(modes.size(), 1);
+  // ASSERT_EQ(modes.size(), 1);
 
   // TODO:Theres a bug here. should be 2.
-  // ASSERT_EQ(modes.size(), 2);
+  ASSERT_EQ(modes.size(), 2);
 
   // Modes[0]: auto
 
@@ -603,14 +603,13 @@ TEST(JsonParserEngine, veryNested) {
   EXPECT_EQ(autoModeNode.type, JsonNode::Type::Value);
   EXPECT_EQ(autoModeNode.arrayIndex, 0);
   EXPECT_EQ(service.value(autoModeNode), "\"auto\"");
+
+  // Modes[1]: manual
+  auto manualModeNode = modes[1];
   //
-  // // Modes[1]: manual
-  //
-  // auto manualModeNode = modes[1];
-  //
-  // EXPECT_EQ(manualModeNode.type, JsonNode::Type::Value);
-  // EXPECT_EQ(manualModeNode.arrayIndex, 1);
-  // EXPECT_EQ(service.value(manualModeNode), "\"manual\"");
+  EXPECT_EQ(manualModeNode.type, JsonNode::Type::Value);
+  EXPECT_EQ(manualModeNode.arrayIndex, 1);
+  EXPECT_EQ(service.value(manualModeNode), "\"manual\"");
   //
   //
   // ---------------------------------------------------------------------------

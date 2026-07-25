@@ -102,13 +102,13 @@ JsonParserEngine::discoverChildren(uint32_t begin, uint32_t end,
 
   char root = m_data[begin];
 
-  const bool parentIsArray = root == '[';
-  int32_t arrayIndex = 0;
-
   if (root != '{' && root != '[')
     return out;
 
-  const bool parentIsObject = root == '{';
+  const bool parentIsObject = (root == '{');
+  const bool parentIsArray = (root == '[');
+
+  int32_t arrayIndex = 0;
 
   bool inString = false;
   bool escape = false;
@@ -132,10 +132,10 @@ JsonParserEngine::discoverChildren(uint32_t begin, uint32_t end,
       } else if (c == '"') {
         inString = false;
 
-        if (parentIsObject && depth == 1 && keyEnd == 0) {
+        if (parentIsObject && depth == 1 && keyEnd == 0)
           keyEnd = i - 1;
-        }
       }
+
       continue;
     }
 
@@ -145,9 +145,7 @@ JsonParserEngine::discoverChildren(uint32_t begin, uint32_t end,
       if (parentIsObject && depth == 1 && !haveValueStart) {
         keyStart = i + 1;
         keyEnd = 0;
-      }
-
-      if (!parentIsObject && depth == 1 && !haveValueStart) {
+      } else if (!parentIsObject && depth == 1 && !haveValueStart) {
         valueStart = i;
         haveValueStart = true;
       }
@@ -171,7 +169,7 @@ JsonParserEngine::discoverChildren(uint32_t begin, uint32_t end,
       continue;
     }
 
-    if ((c == '{' || c == '[')) {
+    if (c == '{' || c == '[') {
       if (!haveValueStart && depth == 1) {
         valueStart = i;
         haveValueStart = true;
@@ -182,9 +180,10 @@ JsonParserEngine::discoverChildren(uint32_t begin, uint32_t end,
     }
 
     if (c == '}' || c == ']') {
-      --depth;
-
-      if (haveValueStart && depth == 1) {
+      // Closing a nested object/array.
+      if (haveValueStart &&
+          (m_data[valueStart] == '{' || m_data[valueStart] == '[') &&
+          depth == 2) {
         JsonNode node;
         node.start = valueStart;
         node.end = i;
@@ -192,13 +191,36 @@ JsonParserEngine::discoverChildren(uint32_t begin, uint32_t end,
         node.keyEnd = parentIsObject ? keyEnd : 0;
         node.depth = childDepth;
         node.arrayIndex = parentIsArray ? arrayIndex++ : -1;
+        node.type = (m_data[valueStart] == '{') ? JsonNode::Type::Object
+                                                : JsonNode::Type::Array;
 
-        if (m_data[valueStart] == '{')
-          node.type = JsonNode::Type::Object;
-        else if (m_data[valueStart] == '[')
-          node.type = JsonNode::Type::Array;
-        else
-          node.type = JsonNode::Type::Value;
+        out.push_back(std::move(node));
+
+        haveValueStart = false;
+        keyStart = keyEnd = 0;
+      }
+
+      --depth;
+
+      // Last primitive value before closing ] or }
+      if (depth == 0 && haveValueStart && m_data[valueStart] != '{' &&
+          m_data[valueStart] != '[') {
+        uint32_t valueEnd = i - 1;
+
+        while (valueEnd > valueStart &&
+               (m_data[valueEnd] == ' ' || m_data[valueEnd] == '\n' ||
+                m_data[valueEnd] == '\r' || m_data[valueEnd] == '\t')) {
+          --valueEnd;
+        }
+
+        JsonNode node;
+        node.start = valueStart;
+        node.end = valueEnd;
+        node.keyStart = parentIsObject ? keyStart : 0;
+        node.keyEnd = parentIsObject ? keyEnd : 0;
+        node.depth = childDepth;
+        node.arrayIndex = parentIsArray ? arrayIndex++ : -1;
+        node.type = JsonNode::Type::Value;
 
         out.push_back(std::move(node));
 
@@ -209,11 +231,16 @@ JsonParserEngine::discoverChildren(uint32_t begin, uint32_t end,
       continue;
     }
 
-    if ((c == ',' || i == end - 1) && depth == 1 && haveValueStart) {
-      uint32_t valueEnd = i;
+    // Primitive value start (number, true, false, null)
+    if (depth == 1 && !haveValueStart &&
+        !std::isspace(static_cast<unsigned char>(c)) && c != ',') {
+      valueStart = i;
+      haveValueStart = true;
+    }
 
-      if (c == ',')
-        valueEnd = i - 1;
+    // Primitive value terminated by comma.
+    if (c == ',' && depth == 1 && haveValueStart) {
+      uint32_t valueEnd = i - 1;
 
       while (valueEnd > valueStart &&
              (m_data[valueEnd] == ' ' || m_data[valueEnd] == '\n' ||
@@ -231,6 +258,7 @@ JsonParserEngine::discoverChildren(uint32_t begin, uint32_t end,
       node.type = JsonNode::Type::Value;
 
       out.push_back(std::move(node));
+
       haveValueStart = false;
       keyStart = keyEnd = 0;
     }
@@ -264,7 +292,7 @@ bool isValidRegex(const std::string &pattern) {
 }
 std::vector<SearchHit>
 JsonParserEngine::findKeywords(std::string_view keyword) const {
-  bool isRegex = isValidRegex(std::string(keyword));
+  // bool isRegex = isValidRegex(std::string(keyword));
 
   std::vector<SearchHit> results;
 
