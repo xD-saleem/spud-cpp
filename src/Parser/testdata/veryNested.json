@@ -67,7 +67,7 @@
             "enabled": true,
             "config": {
               "threshold": 0.75,
-              "modes": ["auto", "manual"],
+              "modes": ["auto", "cheese"],
               "history": [
                 { "timestamp": "2026-01-01", "value": 0.5 },
                 { "timestamp": "2026-02-01", "value": 0.65 }
