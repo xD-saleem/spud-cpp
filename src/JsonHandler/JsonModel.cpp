@@ -5,6 +5,7 @@
 #include <QAbstractListModel>
 #include <QDebug>
 #include <QStringList>
+#include <iostream>
 #include <limits>
 #include <vector>
 
@@ -43,7 +44,6 @@ QVariant JsonModel::data(const QModelIndex &index, int role) const {
     return row.searchHit;
 
   case HighlightedLabelRole:
-    qDebug() << "HighlightedLabelRole requested";
     return buildHighlightedLabel(row);
 
   default:
