@@ -63,7 +63,6 @@ TEST(JsonParserEngine, largeMixedArray) {
 
   auto items = service.discoverRoots();
 
-  // TODO fix this to become 6
   EXPECT_EQ(items.size(), 6);
 
   service.closeFile();
@@ -591,9 +590,6 @@ TEST(JsonParserEngine, veryNested) {
   EXPECT_EQ(service.key(modesNode), "modes");
 
   auto modes = service.expandNode(modesNode);
-  // ASSERT_EQ(modes.size(), 1);
-
-  // TODO:Theres a bug here. should be 2.
   ASSERT_EQ(modes.size(), 2);
 
   // Modes[0]: auto
@@ -610,8 +606,7 @@ TEST(JsonParserEngine, veryNested) {
   EXPECT_EQ(manualModeNode.type, JsonNode::Type::Value);
   EXPECT_EQ(manualModeNode.arrayIndex, 1);
   EXPECT_EQ(service.value(manualModeNode), "\"manual\"");
-  //
-  //
+
   // ---------------------------------------------------------------------------
   // Config: history
   // ---------------------------------------------------------------------------
@@ -626,7 +621,6 @@ TEST(JsonParserEngine, veryNested) {
 
   // ===========================================================================
   // History[0]
-  //
   // ===========================================================================
 
   auto firstHistoryNode = historyEntries[0];
