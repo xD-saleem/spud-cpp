@@ -61,15 +61,28 @@
 // }
 //
 
+void process(const int &value) { std::cout << "processing: " << value << "\n"; }
+
 int main() {
-  Channel c = Channel<int, 4>{};
-  c.send(4);
-  c.send(5);
-  c.send(6);
-  c.send(7);
+  Channel<int> c;
+  std::vector<std::thread> workers;
 
-  auto value = c.recv();
-  std::cout << value << "\n";
+  for (int i = 0; i < 4; ++i) {
+    workers.emplace_back([&c]() {
+      int value;
+      while (c.pop(value)) {
+        process(value);
+      }
+    });
+  }
+  for (auto i = 0; i < 1000000; ++i) {
+    std::cout << "pushing : " << i << "\n";
+    c.push(i);
+  }
 
-  // c.send("4 string");
+  c.close();
+
+  for (auto &w : workers) {
+    w.join();
+  }
 }

@@ -1,34 +1,49 @@
 #pragma once
 
-#include <optional>
-#include <vector>
+#include <condition_variable>
+#include <queue>
+
 #ifndef CHANNEL_HPP
 #define CHANNEL_HPP
 
 #include <cstddef>
 #include <mutex>
 
-template <class T, std::size_t N> class Channel {
+template <typename T> class Channel {
+  std::queue<T> queue;
+  std::mutex mtx;
+  std::condition_variable cv;
+  bool closed = false;
+
 public:
-  std::mutex m;
-  std::vector<T> values;
-
-  Channel() = default;
-  ~Channel() = default;
-
-  void send(const T &value) { values.push_back(value); }
-
-  T recv() {
-    std::scoped_lock lock(m);
-
-    if (!values.empty()) {
-      auto value = values.back();
-      values.pop_back(); // Or values.erase(std::prev(values.end()));
-      return value;
+  void push(T item) {
+    {
+      std::lock_guard<std::mutex> lock(mtx);
+      queue.push(item);
     }
+    cv.notify_one();
+  }
 
-    return T{}; // Or return std::optional<T>
+  // bool pop() {
+  bool pop(T &out_item) {
+    std::unique_lock<std::mutex> lock(mtx);
+
+    cv.wait(lock, [this]() { return !queue.empty() || closed; });
+
+    if (queue.empty() && closed)
+      return false;
+
+    out_item = queue.front();
+    queue.pop();
+    return true;
+  }
+
+  void close() {
+    {
+      std::lock_guard<std::mutex> lock(mtx);
+      closed = true;
+    }
+    cv.notify_all();
   }
 };
-
 #endif // CHANNEL_HPP
