@@ -1,25 +1,33 @@
 #pragma once
 
+#include <optional>
+#include <vector>
 #ifndef CHANNEL_HPP
 #define CHANNEL_HPP
 
 #include <cstddef>
-#include <iostream>
 #include <mutex>
 
 template <class T, std::size_t N> class Channel {
 public:
   std::mutex m;
+  std::vector<T> values;
 
   Channel() = default;
   ~Channel() = default;
 
-  void send(const T &value) { std::cout << value << "\n"; }
+  void send(const T &value) { values.push_back(value); }
 
   T recv() {
-    m.lock();
+    std::scoped_lock lock(m);
 
-    m.unlock();
+    if (!values.empty()) {
+      auto value = values.back();
+      values.pop_back(); // Or values.erase(std::prev(values.end()));
+      return value;
+    }
+
+    return T{}; // Or return std::optional<T>
   }
 };
 

@@ -11,6 +11,8 @@
 #include <QTableView>
 #include <QUrl>
 #include <QtQml/QQmlEngine>
+#include <any>
+#include <iostream>
 
 #include "Channel/Channel.hpp"
 #include "JsonHandler/JsonHandler.hpp"
@@ -59,7 +61,15 @@
 // }
 //
 
-int main(int argc, char *argv[]) {
+int main() {
   Channel c = Channel<int, 4>{};
   c.send(4);
+  c.send(5);
+  c.send(6);
+  c.send(7);
+
+  auto value = c.recv();
+  std::cout << value << "\n";
+
+  // c.send("4 string");
 }
