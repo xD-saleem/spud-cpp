@@ -5,6 +5,7 @@
 #include <QAbstractListModel>
 #include <QDebug>
 #include <QStringList>
+#include <iostream>
 #include <limits>
 #include <vector>
 
