@@ -64,4 +64,4 @@ private:
   int m_fd = -1;
 };
 
-#endif
+#endif // JSON_PARSER_ENGINE_HPP

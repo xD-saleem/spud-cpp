@@ -55,3 +55,30 @@ int main(int argc, char *argv[]) {
 
   return app.exec();
 }
+
+// void process(const int &value) { std::cout << "processing: " << value <<
+// "\n"; }
+//
+// int main() {
+//   Channel<int> c;
+//   std::vector<std::thread> workers;
+//
+//   for (int i = 0; i < 4; ++i) {
+//     workers.emplace_back([&c]() {
+//       int value;
+//       while (c.pop(value)) {
+//         process(value);
+//       }
+//     });
+//   }
+//   for (auto i = 0; i < 1000000; ++i) {
+//     std::cout << "pushing : " << i << "\n";
+//     c.push(i);
+//   }
+//
+//   c.close();
+//
+//   for (auto &w : workers) {
+//     w.join();
+//   }
+// }
