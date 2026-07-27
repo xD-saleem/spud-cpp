@@ -23,18 +23,18 @@ public:
     cv.notify_one();
   }
 
-  // bool pop() {
-  bool pop(T &out_item) {
+  std::optional<T> pop() {
     std::unique_lock<std::mutex> lock(mtx);
 
-    cv.wait(lock, [this]() { return !queue.empty() || closed; });
+    cv.wait(lock, [this] { return !queue.empty() || closed; });
 
     if (queue.empty() && closed)
-      return false;
+      return std::nullopt;
 
-    out_item = queue.front();
+    T item = std::move(queue.front());
     queue.pop();
-    return true;
+
+    return item;
   }
 
   void close() {

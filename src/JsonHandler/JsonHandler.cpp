@@ -6,6 +6,7 @@
 #include <memory>
 #include <string>
 
+#include "Channel/Channel.hpp"
 #include "Parser/JsonParserEngine.hpp"
 
 JsonHandler::JsonHandler(std::shared_ptr<JsonParserEngine> service,
@@ -40,28 +41,33 @@ void JsonHandler::find(const QString &key) {
 
   qDebug() << "Received keyword:" << key;
 
-  // TODO: Convert to a streaming model
-  auto future = QtConcurrent::run([this, stdKey]() {
-    auto start = std::chrono::steady_clock::now();
+  auto channel = std::make_shared<Channel<SearchHit>>();
 
-    auto results = m_jsonService->findKeywords(stdKey);
+  QPointer<JsonHandler> self(this);
 
-    auto end = std::chrono::steady_clock::now();
+  QtConcurrent::run([self, channel, key]() {
+    std::vector<SearchHit> results;
 
-    qDebug() << "findKeywords took"
-             << std::chrono::duration_cast<std::chrono::milliseconds>(end -
-                                                                      start)
-                    .count()
-             << "ms";
+    while (auto hit = channel->pop()) {
+      results.push_back(std::move(*hit));
 
-    return results;
+      if (!self)
+        return;
+
+      emit self->searchFound(results, key);
+    }
   });
 
-  future.then(this, [this, key](std::vector<SearchHit> results) {
-    qDebug() << "Finished searching";
-    qDebug() << "Results:" << results.size();
+  // Producer: pushes hits while searching.
+  QtConcurrent::run([self, channel, stdKey]() {
+    if (!self) {
+      channel->close();
+      return;
+    }
 
-    emit searchFound(std::move(results), key);
+    self->m_jsonService->findKeywords(stdKey, *channel);
+
+    channel->close();
   });
 }
 

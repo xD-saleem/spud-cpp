@@ -11,6 +11,8 @@
 #include <regex>
 #include <string_view>
 
+#include "Channel/Channel.hpp"
+
 JsonParserEngine::~JsonParserEngine() { closeFile(); }
 
 bool JsonParserEngine::loadFile(const std::string &filePath) {
@@ -290,23 +292,18 @@ bool isValidRegex(const std::string &pattern) {
     return false;
   }
 }
-std::vector<SearchHit>
-JsonParserEngine::findKeywords(std::string_view keyword) const {
-  // bool isRegex = isValidRegex(std::string(keyword));
-
-  // std::cout << isRegex << "\n";
-
-  std::vector<SearchHit> results;
-
-  if (!m_data || keyword.empty())
-    return results;
+void JsonParserEngine::findKeywords(std::string_view keyword,
+                                    Channel<SearchHit> &channel) const {
+  if (!m_data || keyword.empty()) {
+    channel.close();
+    return;
+  }
 
   const char *begin = m_data;
   const char *end = m_data + m_fileSize;
   const char *pos = begin;
 
   while (pos < end) {
-    // TODO add regex:
     if (isCaseInsensitive) {
       pos = std::search(pos, end, keyword.begin(), keyword.end(),
                         [](unsigned char a, unsigned char b) {
@@ -320,7 +317,6 @@ JsonParserEngine::findKeywords(std::string_view keyword) const {
       break;
 
     const uint32_t hitStart = static_cast<uint32_t>(pos - begin);
-
     const uint32_t hitEnd =
         hitStart + static_cast<uint32_t>(keyword.size()) - 1;
 
@@ -329,13 +325,14 @@ JsonParserEngine::findKeywords(std::string_view keyword) const {
     hit.matchStart = hitStart;
     hit.matchEnd = hitEnd;
 
-    results.push_back(hit);
+    channel.push(std::move(hit));
 
     pos += keyword.size();
   }
 
-  return results;
+  channel.close();
 }
+
 JsonNode JsonParserEngine::nodeAroundOffset(uint32_t offset) const {
   JsonNode node{};
 

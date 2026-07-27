@@ -5,6 +5,8 @@
 #include <string>
 #include <vector>
 
+#include "Channel/Channel.hpp"
+
 struct JsonNode {
   uint32_t start; // First byte of the value
   uint32_t end;   // Last byte of the value
@@ -45,7 +47,8 @@ public:
 
   std::vector<JsonNode> expandNode(const JsonNode &parent) const;
 
-  std::vector<SearchHit> findKeywords(const std::string_view keyword) const;
+  void findKeywords(std::string_view keyword,
+                    Channel<SearchHit> &channel) const;
 
   void setCaseInsensitive(const bool caseInsensitive);
 
