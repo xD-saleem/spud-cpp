@@ -6,7 +6,6 @@
 #ifndef CHANNEL_HPP
 #define CHANNEL_HPP
 
-#include <cstddef>
 #include <mutex>
 
 template <typename T> class Channel {

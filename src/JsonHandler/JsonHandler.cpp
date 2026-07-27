@@ -6,7 +6,6 @@
 #include <memory>
 #include <string>
 
-#include "Channel/Channel.hpp"
 #include "Parser/JsonParserEngine.hpp"
 
 JsonHandler::JsonHandler(std::shared_ptr<JsonParserEngine> service,
@@ -41,25 +40,23 @@ void JsonHandler::find(const QString &key) {
 
   qDebug() << "Received keyword:" << key;
 
-  auto channel = std::make_shared<Channel<SearchHit>>();
-
-  // 2. Worker thread: Searches and streams hits into the channel
-  QtConcurrent::run([this, stdKey, channel]() {
+  // TODO: Convert to a streaming model
+  auto future = QtConcurrent::run([this, stdKey]() {
     auto start = std::chrono::steady_clock::now();
 
-    // findKeywords pushes hits directly into channel as it finds them
-    m_jsonService->findKeywords(stdKey, channel);
-
-    // Close channel to signal no more items are coming
-    channel->close();
+    auto results = m_jsonService->findKeywords(stdKey);
 
     auto end = std::chrono::steady_clock::now();
+
     qDebug() << "findKeywords took"
              << std::chrono::duration_cast<std::chrono::milliseconds>(end -
                                                                       start)
                     .count()
              << "ms";
+
+    return results;
   });
+
   future.then(this, [this, key](std::vector<SearchHit> results) {
     qDebug() << "Finished searching";
     qDebug() << "Results:" << results.size();
@@ -81,11 +78,11 @@ void JsonHandler::nextSearchResult() { emit nextSearchRequested(); }
 void JsonHandler::previousSearchResult() { emit previousSearchRequested(); }
 
 void JsonHandler::toggleCaseInsensitive(bool isEnabled) {
-  qDebug() << "[Search] Case insensitive:" << (isEnabled ? "ON" : "OFF");
+  qDebug() << "Received isEnabled: " << isEnabled;
   m_jsonService->setCaseInsensitive(isEnabled);
 }
 
 void JsonHandler::toggleRegex(bool isEnabled) {
-  qDebug() << "[Search] Regex:" << (isEnabled ? "ON" : "OFF");
+  qDebug() << "Received regex isEnabled: " << isEnabled;
   m_jsonService->setRegex(isEnabled);
 }
