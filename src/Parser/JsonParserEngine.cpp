@@ -264,9 +264,9 @@ bool isValidRegex(const std::string &pattern) {
 }
 std::vector<SearchHit>
 JsonParserEngine::findKeywords(std::string_view keyword) const {
-  bool isRegex = isValidRegex(std::string(keyword));
+  // bool isRegex = isValidRegex(std::string(keyword));
 
-  std::cout << isRegex << "\n";
+  // std::cout << isRegex << "\n";
 
   std::vector<SearchHit> results;
 
