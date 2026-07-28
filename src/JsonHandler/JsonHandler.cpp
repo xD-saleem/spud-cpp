@@ -1,5 +1,6 @@
 #include "JsonHandler.hpp"
 
+#include <Channel/Channel.hpp>
 #include <QDebug>
 #include <QtConcurrent>
 #include <iostream>
@@ -44,24 +45,12 @@ void JsonHandler::find(const QString &key) {
   auto future = QtConcurrent::run([this, stdKey]() {
     auto start = std::chrono::steady_clock::now();
 
-    auto results = m_jsonService->findKeywords(stdKey);
+    std::shared_ptr<Channel<SearchHit>> c =
+        std::make_shared<Channel<SearchHit>>();
 
-    auto end = std::chrono::steady_clock::now();
+    m_jsonService->findKeywords(stdKey, c);
 
-    qDebug() << "findKeywords took"
-             << std::chrono::duration_cast<std::chrono::milliseconds>(end -
-                                                                      start)
-                    .count()
-             << "ms";
-
-    return results;
-  });
-
-  future.then(this, [this, key](std::vector<SearchHit> results) {
-    qDebug() << "Finished searching";
-    qDebug() << "Results:" << results.size();
-
-    emit searchFound(std::move(results), key);
+    emit searchFound();
   });
 }
 

@@ -290,16 +290,18 @@ bool isValidRegex(const std::string &pattern) {
     return false;
   }
 }
-std::vector<SearchHit>
-JsonParserEngine::findKeywords(std::string_view keyword) const {
+
+void JsonParserEngine::findKeywords(
+    std::string_view keyword,
+    std::shared_ptr<Channel<SearchHit>> &channel) const {
   // bool isRegex = isValidRegex(std::string(keyword));
 
   // std::cout << isRegex << "\n";
 
-  std::vector<SearchHit> results;
-
-  if (!m_data || keyword.empty())
-    return results;
+  if (!m_data || keyword.empty()) {
+    channel->close();
+    return;
+  }
 
   const char *begin = m_data;
   const char *end = m_data + m_fileSize;
@@ -329,12 +331,12 @@ JsonParserEngine::findKeywords(std::string_view keyword) const {
     hit.matchStart = hitStart;
     hit.matchEnd = hitEnd;
 
-    results.push_back(hit);
+    channel->push(hit);
 
     pos += keyword.size();
   }
 
-  return results;
+  return;
 }
 JsonNode JsonParserEngine::nodeAroundOffset(uint32_t offset) const {
   JsonNode node{};
