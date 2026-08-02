@@ -225,6 +225,7 @@ void JsonModel::onSearchResults(std::vector<SearchHit> results,
 
   if (m_searchResults.empty()) {
     emit searchPositionChanged(0, 0);
+    emit scrollToRow(0);
     return;
   }
 
