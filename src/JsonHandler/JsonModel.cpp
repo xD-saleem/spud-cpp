@@ -46,6 +46,12 @@ QVariant JsonModel::data(const QModelIndex &index, int role) const {
   case HighlightedLabelRole:
     return buildHighlightedLabel(row);
 
+  case CopyValueRole:
+    return row.displayLabel;
+
+  case CopyableRole:
+    return !row.hasChildren;
+
   default:
     return {};
   }
@@ -57,7 +63,9 @@ QHash<int, QByteArray> JsonModel::roleNames() const {
           {DepthRole, "depth"},
           {ExpandedRole, "expanded"},
           {SearchHitRole, "searchHit"},
-          {HighlightedLabelRole, "highlightedLabel"}};
+          {HighlightedLabelRole, "highlightedLabel"},
+          {CopyValueRole, "copyValue"},
+          {CopyableRole, "copyable"}};
 }
 
 void JsonModel::clear() {

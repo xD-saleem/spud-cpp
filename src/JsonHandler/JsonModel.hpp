@@ -30,7 +30,9 @@ public:
     DepthRole,
     ExpandedRole,
     SearchHitRole,
-    HighlightedLabelRole
+    HighlightedLabelRole,
+    CopyValueRole,
+    CopyableRole
   };
 
   int rowCount(const QModelIndex &parent = QModelIndex()) const override;
