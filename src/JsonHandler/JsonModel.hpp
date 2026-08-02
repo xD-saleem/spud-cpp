@@ -41,7 +41,6 @@ public:
   void setData(const std::vector<uint64_t> &data);
   void clear();
   QString buildLabel(const JsonNode &node) const;
-  void copyToClipboard(const QString &label);
 
 public slots:
   void onFileIndexed(const std::vector<JsonNode> &children);
@@ -55,6 +54,8 @@ public slots:
   void clearHighlightedRow();
   void nextSearchResult();
   void previousSearchResult();
+
+  void copyToClipboard(int row) const;
 
   void highlightRow(int row);
 

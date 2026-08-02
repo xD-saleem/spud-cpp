@@ -270,7 +270,7 @@ ApplicationWindow {
                       MenuItem {
                           text: "Copy"
                           onTriggered: {
-                              jsonHandler.copyToClipboard(rowDelegate.displayLabel)
+                              jsonHandler.copyToClipboard(index)
                           }
                       }
                   }

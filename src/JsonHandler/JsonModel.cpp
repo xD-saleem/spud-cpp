@@ -465,7 +465,6 @@ void JsonModel::revealAndHighlightResult(const SearchHit &hit) {
   }
 }
 
-void JsonModel::copyToClipboard(const QString &text) {
-  qDebug() << "copy into clipboard: " << text << "\n";
-  QGuiApplication::clipboard()->setText(text);
+void JsonModel::copyToClipboard(int visualRowIndex) const {
+  QGuiApplication::clipboard()->setText("cheese");
 }
