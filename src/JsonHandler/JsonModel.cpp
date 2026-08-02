@@ -3,9 +3,10 @@
 #include <qlogging.h>
 
 #include <QAbstractListModel>
+#include <QClipboard>
 #include <QDebug>
+#include <QGuiApplication>
 #include <QStringList>
-#include <iostream>
 #include <limits>
 #include <vector>
 
@@ -22,8 +23,10 @@ int JsonModel::rowCount(const QModelIndex &parent) const {
 }
 
 QVariant JsonModel::data(const QModelIndex &index, int role) const {
-  if (!index.isValid())
+  if (!index.isValid() || index.row() < 0 ||
+      index.row() >= static_cast<int>(m_rows.size())) {
     return {};
+  }
 
   const auto &row = m_rows[index.row()];
 
@@ -47,11 +50,10 @@ QVariant JsonModel::data(const QModelIndex &index, int role) const {
     return buildHighlightedLabel(row);
 
   case CopyValueRole:
-    return row.displayLabel;
+    return row.rawSliceText;
 
   case CopyableRole:
-    return !row.hasChildren;
-
+    return row.node.type == JsonNode::Type::Value;
   default:
     return {};
   }
@@ -461,4 +463,9 @@ void JsonModel::revealAndHighlightResult(const SearchHit &hit) {
 
     expandRow(containerRow);
   }
+}
+
+void JsonModel::copyToClipboard(const QString &text) {
+  qDebug() << "copy into clipboard: " << text << "\n";
+  QGuiApplication::clipboard()->setText(text);
 }

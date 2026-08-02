@@ -248,6 +248,7 @@ ApplicationWindow {
 
                     MouseArea {
                         anchors.fill: parent
+                         acceptedButtons: Qt.LeftButton | Qt.RightButton
                         z: -1
 
                         onClicked: {
@@ -256,8 +257,23 @@ ApplicationWindow {
                             selectedJson = displayLabel
 
                             console.log("Selected:", displayLabel)
+                            // Right-click opens the menu
+                            if (mouse.button === Qt.RightButton) {
+                                rowContextMenu.popup()
+                            }
                         }
                     }
+
+                    Menu {
+                      id: rowContextMenu
+
+                      MenuItem {
+                          text: "Copy"
+                          onTriggered: {
+                              jsonHandler.copyToClipboard(rowDelegate.displayLabel)
+                          }
+                      }
+                  }
                 }
             }
         }
