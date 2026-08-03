@@ -87,6 +87,6 @@ void JsonHandler::toggleRegex(bool isEnabled) {
   m_jsonService->setRegex(isEnabled);
 }
 
-void JsonHandler::copyToClipboard(int visualRowIndex) {
-  emit copyIntoClipboard(visualRowIndex);
+void JsonHandler::copyToClipboard(bool isCopyValue, int visualRowIndex) {
+  emit copyIntoClipboard(isCopyValue, visualRowIndex);
 }

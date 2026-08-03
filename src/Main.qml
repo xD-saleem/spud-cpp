@@ -20,8 +20,8 @@ ApplicationWindow {
         console.log("Auto loading JSON...")
 
         const testPath =
-            // "file:///home/slim/repos/saleem/cpp/Gigaroid/src/Parser/testdata/veryNested.json"
-            "file:///home/slim/repos/saleem/cpp/Gigaroid/test.json"
+            "file:///home/slim/repos/saleem/cpp/Gigaroid/src/Parser/testdata/veryNested.json"
+            // "file:///home/slim/repos/saleem/cpp/Gigaroid/test.json"
 
         jsonHandler.loadJson(testPath)
     }
@@ -268,9 +268,15 @@ ApplicationWindow {
                       id: rowContextMenu
 
                       MenuItem {
-                          text: "Copy"
+                          text: "Copy Key"
                           onTriggered: {
-                              jsonHandler.copyToClipboard(index)
+                              jsonHandler.copyToClipboard(false, index)
+                          }
+                      }
+                      MenuItem {
+                          text: "Copy Value"
+                          onTriggered: {
+                              jsonHandler.copyToClipboard(true, index)
                           }
                       }
                   }

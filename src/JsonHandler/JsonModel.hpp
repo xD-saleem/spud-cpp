@@ -55,7 +55,7 @@ public slots:
   void nextSearchResult();
   void previousSearchResult();
 
-  void copyToClipboard(int row) const;
+  void copyToClipboard(bool isValueCopy, int row) const;
 
   void highlightRow(int row);
 

@@ -34,7 +34,7 @@ public:
   Q_INVOKABLE void previousSearchResult();
   Q_INVOKABLE void toggleCaseInsensitive(bool isToggled);
   Q_INVOKABLE void toggleRegex(bool isToggled);
-  Q_INVOKABLE void copyToClipboard(int visualRowIndex);
+  Q_INVOKABLE void copyToClipboard(bool isValueCopy, int visualRowIndex);
 
 private:
   std::shared_ptr<JsonParserEngine> m_jsonService;
@@ -48,7 +48,7 @@ signals:
   void searchFound(std::vector<SearchHit> results, const QString &keyword);
   void nextSearchRequested();
   void previousSearchRequested();
-  void copyIntoClipboard(int visualRowIndex);
+  void copyIntoClipboard(bool isValueCopy, int visualRowIndex);
 };
 
 #endif // JSON_HANDLER_HPP

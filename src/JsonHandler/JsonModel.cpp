@@ -465,6 +465,30 @@ void JsonModel::revealAndHighlightResult(const SearchHit &hit) {
   }
 }
 
-void JsonModel::copyToClipboard(int visualRowIndex) const {
-  QGuiApplication::clipboard()->setText("cheese");
+void JsonModel::copyToClipboard(bool isValueCopy, int row) const {
+  constexpr std::size_t kMaxClipboardBytes = 5 * 1024 * 1024; // 5 MiB
+
+  if (row < 0 || row >= static_cast<int>(m_rows.size()))
+    return;
+
+  const auto &model = m_rows[row];
+  const auto node = model.node;
+
+  const auto text = isValueCopy ? m_engine->value(node) : m_engine->key(node);
+
+  if (text.size() > kMaxClipboardBytes) {
+    qWarning() << "Clipboard copy rejected:" << text.size()
+               << "bytes exceeds the limit";
+
+    return;
+  }
+  // if (text.size() > kMaxClipboardBytes) {
+  //   emit clipboardCopyRejected(
+  //       tr("The selected JSON is too large to copy (%1 MB).")
+  //           .arg(text.size() / (1024.0 * 1024.0), 0, 'f', 1));
+  //   return;
+  // }
+
+  QGuiApplication::clipboard()->setText(
+      QString::fromUtf8(text.data(), static_cast<qsizetype>(text.size())));
 }
