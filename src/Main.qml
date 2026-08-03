@@ -279,6 +279,12 @@ ApplicationWindow {
                               jsonHandler.copyToClipboard(true, index)
                           }
                       }
+                      MenuItem {
+                          text: "Copy Path"
+                          onTriggered: {
+                              console.log("TODO path")
+                          }
+                      }
                   }
                 }
             }
