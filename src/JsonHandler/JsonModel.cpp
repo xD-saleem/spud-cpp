@@ -477,10 +477,10 @@ void JsonModel::copyToClipboard(bool isValueCopy, int row) const {
   const auto text = isValueCopy ? m_engine->value(node) : m_engine->key(node);
 
   if (text.size() > kMaxClipboardBytes) {
-    // qWarning() << "Clipboard copy rejected:" << text.size() << "bytes exceeds
-    // the limit";
+    qWarning() << "Clipboard copy rejected:" << text.size()
+               << "bytes exceeds the limit";
 
-    // return;
+    return;
   }
   // TODO open a prompt to the user
   //  if (text.size() > kMaxClipboardBytes) {
