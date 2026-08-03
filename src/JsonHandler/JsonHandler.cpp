@@ -86,3 +86,7 @@ void JsonHandler::toggleRegex(bool isEnabled) {
   qDebug() << "Received regex isEnabled: " << isEnabled;
   m_jsonService->setRegex(isEnabled);
 }
+
+void JsonHandler::copyToClipboard(bool isCopyValue, int visualRowIndex) {
+  emit copyIntoClipboard(isCopyValue, visualRowIndex);
+}

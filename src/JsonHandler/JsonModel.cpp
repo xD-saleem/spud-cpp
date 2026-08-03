@@ -3,9 +3,10 @@
 #include <qlogging.h>
 
 #include <QAbstractListModel>
+#include <QClipboard>
 #include <QDebug>
+#include <QGuiApplication>
 #include <QStringList>
-#include <iostream>
 #include <limits>
 #include <vector>
 
@@ -22,8 +23,10 @@ int JsonModel::rowCount(const QModelIndex &parent) const {
 }
 
 QVariant JsonModel::data(const QModelIndex &index, int role) const {
-  if (!index.isValid())
+  if (!index.isValid() || index.row() < 0 ||
+      index.row() >= static_cast<int>(m_rows.size())) {
     return {};
+  }
 
   const auto &row = m_rows[index.row()];
 
@@ -46,6 +49,11 @@ QVariant JsonModel::data(const QModelIndex &index, int role) const {
   case HighlightedLabelRole:
     return buildHighlightedLabel(row);
 
+  case CopyValueRole:
+    return row.rawSliceText;
+
+  case CopyableRole:
+    return row.node.type == JsonNode::Type::Value;
   default:
     return {};
   }
@@ -57,7 +65,9 @@ QHash<int, QByteArray> JsonModel::roleNames() const {
           {DepthRole, "depth"},
           {ExpandedRole, "expanded"},
           {SearchHitRole, "searchHit"},
-          {HighlightedLabelRole, "highlightedLabel"}};
+          {HighlightedLabelRole, "highlightedLabel"},
+          {CopyValueRole, "copyValue"},
+          {CopyableRole, "copyable"}};
 }
 
 void JsonModel::clear() {
@@ -453,4 +463,33 @@ void JsonModel::revealAndHighlightResult(const SearchHit &hit) {
 
     expandRow(containerRow);
   }
+}
+
+void JsonModel::copyToClipboard(bool isValueCopy, int row) const {
+  constexpr std::size_t kMaxClipboardBytes = 5 * 1024 * 1024; // 5 MiB
+
+  if (row < 0 || row >= static_cast<int>(m_rows.size()))
+    return;
+
+  const auto &model = m_rows[row];
+  const auto node = model.node;
+
+  const auto text = isValueCopy ? m_engine->value(node) : m_engine->key(node);
+
+  if (text.size() > kMaxClipboardBytes) {
+    qWarning() << "Clipboard copy rejected:" << text.size()
+               << "bytes exceeds the limit";
+
+    return;
+  }
+  // TODO open a prompt to the user
+  //  if (text.size() > kMaxClipboardBytes) {
+  //    emit clipboardCopyRejected(
+  //        tr("The selected JSON is too large to copy (%1 MB).")
+  //            .arg(text.size() / (1024.0 * 1024.0), 0, 'f', 1));
+  //    return;
+  //  }
+
+  QGuiApplication::clipboard()->setText(
+      QString::fromUtf8(text.data(), static_cast<qsizetype>(text.size())));
 }

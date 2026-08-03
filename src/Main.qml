@@ -20,8 +20,8 @@ ApplicationWindow {
         console.log("Auto loading JSON...")
 
         const testPath =
-            // "file:///home/slim/repos/saleem/cpp/Gigaroid/src/Parser/testdata/veryNested.json"
-            "file:///home/slim/repos/saleem/cpp/Gigaroid/test.json"
+            "file:///home/slim/repos/saleem/cpp/Gigaroid/src/Parser/testdata/veryNested.json"
+            // "file:///home/slim/repos/saleem/cpp/Gigaroid/test.json"
 
         jsonHandler.loadJson(testPath)
     }
@@ -248,6 +248,7 @@ ApplicationWindow {
 
                     MouseArea {
                         anchors.fill: parent
+                         acceptedButtons: Qt.LeftButton | Qt.RightButton
                         z: -1
 
                         onClicked: {
@@ -256,8 +257,35 @@ ApplicationWindow {
                             selectedJson = displayLabel
 
                             console.log("Selected:", displayLabel)
+                            // Right-click opens the menu
+                            if (mouse.button === Qt.RightButton) {
+                                rowContextMenu.popup()
+                            }
                         }
                     }
+
+                    Menu {
+                      id: rowContextMenu
+
+                      MenuItem {
+                          text: "Copy Key"
+                          onTriggered: {
+                              jsonHandler.copyToClipboard(false, index)
+                          }
+                      }
+                      MenuItem {
+                          text: "Copy Value"
+                          onTriggered: {
+                              jsonHandler.copyToClipboard(true, index)
+                          }
+                      }
+                      MenuItem {
+                          text: "Copy Path"
+                          onTriggered: {
+                              console.log("TODO path")
+                          }
+                      }
+                  }
                 }
             }
         }

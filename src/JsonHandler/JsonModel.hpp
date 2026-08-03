@@ -30,7 +30,9 @@ public:
     DepthRole,
     ExpandedRole,
     SearchHitRole,
-    HighlightedLabelRole
+    HighlightedLabelRole,
+    CopyValueRole,
+    CopyableRole
   };
 
   int rowCount(const QModelIndex &parent = QModelIndex()) const override;
@@ -52,6 +54,8 @@ public slots:
   void clearHighlightedRow();
   void nextSearchResult();
   void previousSearchResult();
+
+  void copyToClipboard(bool isValueCopy, int row) const;
 
   void highlightRow(int row);
 
