@@ -482,12 +482,13 @@ void JsonModel::copyToClipboard(bool isValueCopy, int row) const {
 
     return;
   }
-  // if (text.size() > kMaxClipboardBytes) {
-  //   emit clipboardCopyRejected(
-  //       tr("The selected JSON is too large to copy (%1 MB).")
-  //           .arg(text.size() / (1024.0 * 1024.0), 0, 'f', 1));
-  //   return;
-  // }
+  // TODO open a prompt to the user
+  //  if (text.size() > kMaxClipboardBytes) {
+  //    emit clipboardCopyRejected(
+  //        tr("The selected JSON is too large to copy (%1 MB).")
+  //            .arg(text.size() / (1024.0 * 1024.0), 0, 'f', 1));
+  //    return;
+  //  }
 
   QGuiApplication::clipboard()->setText(
       QString::fromUtf8(text.data(), static_cast<qsizetype>(text.size())));
