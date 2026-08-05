@@ -11,6 +11,7 @@
 #include <QTableView>
 #include <QUrl>
 #include <QtQml/QQmlEngine>
+#include <iostream>
 
 #include "JsonHandler/JsonHandler.hpp"
 #include "JsonHandler/JsonModel.hpp"
@@ -61,3 +62,14 @@ int main(int argc, char *argv[]) {
 
   return app.exec();
 }
+
+// int main(int argc, char *argv[]) {
+//   auto jsonService = std::make_shared<JsonParserEngine>();
+//   jsonService->loadFile("test.json");
+//
+//   auto items = jsonService->discoverRoots();
+//
+//   std::cout << items.size() << "\n";
+//
+//   jsonService->closeFile();
+// }
