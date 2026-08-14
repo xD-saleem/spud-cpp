@@ -20,7 +20,7 @@ ApplicationWindow {
         console.log("Auto loading JSON...")
 
         const testPath =
-            "file:///home/slim/repos/saleem/cpp/Gigaroid/src/Parser/testdata/veryNested.json"
+            "file:///home/slim/repos/saleem/cpp/Spud/src/Parser/testdata/veryNested.json"
             // "file:///home/slim/repos/saleem/cpp/Gigaroid/test.json"
 
         jsonHandler.loadJson(testPath)
