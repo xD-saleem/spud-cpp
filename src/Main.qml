@@ -93,14 +93,6 @@ ApplicationWindow {
                     onClicked: jsonHandler.toggleCaseInsensitive(checked);
                 }
 
-                ToolButton {
-                    text: ".*"
-                    implicitWidth: 40
-                    onClicked: jsonHandler.toggleRegex(checked);
-                    checkable: true
-                    implicitHeight: 26
-                }
-
                 TextField {
                     id: searchField
 

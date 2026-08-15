@@ -88,7 +88,7 @@ TEST(JsonParserEngine, stringsWithComma) {
   service.closeFile();
 }
 
-TEST(JsonParserEngine, veryNested) {
+TEST(JsonParserEngine, FullAutomateTest) {
   JsonParserEngine service{};
   service.loadFile("src/Parser/testdata/veryNested.json");
 

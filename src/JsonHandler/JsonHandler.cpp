@@ -78,13 +78,8 @@ void JsonHandler::nextSearchResult() { emit nextSearchRequested(); }
 void JsonHandler::previousSearchResult() { emit previousSearchRequested(); }
 
 void JsonHandler::toggleCaseInsensitive(bool isEnabled) {
-  qDebug() << "Received isEnabled: " << isEnabled;
+  qDebug() << "Received CaseInsenitive isEnabled: " << isEnabled;
   m_jsonService->setCaseInsensitive(isEnabled);
-}
-
-void JsonHandler::toggleRegex(bool isEnabled) {
-  qDebug() << "Received regex isEnabled: " << isEnabled;
-  m_jsonService->setRegex(isEnabled);
 }
 
 void JsonHandler::copyToClipboard(bool isCopyValue, int visualRowIndex) {

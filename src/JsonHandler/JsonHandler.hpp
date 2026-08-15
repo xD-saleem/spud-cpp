@@ -33,7 +33,6 @@ public:
   Q_INVOKABLE void nextSearchResult();
   Q_INVOKABLE void previousSearchResult();
   Q_INVOKABLE void toggleCaseInsensitive(bool isToggled);
-  Q_INVOKABLE void toggleRegex(bool isToggled);
   Q_INVOKABLE void copyToClipboard(bool isValueCopy, int visualRowIndex);
 
 private:

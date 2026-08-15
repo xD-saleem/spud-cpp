@@ -8,7 +8,6 @@
 
 #include <algorithm>
 #include <iostream>
-#include <regex>
 #include <string_view>
 
 JsonParserEngine::~JsonParserEngine() { closeFile(); }
@@ -282,20 +281,8 @@ std::string_view JsonParserEngine::value(const JsonNode &node) const {
   return {m_data + node.start, static_cast<size_t>(node.end - node.start + 1)};
 }
 
-bool isValidRegex(const std::string &pattern) {
-  try {
-    std::regex tmp(pattern);
-    return true;
-  } catch (const std::regex_error &e) {
-    return false;
-  }
-}
 std::vector<SearchHit>
 JsonParserEngine::findKeywords(std::string_view keyword) const {
-  bool isRegex = isValidRegex(std::string(keyword));
-
-  // std::cout << isRegex << "\n";
-
   std::vector<SearchHit> results;
 
   if (!m_data || keyword.empty())
@@ -305,8 +292,6 @@ JsonParserEngine::findKeywords(std::string_view keyword) const {
   const char *end = m_data + m_fileSize;
   const char *pos = begin;
 
-  std::regex re((std::string(keyword)));
-
   while (pos < end) {
     // TODO add regex:
     if (isCaseInsensitive) {
@@ -314,15 +299,6 @@ JsonParserEngine::findKeywords(std::string_view keyword) const {
                         [](unsigned char a, unsigned char b) {
                           return std::tolower(a) == std::tolower(b);
                         });
-    } else if (isRegex) {
-      std::cout << "regex is not implemented yet" << "\n";
-      // std::match_results<decltype(pos)> match;
-      // if (std::regex_search(pos, end, match, re)) {
-      //   pos = match[0].first;
-      // } else {
-      //   pos = end;
-      // }
-
     } else {
       pos = std::search(pos, end, keyword.begin(), keyword.end());
     }
@@ -396,8 +372,4 @@ JsonNode JsonParserEngine::nodeAroundOffset(uint32_t offset) const {
 
 void JsonParserEngine::setCaseInsensitive(const bool caseInsensitive) {
   isCaseInsensitive = caseInsensitive;
-}
-
-void JsonParserEngine::setRegex(const bool isRegex) {
-  isRegexToggled = isRegex;
 }
