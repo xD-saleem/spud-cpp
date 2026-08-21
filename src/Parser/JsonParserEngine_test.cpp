@@ -32,6 +32,10 @@ TEST(JsonParserEngine, array) {
   service.loadFile("src/Parser/testdata/array.json");
   auto items = service.discoverRoots();
 
+  EXPECT_EQ(items[0].path, "$[0]");
+  EXPECT_EQ(items[1].path, "$[1]");
+  EXPECT_EQ(items[2].path, "$[2]");
+
   EXPECT_EQ(items.size(), 3);
 
   service.closeFile();
@@ -42,6 +46,9 @@ TEST(JsonParserEngine, deepNest) {
   service.loadFile("src/Parser/testdata/deepNest.json");
 
   auto items = service.discoverRoots();
+  EXPECT_EQ(items[0].path, "$[0]");
+  EXPECT_EQ(items[1].path, "$[1]");
+
   EXPECT_EQ(items.size(), 2);
 
   service.closeFile();
@@ -52,6 +59,10 @@ TEST(JsonParserEngine, escapedQuotes) {
   service.loadFile("src/Parser/testdata/escapedQuotes.json");
 
   auto items = service.discoverRoots();
+
+  EXPECT_EQ(items[0].path, "$[0]");
+  EXPECT_EQ(items[1].path, "$[1]");
+
   EXPECT_EQ(items.size(), 2);
 
   service.closeFile();
@@ -102,11 +113,16 @@ TEST(JsonParserEngine, FullAutomateTest) {
   auto universeNode = roots[0];
 
   EXPECT_EQ(universeNode.type, JsonNode::Type::Object);
+
+  EXPECT_EQ(universeNode.path, "$.universe");
   EXPECT_EQ(universeNode.arrayIndex, -1);
   EXPECT_EQ(service.key(universeNode), "universe");
 
   auto universeFields = service.expandNode(universeNode);
   ASSERT_EQ(universeFields.size(), 2);
+
+  EXPECT_EQ(universeFields[0].path, "$.universe.galaxies");
+  EXPECT_EQ(universeFields[1].path, "$.universe.metadata");
 
   // ===========================================================================
   // Universe: galaxies
@@ -115,10 +131,14 @@ TEST(JsonParserEngine, FullAutomateTest) {
   auto galaxiesNode = universeFields[0];
 
   EXPECT_EQ(galaxiesNode.type, JsonNode::Type::Array);
+
+  EXPECT_EQ(galaxiesNode.path, "$.universe.galaxies");
   EXPECT_EQ(service.key(galaxiesNode), "galaxies");
 
   auto galaxies = service.expandNode(galaxiesNode);
+
   ASSERT_EQ(galaxies.size(), 1);
+  EXPECT_EQ(galaxies[0].path, "$.universe.galaxies[0]");
 
   // ---------------------------------------------------------------------------
   // Galaxies[0]: Milky Way
@@ -128,26 +148,32 @@ TEST(JsonParserEngine, FullAutomateTest) {
 
   EXPECT_EQ(milkyWayNode.type, JsonNode::Type::Object);
   EXPECT_EQ(milkyWayNode.arrayIndex, 0);
+  EXPECT_EQ(milkyWayNode.path, "$.universe.galaxies[0]");
 
   auto milkyWayFields = service.expandNode(milkyWayNode);
   ASSERT_EQ(milkyWayFields.size(), 2);
 
+  EXPECT_EQ(milkyWayFields[0].path, "$.universe.galaxies[0].name");
+  EXPECT_EQ(milkyWayFields[1].path, "$.universe.galaxies[0].systems");
+
   // Milky Way: name
-
   auto galaxyNameNode = milkyWayFields[0];
-
   EXPECT_EQ(galaxyNameNode.type, JsonNode::Type::Value);
+  EXPECT_EQ(galaxyNameNode.path, "$.universe.galaxies[0].name");
+
   EXPECT_EQ(service.key(galaxyNameNode), "name");
   EXPECT_EQ(service.value(galaxyNameNode), "\"Milky Way\"");
 
   // Milky Way: systems
-
   auto systemsNode = milkyWayFields[1];
 
   EXPECT_EQ(systemsNode.type, JsonNode::Type::Array);
+  EXPECT_EQ(systemsNode.path, "$.universe.galaxies[0].systems");
   EXPECT_EQ(service.key(systemsNode), "systems");
 
   auto systems = service.expandNode(systemsNode);
+
+  EXPECT_EQ(systems[0].path, "$.universe.galaxies[0].systems[0]");
   ASSERT_EQ(systems.size(), 1);
 
   // ===========================================================================
@@ -155,7 +181,6 @@ TEST(JsonParserEngine, FullAutomateTest) {
   // ===========================================================================
 
   auto solarSystemNode = systems[0];
-
   EXPECT_EQ(solarSystemNode.type, JsonNode::Type::Object);
   EXPECT_EQ(solarSystemNode.arrayIndex, 0);
 
