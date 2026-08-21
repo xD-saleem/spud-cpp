@@ -59,6 +59,28 @@ bool JsonParserEngine::loadFile(const std::string &filePath) {
   return true;
 }
 
+static std::string jsonPathProperty(const std::string &parent,
+                                    std::string_view key) {
+  // Simple form. For keys containing punctuation, use bracket notation.
+  bool simple = !key.empty();
+
+  for (char c : key) {
+    if (!(std::isalnum(static_cast<unsigned char>(c)) || c == '_' ||
+          c == '$')) {
+      simple = false;
+      break;
+    }
+  }
+
+  if (simple)
+    return parent + "." + std::string(key);
+
+  return parent + "['" + std::string(key) + "']";
+}
+
+static std::string jsonPathIndex(const std::string &parent, int32_t index) {
+  return parent + "[" + std::to_string(index) + "]";
+}
 void JsonParserEngine::closeFile() {
   if (m_data != nullptr) {
     munmap(const_cast<char *>(m_data), m_fileSize);
@@ -80,7 +102,7 @@ std::vector<JsonNode> JsonParserEngine::discoverRoots() {
   if (!m_data || m_fileSize == 0)
     return {};
 
-  return discoverChildren(0, static_cast<uint32_t>(m_fileSize - 1), 0);
+  return discoverChildren(0, static_cast<uint32_t>(m_fileSize - 1), 0, "$");
 }
 
 std::vector<JsonNode>
@@ -88,12 +110,14 @@ JsonParserEngine::expandNode(const JsonNode &parent) const {
   if (parent.type == JsonNode::Type::Value)
     return {};
 
-  return discoverChildren(parent.start, parent.end, parent.depth + 1);
+  return discoverChildren(parent.start, parent.end, parent.depth + 1,
+                          parent.path);
 }
 
 std::vector<JsonNode>
 JsonParserEngine::discoverChildren(uint32_t begin, uint32_t end,
-                                   uint16_t childDepth) const {
+                                   uint16_t childDepth,
+                                   const std::string &parentPath) const {
   std::vector<JsonNode> out;
 
   if (!m_data || begin >= end)
@@ -192,6 +216,14 @@ JsonParserEngine::discoverChildren(uint32_t begin, uint32_t end,
         node.arrayIndex = parentIsArray ? arrayIndex++ : -1;
         node.type = (m_data[valueStart] == '{') ? JsonNode::Type::Object
                                                 : JsonNode::Type::Array;
+        if (parentIsObject) {
+          std::string_view key(m_data + keyStart,
+                               keyEnd >= keyStart ? keyEnd - keyStart + 1 : 0);
+
+          node.path = jsonPathProperty(parentPath, key);
+        } else {
+          node.path = jsonPathIndex(parentPath, node.arrayIndex);
+        }
 
         out.push_back(std::move(node));
 
@@ -220,6 +252,15 @@ JsonParserEngine::discoverChildren(uint32_t begin, uint32_t end,
         node.depth = childDepth;
         node.arrayIndex = parentIsArray ? arrayIndex++ : -1;
         node.type = JsonNode::Type::Value;
+
+        if (parentIsObject) {
+          std::string_view key(m_data + keyStart,
+                               keyEnd >= keyStart ? keyEnd - keyStart + 1 : 0);
+
+          node.path = jsonPathProperty(parentPath, key);
+        } else {
+          node.path = jsonPathIndex(parentPath, node.arrayIndex);
+        }
 
         out.push_back(std::move(node));
 
@@ -255,6 +296,15 @@ JsonParserEngine::discoverChildren(uint32_t begin, uint32_t end,
       node.depth = childDepth;
       node.arrayIndex = parentIsArray ? arrayIndex++ : -1;
       node.type = JsonNode::Type::Value;
+
+      if (parentIsObject) {
+        std::string_view key(m_data + keyStart,
+                             keyEnd >= keyStart ? keyEnd - keyStart + 1 : 0);
+
+        node.path = jsonPathProperty(parentPath, key);
+      } else {
+        node.path = jsonPathIndex(parentPath, node.arrayIndex);
+      }
 
       out.push_back(std::move(node));
 
