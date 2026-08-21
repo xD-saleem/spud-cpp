@@ -15,6 +15,8 @@ struct JsonNode {
   uint16_t depth;
   int32_t arrayIndex = -1;
 
+  std::string path;
+
   enum class Type : uint8_t { Object, Array, Value } type;
 };
 
@@ -41,7 +43,8 @@ public:
   std::string_view value(const JsonNode &node) const;
 
   std::vector<JsonNode> discoverChildren(uint32_t begin, uint32_t end,
-                                         uint16_t childDepth) const;
+                                         uint16_t childDepth,
+                                         const std::string &parentPath) const;
 
   std::vector<JsonNode> expandNode(const JsonNode &parent) const;
 
