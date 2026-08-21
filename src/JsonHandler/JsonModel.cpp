@@ -465,9 +465,9 @@ void JsonModel::revealAndHighlightResult(const SearchHit &hit) {
   }
 }
 
+constexpr std::size_t kMaxClipboardBytes = 5 * 1024 * 1024; // 5 MiB
+                                                            //
 void JsonModel::copyJsonPath(int row) const {
-  constexpr std::size_t kMaxClipboardBytes = 5 * 1024 * 1024; // 5 MiB
-
   if (row < 0 || row >= static_cast<int>(m_rows.size()))
     return;
 
@@ -493,9 +493,8 @@ void JsonModel::copyJsonPath(int row) const {
   QGuiApplication::clipboard()->setText(QString::fromStdString(path));
 }
 
+//
 void JsonModel::copyTextToClipboard(bool isValueCopy, int row) const {
-  constexpr std::size_t kMaxClipboardBytes = 5 * 1024 * 1024; // 5 MiB
-
   if (row < 0 || row >= static_cast<int>(m_rows.size()))
     return;
 
