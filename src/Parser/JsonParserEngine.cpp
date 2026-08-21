@@ -107,8 +107,6 @@ std::vector<JsonNode> JsonParserEngine::discoverRoots() {
 
 std::vector<JsonNode>
 JsonParserEngine::expandNode(const JsonNode &parent) const {
-  std::cout << "PATH: " << parent.path << "\n";
-
   if (parent.type == JsonNode::Type::Value)
     return {};
 
