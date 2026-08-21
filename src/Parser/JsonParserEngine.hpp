@@ -15,6 +15,7 @@ struct JsonNode {
   uint16_t depth;
   int32_t arrayIndex = -1;
 
+  // TODO: change to string view for better memory usage
   std::string path;
 
   enum class Type : uint8_t { Object, Array, Value } type;
