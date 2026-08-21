@@ -291,7 +291,9 @@ TEST(JsonParserEngine, FullAutomateTest) {
   auto europeNode = continents[0];
 
   EXPECT_EQ(europeNode.type, JsonNode::Type::Object);
-  EXPECT_EQ(europeNode.path, "saleem");
+  EXPECT_EQ(europeNode.path,
+            "$.universe.galaxies[0].systems[0].star.planets[0].continents[0]");
+
   EXPECT_EQ(europeNode.arrayIndex, 0);
 
   auto europeFields = service.expandNode(europeNode);
@@ -302,7 +304,10 @@ TEST(JsonParserEngine, FullAutomateTest) {
   auto continentNameNode = europeFields[0];
 
   EXPECT_EQ(continentNameNode.type, JsonNode::Type::Value);
-  EXPECT_EQ(continentNameNode.path, "saleem");
+
+  EXPECT_EQ(
+      continentNameNode.path,
+      "$.universe.galaxies[0].systems[0].star.planets[0].continents[0].name");
 
   EXPECT_EQ(service.key(continentNameNode), "name");
   EXPECT_EQ(service.value(continentNameNode), "\"Europe\"");
@@ -312,7 +317,10 @@ TEST(JsonParserEngine, FullAutomateTest) {
   auto countriesNode = europeFields[1];
 
   EXPECT_EQ(countriesNode.type, JsonNode::Type::Array);
-  EXPECT_EQ(countriesNode.path, "saleem");
+
+  EXPECT_EQ(countriesNode.path,
+            "$.universe.galaxies[0].systems[0].star.planets[0].continents[0]."
+            "countries");
 
   EXPECT_EQ(service.key(countriesNode), "countries");
 
@@ -326,7 +334,10 @@ TEST(JsonParserEngine, FullAutomateTest) {
   auto ukNode = countries[0];
 
   EXPECT_EQ(ukNode.type, JsonNode::Type::Object);
-  EXPECT_EQ(ukNode.path, "saleem");
+
+  EXPECT_EQ(ukNode.path,
+            "$.universe.galaxies[0].systems[0].star.planets[0].continents[0]."
+            "countries[0]");
 
   EXPECT_EQ(ukNode.arrayIndex, 0);
 
@@ -338,7 +349,9 @@ TEST(JsonParserEngine, FullAutomateTest) {
   auto countryNameNode = ukFields[0];
 
   EXPECT_EQ(countryNameNode.type, JsonNode::Type::Value);
-  EXPECT_EQ(countryNameNode.path, "saleem");
+  EXPECT_EQ(countryNameNode.path,
+            "$.universe.galaxies[0].systems[0].star.planets[0].continents[0]."
+            "countries[0].name");
 
   EXPECT_EQ(service.key(countryNameNode), "name");
   EXPECT_EQ(service.value(countryNameNode), "\"UK\"");
@@ -348,8 +361,10 @@ TEST(JsonParserEngine, FullAutomateTest) {
   auto citiesNode = ukFields[1];
 
   EXPECT_EQ(citiesNode.type, JsonNode::Type::Array);
+  EXPECT_EQ(citiesNode.path,
+            "$.universe.galaxies[0].systems[0].star.planets[0].continents[0]."
+            "countries[0].cities");
 
-  EXPECT_EQ(citiesNode.path, "saleem");
   EXPECT_EQ(service.key(citiesNode), "cities");
 
   auto cities = service.expandNode(citiesNode);
@@ -362,7 +377,9 @@ TEST(JsonParserEngine, FullAutomateTest) {
   auto londonNode = cities[0];
 
   EXPECT_EQ(londonNode.type, JsonNode::Type::Object);
-  EXPECT_EQ(londonNode.path, "saleem");
+  EXPECT_EQ(londonNode.path,
+            "$.universe.galaxies[0].systems[0].star.planets[0].continents[0]."
+            "countries[0].cities[0]");
 
   EXPECT_EQ(londonNode.arrayIndex, 0);
 
@@ -374,7 +391,9 @@ TEST(JsonParserEngine, FullAutomateTest) {
   auto cityNameNode = londonFields[0];
 
   EXPECT_EQ(cityNameNode.type, JsonNode::Type::Value);
-  EXPECT_EQ(cityNameNode.path, "saleem");
+  EXPECT_EQ(cityNameNode.path,
+            "$.universe.galaxies[0].systems[0].star.planets[0].continents[0]."
+            "countries[0].cities[0].name");
 
   EXPECT_EQ(service.key(cityNameNode), "name");
   EXPECT_EQ(service.value(cityNameNode), "\"London\"");
@@ -384,7 +403,9 @@ TEST(JsonParserEngine, FullAutomateTest) {
   auto detailsNode = londonFields[1];
 
   EXPECT_EQ(detailsNode.type, JsonNode::Type::Object);
-  EXPECT_EQ(detailsNode.path, "saleem");
+  EXPECT_EQ(detailsNode.path,
+            "$.universe.galaxies[0].systems[0].star.planets[0].continents[0]."
+            "countries[0].cities[0].details");
 
   EXPECT_EQ(service.key(detailsNode), "details");
 
@@ -400,7 +421,9 @@ TEST(JsonParserEngine, FullAutomateTest) {
   auto populationNode = detailFields[0];
 
   EXPECT_EQ(populationNode.type, JsonNode::Type::Value);
-  EXPECT_EQ(populationNode.path, "saleem");
+  EXPECT_EQ(populationNode.path,
+            "$.universe.galaxies[0].systems[0].star.planets[0].continents[0]."
+            "countries[0].cities[0].details.population");
 
   EXPECT_EQ(service.key(populationNode), "population");
   EXPECT_EQ(service.value(populationNode), "9000000");
@@ -410,7 +433,9 @@ TEST(JsonParserEngine, FullAutomateTest) {
   auto coordinatesNode = detailFields[1];
 
   EXPECT_EQ(coordinatesNode.type, JsonNode::Type::Object);
-  EXPECT_EQ(coordinatesNode.path, "saleem");
+  EXPECT_EQ(coordinatesNode.path,
+            "$.universe.galaxies[0].systems[0].star.planets[0].continents[0]."
+            "countries[0].cities[0].details.coordinates");
 
   EXPECT_EQ(service.key(coordinatesNode), "coordinates");
 
@@ -422,7 +447,9 @@ TEST(JsonParserEngine, FullAutomateTest) {
   auto latitudeNode = coordinateFields[0];
 
   EXPECT_EQ(latitudeNode.type, JsonNode::Type::Value);
-  EXPECT_EQ(latitudeNode.path, "saleem");
+  EXPECT_EQ(latitudeNode.path,
+            "$.universe.galaxies[0].systems[0].star.planets[0].continents[0]."
+            "countries[0].cities[0].details.coordinates.lat");
 
   EXPECT_EQ(service.key(latitudeNode), "lat");
   EXPECT_EQ(service.value(latitudeNode), "51.5074");
@@ -432,7 +459,9 @@ TEST(JsonParserEngine, FullAutomateTest) {
   auto longitudeNode = coordinateFields[1];
 
   EXPECT_EQ(longitudeNode.type, JsonNode::Type::Value);
-  EXPECT_EQ(longitudeNode.path, "saleem");
+  EXPECT_EQ(longitudeNode.path,
+            "$.universe.galaxies[0].systems[0].star.planets[0].continents[0]."
+            "countries[0].cities[0].details.coordinates.lng");
 
   EXPECT_EQ(service.key(longitudeNode), "lng");
   EXPECT_EQ(service.value(longitudeNode), "-0.1278");
@@ -442,7 +471,9 @@ TEST(JsonParserEngine, FullAutomateTest) {
   auto landmarksNode = detailFields[2];
 
   EXPECT_EQ(landmarksNode.type, JsonNode::Type::Array);
-  EXPECT_EQ(landmarksNode.path, "saleem");
+  EXPECT_EQ(landmarksNode.path,
+            "$.universe.galaxies[0].systems[0].star.planets[0].continents[0]."
+            "countries[0].cities[0].details.landmarks");
 
   EXPECT_EQ(service.key(landmarksNode), "landmarks");
 
@@ -456,7 +487,9 @@ TEST(JsonParserEngine, FullAutomateTest) {
   auto bigBenNode = landmarks[0];
 
   EXPECT_EQ(bigBenNode.type, JsonNode::Type::Object);
-  EXPECT_EQ(bigBenNode.path, "saleem");
+  EXPECT_EQ(bigBenNode.path,
+            "$.universe.galaxies[0].systems[0].star.planets[0].continents[0]."
+            "countries[0].cities[0].details.landmarks[0]");
 
   EXPECT_EQ(bigBenNode.arrayIndex, 0);
 
@@ -468,7 +501,9 @@ TEST(JsonParserEngine, FullAutomateTest) {
   auto bigBenNameNode = bigBenFields[0];
 
   EXPECT_EQ(bigBenNameNode.type, JsonNode::Type::Value);
-  EXPECT_EQ(bigBenNameNode.path, "saleem");
+  EXPECT_EQ(bigBenNameNode.path,
+            "$.universe.galaxies[0].systems[0].star.planets[0].continents[0]."
+            "countries[0].cities[0].details.landmarks[0].name");
 
   EXPECT_EQ(service.key(bigBenNameNode), "name");
   EXPECT_EQ(service.value(bigBenNameNode), "\"Big Ben\"");
@@ -478,7 +513,9 @@ TEST(JsonParserEngine, FullAutomateTest) {
   auto bigBenMetadataNode = bigBenFields[1];
 
   EXPECT_EQ(bigBenMetadataNode.type, JsonNode::Type::Object);
-  EXPECT_EQ(bigBenMetadataNode.path, "saleem");
+  EXPECT_EQ(bigBenMetadataNode.path,
+            "$.universe.galaxies[0].systems[0].star.planets[0].continents[0]."
+            "countries[0].cities[0].details.landmarks[0].metadata");
 
   EXPECT_EQ(service.key(bigBenMetadataNode), "metadata");
 
@@ -490,7 +527,9 @@ TEST(JsonParserEngine, FullAutomateTest) {
   auto bigBenTypeNode = bigBenMetadataFields[0];
 
   EXPECT_EQ(bigBenTypeNode.type, JsonNode::Type::Value);
-  EXPECT_EQ(bigBenTypeNode.path, "saleem");
+  EXPECT_EQ(bigBenTypeNode.path,
+            "$.universe.galaxies[0].systems[0].star.planets[0].continents[0]."
+            "countries[0].cities[0].details.landmarks[0].metadata.type");
 
   EXPECT_EQ(service.key(bigBenTypeNode), "type");
   EXPECT_EQ(service.value(bigBenTypeNode), "\"clock tower\"");
@@ -500,7 +539,9 @@ TEST(JsonParserEngine, FullAutomateTest) {
   auto bigBenVisitedNode = bigBenMetadataFields[1];
 
   EXPECT_EQ(bigBenVisitedNode.type, JsonNode::Type::Value);
-  EXPECT_EQ(bigBenVisitedNode.path, "saleem");
+  EXPECT_EQ(bigBenVisitedNode.path,
+            "$.universe.galaxies[0].systems[0].star.planets[0].continents[0]."
+            "countries[0].cities[0].details.landmarks[0].metadata.visited");
 
   EXPECT_EQ(service.key(bigBenVisitedNode), "visited");
   EXPECT_EQ(service.value(bigBenVisitedNode), "true");
@@ -512,7 +553,9 @@ TEST(JsonParserEngine, FullAutomateTest) {
   auto towerBridgeNode = landmarks[1];
 
   EXPECT_EQ(towerBridgeNode.type, JsonNode::Type::Object);
-  EXPECT_EQ(towerBridgeNode.path, "saleem");
+  EXPECT_EQ(towerBridgeNode.path,
+            "$.universe.galaxies[0].systems[0].star.planets[0].continents[0]."
+            "countries[0].cities[0].details.landmarks[1]");
 
   EXPECT_EQ(towerBridgeNode.arrayIndex, 1);
 
@@ -524,7 +567,9 @@ TEST(JsonParserEngine, FullAutomateTest) {
   auto towerBridgeNameNode = towerBridgeFields[0];
 
   EXPECT_EQ(towerBridgeNameNode.type, JsonNode::Type::Value);
-  EXPECT_EQ(towerBridgeNameNode.path, "saleem");
+  EXPECT_EQ(towerBridgeNameNode.path,
+            "$.universe.galaxies[0].systems[0].star.planets[0].continents[0]."
+            "countries[0].cities[0].details.landmarks[1].name");
 
   EXPECT_EQ(service.key(towerBridgeNameNode), "name");
   EXPECT_EQ(service.value(towerBridgeNameNode), "\"Tower Bridge\"");
@@ -534,7 +579,9 @@ TEST(JsonParserEngine, FullAutomateTest) {
   auto towerBridgeMetadataNode = towerBridgeFields[1];
 
   EXPECT_EQ(towerBridgeMetadataNode.type, JsonNode::Type::Object);
-  EXPECT_EQ(towerBridgeMetadataNode.path, "saleem");
+  EXPECT_EQ(towerBridgeMetadataNode.path,
+            "$.universe.galaxies[0].systems[0].star.planets[0].continents[0]."
+            "countries[0].cities[0].details.landmarks[1].metadata");
 
   EXPECT_EQ(service.key(towerBridgeMetadataNode), "metadata");
 
@@ -546,7 +593,9 @@ TEST(JsonParserEngine, FullAutomateTest) {
   auto towerBridgeTypeNode = towerBridgeMetadataFields[0];
 
   EXPECT_EQ(towerBridgeTypeNode.type, JsonNode::Type::Value);
-  EXPECT_EQ(towerBridgeTypeNode.path, "saleem");
+  EXPECT_EQ(towerBridgeTypeNode.path,
+            "$.universe.galaxies[0].systems[0].star.planets[0].continents[0]."
+            "countries[0].cities[0].details.landmarks[1].metadata.type");
 
   EXPECT_EQ(service.key(towerBridgeTypeNode), "type");
   EXPECT_EQ(service.value(towerBridgeTypeNode), "\"bridge\"");
@@ -556,7 +605,9 @@ TEST(JsonParserEngine, FullAutomateTest) {
   auto towerBridgeVisitedNode = towerBridgeMetadataFields[1];
 
   EXPECT_EQ(towerBridgeVisitedNode.type, JsonNode::Type::Value);
-  EXPECT_EQ(towerBridgeVisitedNode.path, "saleem");
+  EXPECT_EQ(towerBridgeVisitedNode.path,
+            "$.universe.galaxies[0].systems[0].star.planets[0].continents[0]."
+            "countries[0].cities[0].details.landmarks[1].metadata.visited");
 
   EXPECT_EQ(service.key(towerBridgeVisitedNode), "visited");
   EXPECT_EQ(service.value(towerBridgeVisitedNode), "false");
@@ -568,7 +619,7 @@ TEST(JsonParserEngine, FullAutomateTest) {
   auto metadataNode = universeFields[1];
 
   EXPECT_EQ(metadataNode.type, JsonNode::Type::Object);
-  EXPECT_EQ(metadataNode.path, "saleem");
+  EXPECT_EQ(metadataNode.path, "$.universe.metadata");
 
   EXPECT_EQ(service.key(metadataNode), "metadata");
 
@@ -582,7 +633,7 @@ TEST(JsonParserEngine, FullAutomateTest) {
   auto createdAtNode = metadataFields[0];
 
   EXPECT_EQ(createdAtNode.type, JsonNode::Type::Value);
-  EXPECT_EQ(createdAtNode.path, "saleem");
+  EXPECT_EQ(createdAtNode.path, "$.universe.metadata.created_at");
 
   EXPECT_EQ(service.key(createdAtNode), "created_at");
   EXPECT_EQ(service.value(createdAtNode), "\"2026-04-19T12:00:00Z\"");
@@ -594,7 +645,7 @@ TEST(JsonParserEngine, FullAutomateTest) {
   auto versionNode = metadataFields[1];
 
   EXPECT_EQ(versionNode.type, JsonNode::Type::Value);
-  EXPECT_EQ(versionNode.path, "saleem");
+  EXPECT_EQ(versionNode.path, "$.universe.metadata.version");
 
   EXPECT_EQ(service.key(versionNode), "version");
   EXPECT_EQ(service.value(versionNode), "1");
@@ -606,7 +657,7 @@ TEST(JsonParserEngine, FullAutomateTest) {
   auto flagsNode = metadataFields[2];
 
   EXPECT_EQ(flagsNode.type, JsonNode::Type::Object);
-  EXPECT_EQ(flagsNode.path, "saleem");
+  EXPECT_EQ(flagsNode.path, "$.universe.metadata.flags");
 
   EXPECT_EQ(service.key(flagsNode), "flags");
 
@@ -622,7 +673,7 @@ TEST(JsonParserEngine, FullAutomateTest) {
   auto activeNode = flagFields[0];
 
   EXPECT_EQ(activeNode.type, JsonNode::Type::Value);
-  EXPECT_EQ(activeNode.path, "saleem");
+  EXPECT_EQ(activeNode.path, "$.universe.metadata.flags.active");
   EXPECT_EQ(service.key(activeNode), "active");
   EXPECT_EQ(service.value(activeNode), "true");
 
@@ -631,7 +682,7 @@ TEST(JsonParserEngine, FullAutomateTest) {
   auto archivedNode = flagFields[1];
 
   EXPECT_EQ(archivedNode.type, JsonNode::Type::Value);
-  EXPECT_EQ(archivedNode.path, "saleem");
+  EXPECT_EQ(archivedNode.path, "$.universe.metadata.flags.archived");
 
   EXPECT_EQ(service.key(archivedNode), "archived");
   EXPECT_EQ(service.value(archivedNode), "false");
@@ -641,7 +692,7 @@ TEST(JsonParserEngine, FullAutomateTest) {
   auto experimentalNode = flagFields[2];
 
   EXPECT_EQ(experimentalNode.type, JsonNode::Type::Object);
-  EXPECT_EQ(experimentalNode.path, "saleem");
+  EXPECT_EQ(experimentalNode.path, "$.universe.metadata.flags.experimental");
 
   EXPECT_EQ(service.key(experimentalNode), "experimental");
 
@@ -655,7 +706,8 @@ TEST(JsonParserEngine, FullAutomateTest) {
   auto featureANode = experimentalFields[0];
 
   EXPECT_EQ(featureANode.type, JsonNode::Type::Object);
-  EXPECT_EQ(featureANode.path, "saleem");
+  EXPECT_EQ(featureANode.path,
+            "$.universe.metadata.flags.experimental.featureA");
 
   EXPECT_EQ(service.key(featureANode), "featureA");
 
@@ -667,6 +719,8 @@ TEST(JsonParserEngine, FullAutomateTest) {
   auto featureAEnabledNode = featureAFields[0];
 
   EXPECT_EQ(featureAEnabledNode.type, JsonNode::Type::Value);
+  EXPECT_EQ(featureAEnabledNode.path,
+            "$.universe.metadata.flags.experimental.featureA.enabled");
   EXPECT_EQ(service.key(featureAEnabledNode), "enabled");
   EXPECT_EQ(service.value(featureAEnabledNode), "true");
 
@@ -675,7 +729,8 @@ TEST(JsonParserEngine, FullAutomateTest) {
   auto featureAConfigNode = featureAFields[1];
 
   EXPECT_EQ(featureAConfigNode.type, JsonNode::Type::Object);
-  EXPECT_EQ(featureAConfigNode.path, "saleem");
+  EXPECT_EQ(featureAConfigNode.path,
+            "$.universe.metadata.flags.experimental.featureA.config");
 
   EXPECT_EQ(service.key(featureAConfigNode), "config");
 
@@ -691,20 +746,20 @@ TEST(JsonParserEngine, FullAutomateTest) {
   auto thresholdNode = configFields[0];
 
   EXPECT_EQ(thresholdNode.type, JsonNode::Type::Value);
-  EXPECT_EQ(thresholdNode.path, "saleem");
+  EXPECT_EQ(thresholdNode.path,
+            "$.universe.metadata.flags.experimental.featureA.config.threshold");
   EXPECT_EQ(service.key(thresholdNode), "threshold");
   EXPECT_EQ(service.value(thresholdNode), "0.75");
 
-  //
   // ---------------------------------------------------------------------------
   // Config: modes
-  //
   // ---------------------------------------------------------------------------
 
   auto modesNode = configFields[1];
 
   EXPECT_EQ(modesNode.type, JsonNode::Type::Array);
-  EXPECT_EQ(modesNode.path, "saleem");
+  EXPECT_EQ(modesNode.path,
+            "$.universe.metadata.flags.experimental.featureA.config.modes");
 
   EXPECT_EQ(service.key(modesNode), "modes");
 
@@ -716,20 +771,23 @@ TEST(JsonParserEngine, FullAutomateTest) {
   auto autoModeNode = modes[0];
 
   EXPECT_EQ(autoModeNode.type, JsonNode::Type::Value);
-  EXPECT_EQ(autoModeNode.path, "saleem");
+  EXPECT_EQ(autoModeNode.path,
+            "$.universe.metadata.flags.experimental.featureA.config.modes[0]");
 
   EXPECT_EQ(autoModeNode.arrayIndex, 0);
   EXPECT_EQ(service.value(autoModeNode), "\"auto\"");
 
   // Modes[1]: manual
+
   auto manualModeNode = modes[1];
-  //
+
   EXPECT_EQ(manualModeNode.type, JsonNode::Type::Value);
-  EXPECT_EQ(manualModeNode.path, "saleem");
+  EXPECT_EQ(manualModeNode.path,
+            "$.universe.metadata.flags.experimental.featureA.config.modes[1]");
+
   EXPECT_EQ(manualModeNode.arrayIndex, 1);
 
   EXPECT_EQ(service.value(manualModeNode), "\"manual\"");
-  // EXPECT_EQ(service.value(manualModeNode), "\"manual\"");
 
   // ---------------------------------------------------------------------------
   // Config: history
@@ -738,7 +796,8 @@ TEST(JsonParserEngine, FullAutomateTest) {
   auto historyNode = configFields[2];
 
   EXPECT_EQ(historyNode.type, JsonNode::Type::Array);
-  EXPECT_EQ(historyNode.path, "saleem");
+  EXPECT_EQ(historyNode.path,
+            "$.universe.metadata.flags.experimental.featureA.config.history");
   EXPECT_EQ(service.key(historyNode), "history");
 
   auto historyEntries = service.expandNode(historyNode);
@@ -751,7 +810,9 @@ TEST(JsonParserEngine, FullAutomateTest) {
   auto firstHistoryNode = historyEntries[0];
 
   EXPECT_EQ(firstHistoryNode.type, JsonNode::Type::Object);
-  EXPECT_EQ(firstHistoryNode.path, "saleem");
+  EXPECT_EQ(
+      firstHistoryNode.path,
+      "$.universe.metadata.flags.experimental.featureA.config.history[0]");
   EXPECT_EQ(firstHistoryNode.arrayIndex, 0);
 
   auto firstHistoryFields = service.expandNode(firstHistoryNode);
@@ -762,7 +823,9 @@ TEST(JsonParserEngine, FullAutomateTest) {
   auto firstTimestampNode = firstHistoryFields[0];
 
   EXPECT_EQ(firstTimestampNode.type, JsonNode::Type::Value);
-  EXPECT_EQ(firstTimestampNode.path, "saleem");
+  EXPECT_EQ(firstTimestampNode.path,
+            "$.universe.metadata.flags.experimental.featureA.config.history[0]."
+            "timestamp");
   EXPECT_EQ(service.key(firstTimestampNode), "timestamp");
   EXPECT_EQ(service.value(firstTimestampNode), "\"2026-01-01\"");
 
@@ -771,7 +834,9 @@ TEST(JsonParserEngine, FullAutomateTest) {
   auto firstHistoryValueNode = firstHistoryFields[1];
 
   EXPECT_EQ(firstHistoryValueNode.type, JsonNode::Type::Value);
-  EXPECT_EQ(firstHistoryValueNode.path, "saleem");
+  EXPECT_EQ(firstHistoryValueNode.path,
+            "$.universe.metadata.flags.experimental.featureA.config.history[0]."
+            "value");
 
   EXPECT_EQ(service.key(firstHistoryValueNode), "value");
   EXPECT_EQ(service.value(firstHistoryValueNode), "0.5");
@@ -783,7 +848,9 @@ TEST(JsonParserEngine, FullAutomateTest) {
   auto secondHistoryNode = historyEntries[1];
 
   EXPECT_EQ(secondHistoryNode.type, JsonNode::Type::Object);
-  EXPECT_EQ(secondHistoryNode.path, "saleem");
+  EXPECT_EQ(
+      secondHistoryNode.path,
+      "$.universe.metadata.flags.experimental.featureA.config.history[1]");
   EXPECT_EQ(secondHistoryNode.arrayIndex, 1);
 
   auto secondHistoryFields = service.expandNode(secondHistoryNode);
@@ -794,7 +861,9 @@ TEST(JsonParserEngine, FullAutomateTest) {
   auto secondTimestampNode = secondHistoryFields[0];
 
   EXPECT_EQ(secondTimestampNode.type, JsonNode::Type::Value);
-  EXPECT_EQ(secondTimestampNode.path, "saleem");
+  EXPECT_EQ(secondTimestampNode.path,
+            "$.universe.metadata.flags.experimental.featureA.config.history[1]."
+            "timestamp");
 
   EXPECT_EQ(service.key(secondTimestampNode), "timestamp");
   EXPECT_EQ(service.value(secondTimestampNode), "\"2026-02-01\"");
@@ -804,11 +873,12 @@ TEST(JsonParserEngine, FullAutomateTest) {
   auto secondHistoryValueNode = secondHistoryFields[1];
 
   EXPECT_EQ(secondHistoryValueNode.type, JsonNode::Type::Value);
-  EXPECT_EQ(secondHistoryValueNode.path, "saleem");
+  EXPECT_EQ(secondHistoryValueNode.path,
+            "$.universe.metadata.flags.experimental.featureA.config.history[1]."
+            "value");
 
   EXPECT_EQ(service.key(secondHistoryValueNode), "value");
   EXPECT_EQ(service.value(secondHistoryValueNode), "0.65");
-
   // ===========================================================================
   // Cleanup
   // ===========================================================================
