@@ -74,6 +74,10 @@ TEST(JsonParserEngine, largeMixedArray) {
 
   auto items = service.discoverRoots();
 
+  for (size_t index = 0; index < items.size(); ++index) {
+    EXPECT_EQ(items[index].path, "$[" + std::to_string(index) + "]");
+  }
+
   EXPECT_EQ(items.size(), 6);
 
   service.closeFile();
@@ -86,6 +90,9 @@ TEST(JsonParserEngine, nested) {
   auto items = service.discoverRoots();
   EXPECT_EQ(items.size(), 2);
 
+  EXPECT_EQ(items[0].path, "$.store");
+  EXPECT_EQ(items[1].path, "$.items");
+
   service.closeFile();
 }
 
@@ -95,6 +102,10 @@ TEST(JsonParserEngine, stringsWithComma) {
 
   auto items = service.discoverRoots();
   EXPECT_EQ(items.size(), 3);
+
+  for (size_t index = 0; index < items.size(); ++index) {
+    EXPECT_EQ(items[index].path, "$[" + std::to_string(index) + "]");
+  }
 
   service.closeFile();
 }
@@ -113,9 +124,9 @@ TEST(JsonParserEngine, FullAutomateTest) {
   auto universeNode = roots[0];
 
   EXPECT_EQ(universeNode.type, JsonNode::Type::Object);
-
   EXPECT_EQ(universeNode.path, "$.universe");
   EXPECT_EQ(universeNode.arrayIndex, -1);
+
   EXPECT_EQ(service.key(universeNode), "universe");
 
   auto universeFields = service.expandNode(universeNode);
@@ -226,6 +237,8 @@ TEST(JsonParserEngine, FullAutomateTest) {
 
   auto planets = service.expandNode(planetsNode);
   ASSERT_EQ(planets.size(), 1);
+  EXPECT_EQ(planets[0].path,
+            "$.universe.galaxies[0].systems[0].star.planets[0]");
 
   // ===========================================================================
   // Planets[0]: Earth
