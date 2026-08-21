@@ -465,7 +465,35 @@ void JsonModel::revealAndHighlightResult(const SearchHit &hit) {
   }
 }
 
-void JsonModel::copyToClipboard(bool isValueCopy, int row) const {
+void JsonModel::copyJsonPath(int row) const {
+  constexpr std::size_t kMaxClipboardBytes = 5 * 1024 * 1024; // 5 MiB
+
+  if (row < 0 || row >= static_cast<int>(m_rows.size()))
+    return;
+
+  const auto &model = m_rows[row];
+  const auto node = model.node;
+
+  const auto path = node.path;
+
+  if (path.size() > kMaxClipboardBytes) {
+    qWarning() << "Clipboard copy rejected:" << path.size()
+               << "bytes exceeds the limit";
+
+    return;
+  }
+  // TODO open a prompt to the user
+  //  if (text.size() > kMaxClipboardBytes) {
+  //    emit clipboardCopyRejected(
+  //        tr("The selected JSON is too large to copy (%1 MB).")
+  //            .arg(text.size() / (1024.0 * 1024.0), 0, 'f', 1));
+  //    return;
+  //  }
+
+  QGuiApplication::clipboard()->setText(QString::fromStdString(path));
+}
+
+void JsonModel::copyTextToClipboard(bool isValueCopy, int row) const {
   constexpr std::size_t kMaxClipboardBytes = 5 * 1024 * 1024; // 5 MiB
 
   if (row < 0 || row >= static_cast<int>(m_rows.size()))

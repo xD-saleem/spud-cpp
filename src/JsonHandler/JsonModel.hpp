@@ -55,7 +55,9 @@ public slots:
   void nextSearchResult();
   void previousSearchResult();
 
-  void copyToClipboard(bool isValueCopy, int row) const;
+  // TODO: maybe conduce into one function with enums?
+  void copyTextToClipboard(bool isValueCopy, int row) const;
+  void copyJsonPath(int row) const;
 
   void highlightRow(int row);
 
