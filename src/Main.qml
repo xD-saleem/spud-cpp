@@ -262,19 +262,19 @@ ApplicationWindow {
                       MenuItem {
                           text: "Copy Key"
                           onTriggered: {
-                              jsonHandler.copyToClipboard(false, index)
+                              jsonHandler.copyTextToClipboard(false, index)
                           }
                       }
                       MenuItem {
                           text: "Copy Value"
                           onTriggered: {
-                              jsonHandler.copyToClipboard(true, index)
+                              jsonHandler.copyTextToClipboard(true, index)
                           }
                       }
                       MenuItem {
                           text: "Copy Path"
                           onTriggered: {
-                              console.log("TODO path")
+                              jsonHandler.copyJsonPath(index)
                           }
                       }
                   }

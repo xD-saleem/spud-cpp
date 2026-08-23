@@ -299,6 +299,15 @@ JsonParserEngine::discoverChildren(uint32_t begin, uint32_t end,
       node.arrayIndex = parentIsArray ? arrayIndex++ : -1;
       node.type = JsonNode::Type::Value;
 
+      if (parentIsObject) {
+        std::string_view key(m_data + keyStart,
+                             keyEnd >= keyStart ? keyEnd - keyStart + 1 : 0);
+
+        node.path = jsonPathProperty(parentPath, key);
+      } else {
+        node.path = jsonPathIndex(parentPath, node.arrayIndex);
+      }
+
       out.push_back(std::move(node));
 
       haveValueStart = false;
