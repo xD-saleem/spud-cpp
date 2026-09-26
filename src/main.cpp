@@ -49,8 +49,11 @@ int main(int argc, char *argv[]) {
   QObject::connect(&jsonHandler, &JsonHandler::previousSearchRequested, m.get(),
                    &JsonModel::previousSearchResult);
 
-  QObject::connect(&jsonHandler, &JsonHandler::copyIntoClipboard, m.get(),
-                   &JsonModel::copyToClipboard);
+  QObject::connect(&jsonHandler, &JsonHandler::copyJsonValueIntoClipboard,
+                   m.get(), &JsonModel::copyTextToClipboard);
+
+  QObject::connect(&jsonHandler, &JsonHandler::copyTextIntoClipboard, m.get(),
+                   &JsonModel::copyJsonPath);
 
   engine.rootContext()->setContextProperty("jsonHandler", &jsonHandler);
   engine.rootContext()->setContextProperty("jsonModel", m.get());

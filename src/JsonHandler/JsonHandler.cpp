@@ -82,6 +82,10 @@ void JsonHandler::toggleCaseInsensitive(bool isEnabled) {
   m_jsonService->setCaseInsensitive(isEnabled);
 }
 
-void JsonHandler::copyToClipboard(bool isCopyValue, int visualRowIndex) {
-  emit copyIntoClipboard(isCopyValue, visualRowIndex);
+void JsonHandler::copyTextToClipboard(bool isCopyValue, int visualRowIndex) {
+  emit copyJsonValueIntoClipboard(isCopyValue, visualRowIndex);
+}
+
+void JsonHandler::copyJsonPath(int visualRowIndex) {
+  emit copyTextIntoClipboard(visualRowIndex);
 }
