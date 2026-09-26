@@ -367,6 +367,13 @@ void JsonModel::clearHighlightedRow() {
     return;
   }
 
+  let roles =
+      QVector::from([ types::SEARCH_HIT_ROLE, types::HIGHLIGHTED_LABEL_ROLE ]);
+
+  let model_index = self.as_mut().index(row as i32, 0, &QModelIndex::default());
+
+  self.as_mut().data_changed(&model_index, &model_index, &roles);
+
   m_rows[m_highlightedRow].searchHit = false;
 
   emit dataChanged(index(m_highlightedRow, 0), index(m_highlightedRow, 0),
